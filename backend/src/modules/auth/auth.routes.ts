@@ -77,6 +77,23 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
+  app.get(
+    '/session',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Sessão atual sem erro quando não há login (user: null) — renova o cookie XSRF-TOKEN',
+        response: { 200: z.object({ user: userSchema.nullable() }) },
+      },
+    },
+    async (req, reply) => {
+      const auth = await app.sessions.current(req);
+      if (!auth) return { user: null };
+      app.sessions.refreshCsrf(reply, auth.sessionId);
+      return { user: auth.user };
+    },
+  );
+
   // ---- rotas autenticadas -------------------------------------------------
   app.register(async (scope) => {
     const priv = scope.withTypeProvider<ZodTypeProvider>();

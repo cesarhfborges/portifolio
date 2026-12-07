@@ -1,0 +1,115 @@
+<h1 class="mb-6 text-2xl font-semibold text-white">SEO e sitemap</h1>
+@if (s(); as st) {
+  <div class="space-y-6">
+    <section class="adm-card space-y-4">
+      <h2 class="font-semibold text-white">Metadados (buscadores e compartilhamento)</h2>
+      <app-localized-input label="Título" [(value)]="st.seo.title" />
+      <app-localized-input label="Descrição" [multiline]="true" [(value)]="st.seo.description" />
+      <app-localized-input label="Nome do site" [(value)]="st.seo.siteName" />
+      <app-chips-input label="Palavras-chave" [(value)]="st.seo.keywords" />
+      <div class="grid gap-4 md:grid-cols-2">
+        <label class="block"><span class="adm-label">URL canônica</span>
+          <input class="adm-input" name="canonical" [(ngModel)]="st.seo.canonicalUrl" placeholder="https://seu-dominio" />
+        </label>
+        <label class="block"><span class="adm-label">Meta robots</span>
+          <input class="adm-input" name="robotsMeta" [(ngModel)]="st.seo.robots" placeholder="index, follow" /></label>
+      </div>
+      <app-media-field label="Imagem de compartilhamento (1200×630)" name="seoImage" preset="social"
+                       [value]="st.seo.image || null" (valueChange)="st.seo.image = $event ?? ''" />
+      <div class="flex justify-end">
+        <button type="button" class="adm-btn adm-btn-primary" (click)="saveSeo()">Salvar SEO</button>
+      </div>
+    </section>
+
+    <section class="adm-card space-y-4">
+      <div>
+        <h2 class="font-semibold text-white">Mapa do site (sitemap.xml) e robots.txt</h2>
+        <p class="text-sm text-slate-400">
+          Gerados automaticamente a partir do conteúdo: a data de atualização acompanha a última edição feita no painel.
+          Envie a URL do sitemap no Google Search Console / Bing Webmaster Tools.
+        </p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-4">
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-pink-500" name="smOn"
+          [(ngModel)]="st.sitemap.enabled" /> Sitemap ativo</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-pink-500" name="smAlt"
+          [(ngModel)]="st.sitemap.includeAlternates" /> Incluir idiomas (hreflang)</label>
+        <label class="block"><span class="adm-label">Frequência (home)</span>
+          <select class="adm-input" name="smFreq" [(ngModel)]="st.sitemap.changefreq">
+            @for (f of freqs; track f) { <option [value]="f">{{ f }}</option> }
+          </select></label>
+        <label class="block"><span class="adm-label">Prioridade (home)</span>
+          <input class="adm-input" type="number" min="0" max="1" step="0.1" name="smPri" [(ngModel)]="st.sitemap.priority" />
+        </label>
+      </div>
+
+      <div>
+        <span class="adm-label">Páginas extras</span>
+        @for (u of st.sitemap.extraUrls; track $index; let i = $index) {
+          <div class="mb-2 grid gap-2 md:grid-cols-[1fr_9rem_7rem_auto]">
+            <input class="adm-input" [name]="'up' + i" [(ngModel)]="u.path" placeholder="/caminho" aria-label="Caminho" />
+            <select class="adm-input" [name]="'uf' + i" [(ngModel)]="u.changefreq" aria-label="Frequência">
+              @for (f of freqs; track f) { <option [value]="f">{{ f }}</option> }
+            </select>
+            <input class="adm-input" type="number" min="0" max="1" step="0.1" [name]="'upr' + i" [(ngModel)]="u.priority"
+                   aria-label="Prioridade" />
+            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" (click)="removeUrl(i)" aria-label="Remover">✕</button>
+          </div>
+        }
+        <button type="button" class="adm-btn adm-btn-sm" (click)="addUrl()">+ Página</button>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="space-y-3">
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="accent-pink-500" name="rbIdx"
+            [(ngModel)]="st.sitemap.robots.allowIndexing" /> Permitir indexação pelos buscadores</label>
+          <app-chips-input label="Caminhos bloqueados (Disallow)" [(value)]="st.sitemap.robots.disallow" />
+        </div>
+        <label class="block"><span class="adm-label">Linhas extras do robots.txt</span>
+          <textarea class="adm-input min-h-24 font-mono text-xs" name="rbExtra" [(ngModel)]="st.sitemap.robots.extra"
+                    placeholder="User-agent: GPTBot&#10;Disallow: /"></textarea></label>
+      </div>
+      @if (!st.sitemap.robots.allowIndexing) {
+        <p class="rounded-md border border-amber-500/50 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">
+          Com a indexação desligada, o robots.txt bloqueia tudo e o sitemap não é publicado.
+        </p>
+      }
+      <div class="flex justify-end">
+        <button type="button" class="adm-btn adm-btn-primary" (click)="saveSitemap()">Salvar e gerar</button>
+      </div>
+    </section>
+
+    @if (preview(); as p) {
+      <section class="grid gap-4 lg:grid-cols-2">
+        <div class="adm-card">
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-semibold text-white">sitemap.xml</h3>
+            <div class="flex gap-2">
+              <button type="button" class="adm-btn adm-btn-sm" (click)="copy(p.sitemapUrl)">Copiar URL</button>
+              <a class="adm-btn adm-btn-sm" href="/sitemap.xml" target="_blank" rel="noopener">Abrir ↗</a>
+            </div>
+          </div>
+          <p class="mb-2 text-xs text-slate-400">
+            {{ p.sitemapUrl }} · {{ p.urls }} URL(s)
+            @if (p.lastmod) { · atualizado {{ p.lastmod | date: 'dd/MM/yyyy HH:mm' }} }
+          </p>
+          @if (p.xml) {
+            <pre class="max-h-80 overflow-auto rounded bg-[#0b1120] p-3 font-mono text-xs text-slate-300">{{ p.xml }}</pre>
+          } @else {
+            <p class="text-sm text-amber-300">Sitemap desativado.</p>
+          }
+        </div>
+        <div class="adm-card">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-white">robots.txt</h3>
+            <a class="adm-btn adm-btn-sm" href="/robots.txt" target="_blank" rel="noopener">Abrir ↗</a>
+          </div>
+          <p class="mb-2 text-xs text-slate-400">{{ p.robotsUrl }}</p>
+          <pre class="max-h-80 overflow-auto rounded bg-[#0b1120] p-3 font-mono text-xs text-slate-300">{{ p.robots }}</pre>
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <p class="text-slate-400">Carregando…</p>
+}

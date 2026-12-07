@@ -26,7 +26,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 | Testes unitários | **Fora do escopo por enquanto** (decisão do usuário). Validação por build, lint, typecheck e testes manuais/automatizados com `curl` e Docker |
 | Desenvolvimento | `docker-compose.dev.yml` espelha a produção com **hot reload** (código local montado nos containers) |
 | Login | **Sessão via cookie httpOnly** (`__Host-sid`) + CSRF double-submit; nenhum token exposto ao JavaScript |
-| Extras do admin | Formulário de contato + caixa de entrada · SEO/tema/configurações · Segurança (senha, 2FA TOTP, sessões, auditoria) · Métricas simples sem cookies |
+| Extras do admin | Formulário de contato + caixa de entrada · SEO/tema/configurações · Segurança (senha, sessões, auditoria, rate limit configurável) — 2FA descartado · Métricas simples sem cookies |
 | Frontend sem nginx próprio | Container `frontend` roda um **servidor Node mínimo** que serve o build estático e injeta meta tags de SEO no `index.html` (ver §5.3) |
 
 ---
@@ -384,17 +384,25 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - Diferença intencional: os links de WhatsApp/Telegram usam a URL cadastrada (o WhatsApp do hero perdeu o `?text=Hello`; editável no admin).
 - Pendências: `education.component.spec.ts` e `experience.component.spec.ts` ainda importam os dados estáticos removidos (testes fora do escopo por ora); migração dos componentes para `OnPush` adiada para a Fase 8, junto com o admin.
 
-### Fase 6 — Autenticação e segurança
-- [ ] Sessões, CSRF, origin-check, login com bloqueio, 2FA TOTP, recovery codes, auditoria de login.
-- **Aceite**: verificação (curl/scripts) de login ok/falho, bloqueio, CSRF ausente → 403, origem inválida → 403, sessão revogada → 401.
+### Fase 6 — Autenticação e segurança ✅
+- [x] Sessão por cookie httpOnly (`__Host-sid` em produção, `sid` em dev), token opaco (só o SHA-256 no banco), expiração por inatividade e absoluta; CSRF double-submit assinado (`XSRF-TOKEN` → `X-XSRF-TOKEN`, HMAC com `CSRF_SECRET` sobre o id da sessão); origin-check mantido.
+- [x] Login com bloqueio por conta (tentativas/minutos editáveis no painel), tempo constante para usuário inexistente, rehash automático, auditoria de login/logout/falhas.
+- [x] **2FA descartado** a pedido (migration `remove_two_factor`).
+- [x] **Rate limit próprio e configurável no painel** (regras global/login/contato/admin/upload, janela e máximo por IP, allowlist com CIDR, contadores ao vivo, liberar IP), com efeito imediato; nginx fica como barreira de borda folgada.
+- [x] Swagger em `/api/docs` (dev e produção; `API_DOCS_ENABLED=false` desliga), gerado dos schemas Zod; o "Try it out" envia o token CSRF automaticamente.
 
-### Fase 7 — API admin + mídia
-- [ ] CRUDs, reorder, visibilidade, settings, ui-strings, media (sharp/variantes), messages, audit, sessions, account, backup.
-- **Aceite**: cada módulo exercitado contra o Postgres de dev (curl/scripts); testes automatizados quando forem retomados.
+### Fase 7 — API do admin ✅
+- [x] Usuários (sem perfis de permissão) e **sessões ativas por usuário**: listar com dispositivo/IP/horários, encerrar uma ou todas; encerrar a do próprio navegador desloga na hora. `/auth/session` (sem 401) usado pelo painel para conferir a sessão a cada 30 s e ao focar a aba.
+- [x] CRUD com reordenação: experiências, formação, skills, projetos, links sociais; perfil (inclui o bloco de código do hero), seções, textos/traduções, configurações por chave (validadas), mensagens, auditoria, dashboard.
+- [x] Mídia: tipo detectado pelo conteúdo, SVG ativo recusado, dedupe por SHA-256, "em uso em", exclusão protegida.
+- [x] `POST /api/public/contact` (honeypot, rate limit "contato") — o formulário no site público entra na Fase 9.
+- [x] **Sitemap e robots.txt** gerados do conteúdo (lastmod = última edição, hreflang), configuráveis no painel; nginx publica `/sitemap.xml` e `/robots.txt`.
 
-### Fase 8 — Painel `/admin`
-- [ ] Layout, login/2FA, guard/interceptor, todas as páginas da tabela §5.2.
-- **Aceite**: editar qualquer conteúdo no admin reflete no site após reload; nenhum bundle do admin carregado na home.
+### Fase 8 — Painel `/admin` ✅
+- [x] Angular standalone + lazy (`/admin`), OnPush + signals, layout próprio (sem navbar/rodapé do site), `noindex`.
+- [x] Telas: login, painel, perfil, seções, conteúdos (lista arrastável + formulário gerado por configuração), textos e traduções, mídia, mensagens, SEO e sitemap (com prévia), configurações, usuários e sessões, segurança e rate limit, auditoria.
+- [x] **Recorte de imagens** antes do upload (canvas próprio): proporções por uso (foto 1:1, logo/ícone, capa 16:9, compartilhamento 1200×630), redução em etapas, PNG/WebP mantêm transparência (JPEG nem é oferecido quando a imagem tem alfa), prévia sobre xadrez e tamanho final.
+- **Aceite** ✅: tour automático em todas as telas com console limpo; teste com dois navegadores (A encerra a sessão de B → B vai para o login; A encerra a própria → desloga); PNG transparente recortado e enviado continua RGBA com cantos alfa 0.
 
 ### Fase 9 — Contato, métricas, SEO, manutenção
 - [ ] Formulário de contato + notificação SMTP opcional; beacon de métricas + dashboard; injeção de SEO no servidor do front; modo manutenção; tema.

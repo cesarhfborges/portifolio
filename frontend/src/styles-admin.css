@@ -1,0 +1,46 @@
+/* Componentes visuais do painel /admin (Tailwind 4: @apply em classes próprias). */
+
+.adm-card {
+  @apply rounded-lg border border-[#1b2c68a0] bg-[#101830] p-5;
+}
+.adm-label {
+  @apply mb-1 block text-xs font-medium tracking-wide text-slate-400 uppercase;
+}
+.adm-input {
+  @apply w-full rounded-md border border-[#25366f] bg-[#0b1120] px-3 py-2 text-sm text-slate-100 outline-none
+    placeholder:text-slate-500 focus:border-pink-500 focus:ring-1 focus:ring-pink-500 disabled:opacity-50;
+}
+.adm-btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md border border-[#25366f] bg-[#16203f] px-3 py-2
+    text-sm font-medium text-slate-100 transition-colors hover:bg-[#1d2a52] disabled:cursor-not-allowed disabled:opacity-50;
+}
+.adm-btn-primary {
+  @apply border-pink-500 bg-pink-600 text-white hover:bg-pink-500;
+}
+.adm-btn-danger {
+  @apply border-red-500/60 bg-red-600/20 text-red-300 hover:bg-red-600/40;
+}
+.adm-btn-sm {
+  @apply px-2 py-1 text-xs;
+}
+.adm-table {
+  @apply w-full text-left text-sm;
+}
+.adm-table th {
+  @apply border-b border-[#1b2c68a0] px-3 py-2 text-xs font-medium tracking-wide text-slate-400 uppercase;
+}
+.adm-table td {
+  @apply border-b border-[#1b2c6850] px-3 py-2 align-middle;
+}
+.adm-badge {
+  @apply inline-flex items-center rounded-full border px-2 py-0.5 text-xs;
+}
+.adm-checker {
+  /* xadrez para mostrar transparência de imagens */
+  background-color: #2a2f45;
+  background-image:
+    linear-gradient(45deg, #3a4060 25%, transparent 25%), linear-gradient(-45deg, #3a4060 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #3a4060 75%), linear-gradient(-45deg, transparent 75%, #3a4060 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}

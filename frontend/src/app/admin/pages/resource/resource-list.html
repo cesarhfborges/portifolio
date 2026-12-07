@@ -1,0 +1,79 @@
+@if (config(); as cfg) {
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">{{ cfg.title }}</h1>
+      <p class="text-sm text-slate-400">Arraste as linhas (ou use as setas) para mudar a ordem no site.</p>
+    </div>
+    <div class="flex gap-2">
+      @if (dirtyOrder()) {
+        <button type="button" class="adm-btn" (click)="load()">Descartar ordem</button>
+        <button type="button" class="adm-btn adm-btn-primary" (click)="saveOrder()">Salvar ordem</button>
+      }
+      <a class="adm-btn adm-btn-primary" [routerLink]="['/admin/content', cfg.key, 'new']">+ Novo</a>
+    </div>
+  </div>
+
+  <div class="adm-card overflow-x-auto p-0">
+    <table class="adm-table">
+      <thead>
+        <tr>
+          <th class="w-20">Ordem</th>
+          @for (col of cfg.columns; track col.label) {
+            <th>{{ col.label }}</th>
+          }
+          <th class="w-24">Visível</th>
+          <th class="w-40 text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id; let i = $index; let last = $last) {
+          <tr draggable="true" (dragstart)="dragStart(i)" (dragover)="dragOver($event, i)" (dragend)="dragEnd()"
+              class="hover:bg-[#16203f]/50" [class.opacity-50]="row.visible === false">
+            <td>
+              <div class="flex items-center gap-1">
+                <span class="cursor-grab text-slate-500" aria-hidden="true">⠿</span>
+                <button type="button" class="adm-btn adm-btn-sm" [disabled]="i === 0" (click)="move(i, i - 1)"
+                        aria-label="Subir">↑</button>
+                <button type="button" class="adm-btn adm-btn-sm" [disabled]="last" (click)="move(i, i + 1)"
+                        aria-label="Descer">↓</button>
+              </div>
+            </td>
+            @for (col of cfg.columns; track col.label; let first = $first) {
+              <td>
+                <div class="flex items-center gap-2">
+                  @if (first && col.image) {
+                    <span class="adm-checker flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded">
+                      @if (thumb(col.image(row)); as src) {
+                        <img [src]="src" alt="" class="max-h-full max-w-full" loading="lazy" />
+                      }
+                    </span>
+                  }
+                  <span class="line-clamp-2">{{ col.value(row) }}</span>
+                </div>
+              </td>
+            }
+            <td>
+              <button type="button" class="adm-badge" (click)="toggleVisible(row)"
+                      [class]="row.visible === false ? 'border-slate-600 text-slate-400' : 'border-emerald-500/60 text-emerald-300'">
+                {{ row.visible === false ? 'oculto' : 'visível' }}
+              </button>
+            </td>
+            <td class="text-right">
+              <a class="adm-btn adm-btn-sm" [routerLink]="['/admin/content', cfg.key, row.id]">Editar</a>
+              <button type="button" class="adm-btn adm-btn-sm adm-btn-danger ml-1"
+                      (click)="remove(row, cfg.columns[0]!.value(row))">Excluir</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="cfg.columns.length + 3" class="py-10 text-center text-slate-400">
+              {{ loading() ? 'Carregando…' : 'Nada cadastrado ainda.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="text-slate-400">Tipo de conteúdo desconhecido.</p>
+}

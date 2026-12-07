@@ -1,0 +1,102 @@
+<h1 class="mb-1 text-2xl font-semibold text-white">Segurança e rate limit</h1>
+<p class="mb-6 text-sm text-slate-400">Limites de requisições por IP. Alterações valem na hora, sem reiniciar.</p>
+@if (sec(); as s) {
+  <form class="space-y-6" (ngSubmit)="save()">
+    <section class="adm-card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-semibold text-white">Regras de rate limit</h2>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" class="h-4 w-4 accent-pink-500" name="rlOn" [(ngModel)]="s.rateLimit.enabled" />
+          Rate limit ativo
+        </label>
+      </div>
+      @if (!s.rateLimit.enabled) {
+        <p class="rounded-md border border-amber-500/50 bg-amber-950/40 px-3 py-2 text-sm text-amber-200">
+          Desligado: só o limite de borda do nginx protege a API.
+        </p>
+      }
+      <div class="divide-y divide-[#1b2c6850]">
+        @for (b of buckets; track b.key) {
+          <div class="grid items-center gap-3 py-3 md:grid-cols-[1fr_8rem_11rem]">
+            <div>
+              <p class="text-sm text-white">{{ b.label }}</p>
+              <p class="text-xs text-slate-400">{{ b.hint }}</p>
+            </div>
+            <label class="block"><span class="sr-only">Máximo de requisições ({{ b.label }})</span>
+              <input class="adm-input" type="number" min="1" [name]="'max' + b.key"
+                     [(ngModel)]="s.rateLimit.rules[b.key].max" [disabled]="!s.rateLimit.enabled" /></label>
+            <label class="block"><span class="sr-only">Janela ({{ b.label }})</span>
+              <select class="adm-input" [name]="'win' + b.key" [(ngModel)]="s.rateLimit.rules[b.key].windowSeconds"
+                      [disabled]="!s.rateLimit.enabled">
+                @for (w of windows; track w.value) { <option [ngValue]="w.value">{{ w.label }}</option> }
+                @if (!isPreset(s.rateLimit.rules[b.key].windowSeconds)) {
+                  <option [ngValue]="s.rateLimit.rules[b.key].windowSeconds">
+                    {{ windowLabel(s.rateLimit.rules[b.key].windowSeconds) }}
+                  </option>
+                }
+              </select></label>
+          </div>
+        }
+      </div>
+      <app-chips-input label="IPs/faixas sempre liberados (ex.: 203.0.113.10 ou 10.0.0.0/8)"
+                       placeholder="IP ou CIDR e Enter" [(value)]="s.rateLimit.allowList" />
+    </section>
+
+    <section class="adm-card grid gap-4 md:grid-cols-2">
+      <div class="md:col-span-2">
+        <h2 class="font-semibold text-white">Bloqueio de conta por senha errada</h2>
+        <p class="text-xs text-slate-400">Depois de N senhas erradas seguidas, o login daquela conta fica bloqueado.</p>
+      </div>
+      <label class="block"><span class="adm-label">Tentativas até bloquear</span>
+        <input class="adm-input" type="number" min="1" max="100" name="la" [(ngModel)]="s.loginLockout.maxAttempts" /></label>
+      <label class="block"><span class="adm-label">Bloquear por (minutos)</span>
+        <input class="adm-input" type="number" min="1" max="1440" name="lm" [(ngModel)]="s.loginLockout.lockMinutes" /></label>
+    </section>
+
+    <div class="flex justify-end">
+      <button type="submit" class="adm-btn adm-btn-primary">Salvar regras</button>
+    </div>
+  </form>
+
+  <section class="adm-card mt-6">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="font-semibold text-white">Contadores ativos</h2>
+        <p class="text-xs text-slate-400">Atualiza a cada 5 s. Bloqueados aparecem primeiro.</p>
+      </div>
+      <button type="button" class="adm-btn adm-btn-sm" (click)="clear()" [disabled]="!entries().length">Zerar todos</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="adm-table">
+        <thead><tr><th>IP</th><th>Regra</th><th>Uso</th><th>Recusadas</th><th>Libera às</th><th></th></tr></thead>
+        <tbody>
+          @for (e of entries(); track e.bucket + e.ip) {
+            <tr [class.bg-red-950/30]="e.blocked">
+              <td class="font-mono text-xs">{{ e.ip }}</td>
+              <td>{{ e.bucket }}</td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <div class="h-1.5 w-24 overflow-hidden rounded bg-[#1d2a52]">
+                    <div class="h-full" [class]="e.blocked ? 'bg-red-500' : 'bg-emerald-500'"
+                         [style.width.%]="e.count / e.max * 100 > 100 ? 100 : e.count / e.max * 100"></div>
+                  </div>
+                  <span class="text-xs">{{ e.count }}/{{ e.max }}</span>
+                </div>
+              </td>
+              <td>{{ e.rejected }}</td>
+              <td class="text-xs">{{ e.resetAt | date: 'HH:mm:ss' }}</td>
+              <td class="text-right whitespace-nowrap">
+                <button type="button" class="adm-btn adm-btn-sm" (click)="clear(e.ip)">Liberar IP</button>
+                <button type="button" class="adm-btn adm-btn-sm ml-1" (click)="allow(e.ip)">Sempre liberar</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">Nenhum contador ativo.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else {
+  <p class="text-slate-400">Carregando…</p>
+}

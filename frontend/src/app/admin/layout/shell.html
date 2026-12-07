@@ -1,0 +1,48 @@
+<div class="flex min-h-screen bg-[#0b1120] text-slate-200">
+  <!-- menu lateral -->
+  <aside class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[#1b2c68a0] bg-[#0d1224] transition-transform
+                md:static md:translate-x-0" [class.-translate-x-full]="!menuOpen()">
+    <a routerLink="/admin" class="flex items-center gap-2 px-5 py-4 font-mono text-sm">
+      <span class="text-pink-500">~/</span><span class="text-white">portfolio</span><span class="text-[#16f2b3]">/admin</span>
+    </a>
+    <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Menu do painel">
+      @for (group of groups; track group.title) {
+        @if (group.title) {
+          <p class="mt-4 mb-1 px-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{{ group.title }}</p>
+        }
+        @for (item of group.items; track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="!bg-[#1d2a52] !text-white"
+             [routerLinkActiveOptions]="{exact: !!item.exact}"
+             class="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm text-slate-400 hover:bg-[#16203f] hover:text-white">
+            <span class="w-5 text-center font-mono text-xs text-pink-400" aria-hidden="true">{{ item.icon }}</span>
+            {{ item.label }}
+          </a>
+        }
+      }
+    </nav>
+    <div class="border-t border-[#1b2c68a0] px-5 py-3 text-xs">
+      <a href="/api/docs" target="_blank" rel="noopener" class="text-slate-400 hover:text-white">Documentação da API ↗</a>
+    </div>
+  </aside>
+
+  @if (menuOpen()) {
+    <button type="button" class="fixed inset-0 z-30 bg-black/50 md:hidden" aria-label="Fechar menu"
+            (click)="menuOpen.set(false)"></button>
+  }
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-[#1b2c68a0] bg-[#0d1224]/95 px-4 py-3 backdrop-blur">
+      <button type="button" class="adm-btn adm-btn-sm md:hidden" aria-label="Abrir menu" (click)="menuOpen.set(true)">☰</button>
+      <div class="flex-1"></div>
+      <a href="/" target="_blank" rel="noopener" class="adm-btn adm-btn-sm">Ver site ↗</a>
+      @if (auth.user(); as u) {
+        <a [routerLink]="['/admin/users', u.id]" class="hidden text-sm text-slate-300 hover:text-white sm:inline"
+           title="Minha conta e sessões">{{ u.name }}</a>
+      }
+      <button type="button" class="adm-btn adm-btn-sm" (click)="logout()">Sair</button>
+    </header>
+    <main class="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
+      <router-outlet />
+    </main>
+  </div>
+</div>

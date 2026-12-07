@@ -1,3 +1,4 @@
+import {IMAGE_CONFIG} from '@angular/common';
 import {
   DEFAULT_CURRENCY_CODE,
   LOCALE_ID,
@@ -100,6 +101,8 @@ registerLocaleData(localeEn, 'en');
       fullLibraryLoader: () => import('highlight.js'),
       themePath: 'highlight.js/styles/tokyo-night-dark.css'
     }),
+    // avisos de dev sobre tamanho de imagem: as prévias do painel mostram imagens grandes em miniatura
+    {provide: IMAGE_CONFIG, useValue: {disableImageSizeWarning: true, disableImageLazyLoadWarning: true}},
     provideAppInitializer(initializeAppConfig)
   ],
   bootstrap: [AppComponent]

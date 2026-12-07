@@ -37,6 +37,8 @@ export interface SessionService {
   create(req: FastifyRequest, reply: FastifyReply, userId: string): Promise<string>;
   /** Revoga a sessão do cookie atual (se houver) e limpa os cookies. */
   destroyCurrent(req: FastifyRequest, reply: FastifyReply): Promise<void>;
+  /** Sessão do cookie, se válida (não exige CSRF nem responde 401). */
+  current(req: FastifyRequest): Promise<AuthContext | null>;
   /** Reenvia o cookie XSRF da sessão atual. */
   refreshCsrf(reply: FastifyReply, sessionId: string): void;
 }
@@ -137,6 +139,7 @@ export default fp(
         }
         clearCookies(reply);
       },
+      current: loadSession,
       refreshCsrf: setCsrfCookie,
     } satisfies SessionService);
 

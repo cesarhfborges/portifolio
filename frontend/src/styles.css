@@ -1,5 +1,6 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+@import "./styles-admin.css";
 /*@import 'highlight.js/styles/tokyo-night-dark.min.css';*/
 @import 'highlight.js/styles/monokai-sublime.css';
 /*@import 'highlight.js/styles/routeros.min.css';*/
@@ -53,4 +54,9 @@ pre code.hljs {
   :root {
     --foreground-rgb: 255, 255, 255;
   }
+}
+
+/* painel: sem o espaço reservado para a barra de status do site */
+app-root.is-admin {
+  padding-bottom: 0;
 }

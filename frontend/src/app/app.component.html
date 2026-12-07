@@ -1,4 +1,6 @@
-@if (store.status() === 'ready') {
+@if (isAdmin()) {
+  <router-outlet></router-outlet>
+} @else if (store.status() === 'ready') {
   <!-- fora do <main>: o header ocupa a largura real da página sem precisar de 100vw
        (100vw inclui a barra de rolagem e gerava scroll horizontal) -->
   <app-navbar></app-navbar>
