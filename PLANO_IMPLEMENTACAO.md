@@ -1,0 +1,387 @@
+# Plano de implementação — Migração do portfólio para Frontend + Backend (API) + Admin
+
+> Branch de trabalho: `migracao` (criada a partir de `master`).
+> Status: **plano aprovado para execução por fases**. Nenhum código de aplicação foi alterado ainda.
+
+---
+
+## 1. Objetivo
+
+Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos `.ts` e `i18n/*.json`) em uma aplicação com:
+
+1. **Separação em duas pastas**: `frontend/` (Angular atual) e `backend/` (API nova).
+2. **API** em Node + TypeScript (**Fastify + Prisma + PostgreSQL**), respondendo **somente ao frontend** (CORS restrito, cookies `SameSite=Strict`, CSRF, checagem de `Origin`).
+3. **Painel `/admin`** (dentro do próprio Angular, carregado sob demanda) para cadastrar/editar **todas as seções**, textos de interface, mídias, SEO, tema, mensagens de contato, métricas e segurança da conta.
+4. **Front público visualmente idêntico** ao atual — só muda a origem dos dados (API em vez de arquivos estáticos).
+5. **Deploy no Coolify** via `docker-compose.yml` na raiz, com **4 containers**: `nginx` (entrada única), `frontend`, `backend`, `database`.
+
+### Decisões já tomadas
+
+| Tema | Decisão |
+|---|---|
+| Framework HTTP / ORM | **Fastify 5 + Prisma** (Zod para validação, `fastify-type-provider-zod`) |
+| Banco | PostgreSQL 17 |
+| Idiomas | **Conteúdo e textos de UI no banco**, pt-BR e en (campos localizados em JSONB + tabela de UI strings servida no formato do `ngx-translate`) |
+| Uploads | **Volume Docker local** (escrito pelo backend, servido direto pelo nginx em `/uploads`) |
+| Login | **Sessão via cookie httpOnly** (`__Host-sid`) + CSRF double-submit; nenhum token exposto ao JavaScript |
+| Extras do admin | Formulário de contato + caixa de entrada · SEO/tema/configurações · Segurança (senha, 2FA TOTP, sessões, auditoria) · Métricas simples sem cookies |
+| Frontend sem nginx próprio | Container `frontend` roda um **servidor Node mínimo** que serve o build estático e injeta meta tags de SEO no `index.html` (ver §5.3) |
+
+---
+
+## 2. Arquitetura alvo
+
+```
+                   Internet
+                      │  HTTPS (TLS terminado pelo Traefik/Caddy do Coolify)
+                      ▼
+              ┌───────────────┐
+              │     nginx     │  porta 80 — ÚNICO serviço com domínio (SERVICE_FQDN_NGINX_80)
+              └──┬─────┬────┬─┘
+     /           │     │    │  /uploads/*  (arquivos servidos direto do volume, read-only)
+  ┌──────────────┘     │    └───────────────────────────┐
+  ▼                    ▼ /api/*                         ▼
+┌──────────┐     ┌───────────┐     ┌────────────┐   [volume uploads]
+│ frontend │     │  backend  │────▶│  database  │        ▲
+│ Node:4000│     │ Fastify   │     │ Postgres 17│        │ (rw)
+└──────────┘     │   :3000   │─────┴────────────┘────────┘
+                 └───────────┘
+```
+
+- **Mesma origem** para site, admin e API (`https://dominio/`, `https://dominio/api`, `https://dominio/uploads`). Isso permite cookies `__Host-` com `SameSite=Strict` e elimina preflight CORS no uso normal. O CORS continua configurado com allowlist estrita (`CORS_ORIGINS`) como camada extra.
+- `backend`, `frontend` e `database` **não publicam portas**; só o `nginx` é exposto ao proxy do Coolify.
+- Observação honesta sobre "responder só ao frontend": CORS/Origin/CSRF bloqueiam **navegadores** em outras origens e qualquer escrita sem sessão + token. Clientes não-navegador (curl) ainda conseguem **ler** endpoints públicos — o que é aceitável, pois esse conteúdo já é público no site. Toda escrita e todo `/api/admin/*` exigem sessão + CSRF.
+
+---
+
+## 3. Estrutura de pastas alvo
+
+```
+/
+├── PLANO_IMPLEMENTACAO.md
+├── docker-compose.yml            # produção (Coolify) — 4 containers
+├── docker-compose.dev.yml        # desenvolvimento — Postgres (+ opcionalmente stack completa)
+├── .gitignore                    # unificado
+├── .nvmrc                        # Node 22 LTS
+├── README.md
+├── nginx/
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── snippets/
+│       ├── proxy.conf
+│       └── security-headers.conf
+├── frontend/                     # Angular atual (movido com git mv)
+│   ├── Dockerfile                # build Angular + servidor Node mínimo (sem nginx)
+│   ├── server/server.mjs         # serve dist/ + injeta SEO no index.html
+│   ├── proxy.conf.json           # ng serve → /api e /uploads para localhost:3000
+│   ├── angular.json, package.json, tsconfig*.json, ...
+│   └── src/
+│       ├── app/
+│       │   ├── core/             # api client, store, interceptors, guards
+│       │   ├── pages/            # site público (inalterado visualmente)
+│       │   ├── shared/
+│       │   └── admin/            # NOVO — lazy-loaded em /admin
+│       └── ...
+└── backend/
+    ├── Dockerfile
+    ├── .env.production           # valores estáticos + doc; segredos vêm do Coolify via compose
+    ├── .env.development          # espelho para dev, com credenciais fictícias
+    ├── package.json, tsconfig.json, vitest.config.ts
+    ├── prisma/
+    │   ├── schema.prisma
+    │   ├── migrations/
+    │   ├── seed.ts               # importa o conteúdo atual do portfólio
+    │   └── seed-data/            # JSON gerado a partir dos .ts/.json atuais do front
+    └── src/
+        ├── server.ts             # bootstrap (listen, graceful shutdown)
+        ├── app.ts                # monta plugins e rotas (usado também nos testes)
+        ├── config/env.ts         # carrega .env.<NODE_ENV> + valida com Zod
+        ├── plugins/              # prisma, helmet, cors, cookie, csrf, session, rate-limit, multipart, origin-check
+        ├── lib/                  # password (argon2), totp, sanitize, image (sharp), audit, mailer
+        ├── jobs/                 # limpeza de sessões, agregação de métricas
+        └── modules/
+            ├── health/
+            ├── public/           # bootstrap, i18n, seo, contact, analytics
+            ├── auth/             # csrf, login, 2fa, logout, me
+            └── admin/            # profile, sections, experiences, educations, skills, projects,
+                                  # social-links, media, ui-strings, locales, settings,
+                                  # messages, analytics, audit-logs, sessions, account, backup
+```
+
+---
+
+## 4. Backend
+
+### 4.1 Bibliotecas
+
+| Função | Pacote |
+|---|---|
+| HTTP | `fastify@5`, `@fastify/sensible` |
+| Validação / tipos | `zod`, `fastify-type-provider-zod` |
+| ORM | `prisma`, `@prisma/client` |
+| Segurança | `@fastify/helmet`, `@fastify/cors`, `@fastify/cookie`, `@fastify/csrf-protection`, `@fastify/rate-limit` |
+| Senha / 2FA | `argon2` (argon2id), `otplib`, `qrcode` |
+| Upload / imagens | `@fastify/multipart`, `file-type` (magic bytes), `sharp` (variantes WebP, remove EXIF), `svgo` + `isomorphic-dompurify` (sanitizar SVG) |
+| HTML de conteúdo | `sanitize-html` (allowlist: `strong`, `em`, `a`, `br`, `p`, `ul`, `li`, `code`) |
+| E-mail | `nodemailer` (opcional — só ativa se `SMTP_HOST` existir) |
+| Jobs | `node-cron` (in-process) |
+| Logs | `pino` (nativo do Fastify), `pino-pretty` em dev |
+| Dev | `tsx` (watch), `typescript`, `vitest`, `eslint`, `prettier` |
+| Docs da API | `@fastify/swagger` + `@fastify/swagger-ui` **apenas em desenvolvimento** |
+
+### 4.2 Configuração / ambientes
+
+- `src/config/env.ts` carrega `backend/.env.${NODE_ENV}` com `dotenv` **sem override**: variáveis injetadas pelo Coolify (via `environment:` do compose) **sempre vencem** o arquivo. O arquivo `.env.production` só guarda valores estáticos, não-secretos.
+- Tudo validado por Zod na inicialização; se faltar algo obrigatório, o processo encerra com mensagem clara.
+- Em produção são **obrigatórios**: `DATABASE_URL`, `PUBLIC_URL`, `SESSION_SECRET` (≥ 32 chars), `CSRF_SECRET`, `ANALYTICS_SALT`, `ADMIN_PASSWORD` (apenas na primeira inicialização).
+
+### 4.3 Bootstrap do admin
+
+- Na inicialização, **se não existir nenhum usuário**, cria o admin com `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+- Coolify não gera e-mails, então: `ADMIN_EMAIL` pode ser definido no painel do Coolify; se vier vazio, o backend usa `${ADMIN_USERNAME}@${host do PUBLIC_URL}` (onde `ADMIN_USERNAME = SERVICE_USER_ADMIN`, gerado pelo Coolify). O e-mail efetivo é logado no primeiro boot (a senha **nunca** é logada; ela fica visível na aba de variáveis do Coolify).
+- Depois de criado, o admin **não é sobrescrito** por mudanças nas envs (troca de senha é feita no painel). Para recuperação: `ADMIN_RESET_PASSWORD=true` + restart redefine a senha a partir da env e revoga todas as sessões; o log avisa para remover a flag.
+
+### 4.4 Modelo de dados (Prisma — resumo)
+
+Campos localizados usam o tipo `LocalizedText` = JSONB `{ "pt-BR": string, "en": string }` (validado por Zod; o front cai para `pt-BR` se a tradução faltar).
+
+| Modelo | Campos principais |
+|---|---|
+| `User` | email (único), name, passwordHash, totpSecret (criptografado), totpEnabled, recoveryCodes (hash), failedLogins, lockedUntil, lastLoginAt |
+| `Session` | id, userId, tokenHash, ip, userAgent, createdAt, lastSeenAt, expiresAt, revokedAt, twoFactorPending |
+| `Locale` | code (`pt-BR`, `en`), name, enabled, isDefault |
+| `UiString` | key (ex.: `app.menu.about`), locale, value — substitui `assets/i18n/*.json` |
+| `Profile` (singleton) | name, designation (L), heroText (L), aboutParagraphs (L[] com HTML sanitizado), avatarMediaId, resumeMediaId/resumeUrl (L), email, phone, telegram, location (L), careerStartDate, hireable, availableText (L) |
+| `SocialLink` | type (github, linkedin, telegram, whatsapp, stackoverflow, other), label, url, icon, order, visible |
+| `Section` | key (hero/about/experience/education/skills/projects/contact), visible, order, fileName (L), badge, color, language — substitui `workspace.data.ts` (abas da "IDE") |
+| `Experience` | company, title (L), description (L), startDate, endDate?, location, logoMediaId, tags[], order, visible |
+| `Education` | title (L), institution, year/duration, topics (L[]), certificateUrl, order, visible |
+| `Skill` | name, slug, category, iconMediaId ou iconKey (mapeia os SVGs atuais), featured, order, visible |
+| `Project` | slug, name (L), description (L), role (L), features (L[]), skills (N:N com `Skill`) + tools livres, codeUrl, demoUrl, coverMediaId, gallery (Media[]), featured, order, visible |
+| `Media` | storageKey, originalName, mime, size, width, height, sha256 (dedupe), alt (L), variants (JSON: thumb/md/lg) |
+| `SiteSetting` | key (`seo`, `theme`, `features`, `contact`, `analytics`), value JSONB validado por Zod por chave |
+| `ContactMessage` | name, email, subject, message, locale, ipHash, userAgent, status (NEW/READ/ARCHIVED/SPAM), createdAt, readAt |
+| `AuditLog` | userId, action (create/update/delete/login/...), entity, entityId, diff JSONB, ip, createdAt |
+| `AnalyticsEvent` | type (pageview/section_view/click), path, target, referrerHost, locale, device, visitorHash (hash diário IP+UA+salt — sem cookies), createdAt |
+| `AnalyticsDaily` | date, metric, dimension, count — agregado por job noturno; eventos brutos expiram após `ANALYTICS_RETENTION_DAYS` |
+
+### 4.5 Seed com o conteúdo atual
+
+Um script (`backend/prisma/scripts/extract-frontend-data.ts`) lê os dados **efetivamente usados** pelo front hoje e gera `seed-data/*.json`. Atenção às inconsistências encontradas:
+
+- `personal.data`, `experience.data`, `projects.data` → usados de `src/app/shared/data/`.
+- `educations.data` e `skills.data` → usados de `src/utils/data/` (existem cópias diferentes em `shared/data`, que estão mortas).
+- Textos do "sobre", hero, contato etc. vêm de `assets/i18n/pt-BR.json` e `en.json` → viram `UiString` e campos de `Profile`.
+- `workspace.data.ts` → vira `Section`.
+- Imagens de `src/assets/` referenciadas pelo conteúdo → copiadas para o volume de uploads e registradas em `Media`.
+
+O seed é **idempotente** (upsert) e só roda automaticamente se o banco estiver vazio. Critério de aceite: o site servido pela API fica **pixel-idêntico** ao atual.
+
+### 4.6 Rotas
+
+**Públicas** (somente `GET` + 2 `POST` controlados; respostas com `ETag` e `Cache-Control: public, max-age=60, stale-while-revalidate=600`):
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/health` | liveness/readiness (checa DB) |
+| GET | `/api/public/bootstrap?locale=pt-BR` | todo o conteúdo da home em **uma** chamada (perfil, seções, experiências, formação, skills, projetos, links, settings públicos) |
+| GET | `/api/public/i18n/:locale` | UI strings no formato aninhado do `ngx-translate` |
+| GET | `/api/public/seo?locale=` | meta tags (consumido pelo servidor do frontend) |
+| POST | `/api/public/contact` | formulário de contato (honeypot + tempo mínimo de preenchimento + rate limit + Turnstile opcional) |
+| POST | `/api/public/analytics` | eventos via `navigator.sendBeacon` (sem cookie, rate limit) |
+
+**Auth**: `GET /api/auth/csrf`, `POST /api/auth/login`, `POST /api/auth/2fa`, `POST /api/auth/logout`, `GET /api/auth/me`.
+
+**Admin** (`/api/admin/*` — exige sessão válida + 2FA concluído quando ativo + CSRF em métodos de escrita):
+
+- CRUD + `PATCH /reorder` + `PATCH /:id/visibility`: `experiences`, `educations`, `skills`, `projects`, `social-links`, `sections`.
+- `GET/PUT profile`, `GET/PUT settings/:key`.
+- `ui-strings` (listar por chave com pt/en lado a lado, destacar faltantes, editar em lote), `locales`.
+- `media` (upload multipart, listar, editar alt, excluir com verificação de uso).
+- `messages` (listar/filtrar, marcar lida/arquivada/spam, excluir, exportar CSV).
+- `analytics/summary?range=7d|30d|90d`.
+- `audit-logs` (paginado, filtros).
+- `account` (trocar senha, ativar/desativar 2FA com QR code, gerar recovery codes), `sessions` (listar/revogar).
+- `backup/export` (JSON com todo o conteúdo + manifest de mídias) e `backup/import` (com dry-run).
+
+### 4.7 Segurança
+
+- **Autenticação 100% via cookie (decisão do usuário)**: nenhum token de acesso (JWT ou similar) é entregue ao JavaScript nem guardado em `localStorage`/`sessionStorage`. O login responde apenas com `Set-Cookie` da sessão (httpOnly, inacessível ao JS) e o navegador o envia automaticamente; o único cookie legível pelo JS é o `XSRF-TOKEN`, que não autentica nada sozinho. Isso neutraliza roubo de sessão via XSS e, combinado com CSRF + `SameSite=Strict` + checagem de `Origin`, bloqueia requisições forjadas.
+- **Fluxo**: `GET /api/auth/csrf` (emite `XSRF-TOKEN`) → `POST /api/auth/login` com header `X-XSRF-TOKEN` → backend cria sessão, **rotaciona** o token CSRF e devolve `Set-Cookie: __Host-sid=...` → (se 2FA ativo) sessão fica em estado `twoFactorPending` até `POST /api/auth/2fa` → `GET /api/auth/me` informa o usuário logado ao Angular → `POST /api/auth/logout` revoga a sessão no banco e expira os cookies.
+- **Sessão**: cookie `__Host-sid` (httpOnly, Secure, SameSite=Strict, Path=/), token opaco aleatório, só o hash fica no banco. Expiração deslizante (`SESSION_TTL_HOURS`) + absoluta. Rotação do token no login e após 2FA.
+- **CSRF**: `@fastify/csrf-protection` (double-submit assinado). O backend emite o cookie `XSRF-TOKEN` (legível por JS) e exige o header `X-XSRF-TOKEN` em POST/PUT/PATCH/DELETE — padrão nativo do `HttpClient` do Angular (`withXsrfConfiguration`).
+- **Origin check**: escrita só é aceita se `Origin` (ou `Referer`) ∈ `CORS_ORIGINS`.
+- **CORS**: allowlist exata de `CORS_ORIGINS`, `credentials: true`, sem curingas.
+- **Helmet**: headers de segurança na API; CSP do site fica no nginx.
+- **Login**: argon2id, mensagem genérica de erro, rate limit por IP e por e-mail, bloqueio progressivo após N falhas, registro em auditoria.
+- **2FA**: TOTP (Google Authenticator, Aegis…), 10 recovery codes de uso único, segredo TOTP criptografado (AES-256-GCM com chave derivada de `SESSION_SECRET`/`TOTP_ENCRYPTION_KEY`).
+- **Uploads**: tipo validado por magic bytes (não pela extensão), allowlist (jpg, png, webp, gif, svg sanitizado, pdf), limite de tamanho, nome = UUID, EXIF removido, SVG sanitizado; nginx serve `/uploads` com `Content-Security-Policy: sandbox` e `X-Content-Type-Options: nosniff`.
+- **Conteúdo HTML** (parágrafos do "sobre"): sanitizado no backend com allowlist; Angular sanitiza de novo no `[innerHTML]`.
+- **Proxy**: `trustProxy` restrito à rede do Docker para obter o IP real (rate limit e auditoria).
+- **Auditoria**: toda escrita no admin gera `AuditLog` com diff.
+
+### 4.8 Jobs
+
+- Limpeza de sessões expiradas (de hora em hora).
+- Agregação diária de métricas + expurgo de eventos brutos antigos.
+- Expurgo de mensagens marcadas como SPAM após 30 dias.
+
+---
+
+## 5. Frontend
+
+### 5.1 Migração do site público (sem mudança visual)
+
+1. `core/api/portfolio.api.ts` — cliente HTTP tipado (tipos compartilhados gerados a partir dos schemas Zod do backend, exportados em `backend/src/contracts` e copiados/gerados no build).
+2. `core/state/portfolio.store.ts` — store com **signals**; carrega `/api/public/bootstrap` no `provideAppInitializer` (já existe `initializeAppConfig`), recarrega ao trocar idioma.
+3. Componentes (`hero-section`, `about`, `experience`, `education`, `skills`, `projects`, `contact`, `footer`, `navbar`, `command-palette`, `status-bar`) trocam o `import ... from '.../data/...'` por leitura do store. Templates permanecem iguais.
+4. `WorkspaceService` passa a usar as `Section`s vindas da API (ordem/visibilidade controladas pelo admin).
+5. `ngx-translate` passa a carregar de `/api/public/i18n/` (com fallback para os JSONs locais empacotados, caso a API falhe).
+6. Estados de carregamento (skeleton discreto) e erro; modo manutenção exibido quando `features.maintenanceMode = true`.
+7. Formulário de contato novo na seção `contato.sh`, mantendo o estilo de terminal.
+8. Beacon de métricas (pageview, seção visualizada, cliques em links de contato/currículo) — respeita `Do Not Track`.
+9. Remoção dos arquivos `src/utils/data/*` e `src/app/shared/data/*` (exceto tipos) depois que o seed estiver validado.
+
+### 5.2 Painel `/admin`
+
+- Rota `admin` com `loadChildren` (bundle separado; não pesa no site público), layout próprio, standalone components, Tailwind (já existe no projeto) e `@angular/cdk` (já instalado) para drag-and-drop de ordenação.
+- `authGuard` (consulta `/api/auth/me`), interceptor (401 → login; 403 CSRF → renova token e repete uma vez), `withXsrfConfiguration({cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN'})`.
+- `<meta name="robots" content="noindex">` nas rotas do admin.
+
+| Página | Funcionalidades |
+|---|---|
+| Login / 2FA | e-mail + senha, etapa TOTP ou recovery code |
+| Dashboard | visitas (7/30/90 dias), seções mais vistas, cliques, mensagens novas, atalhos |
+| Perfil | nome, cargo, hero, parágrafos do "sobre" (editor com negrito/itálico/link), foto, currículo PDF por idioma, contatos, "disponível para projetos" |
+| Seções | ordem (drag-and-drop), visibilidade, nome do "arquivo", badge, cor, linguagem da barra de status |
+| Experiências / Formação / Skills / Projetos / Links sociais | lista com busca, ordenação drag-and-drop, toggle de visibilidade, formulário com abas pt-BR / en, upload de imagens, pré-visualização |
+| Biblioteca de mídia | upload múltiplo (arrastar e soltar), grid, alt text pt/en, onde é usado, exclusão segura |
+| Traduções (UI) | tabela chave × pt-BR × en, filtro "faltando tradução", edição em lote, importar/exportar JSON |
+| SEO | título, descrição, palavras-chave, imagem Open Graph, Twitter/X, canonical, robots, por idioma |
+| Aparência | cor primária/destaque, tema padrão, favicon, ativar/desativar paleta de comandos e dica (tip-toast) |
+| Configurações gerais | modo manutenção (com mensagem pt/en), idiomas habilitados e padrão, formulário de contato on/off, e-mail de notificação, retenção de métricas |
+| Mensagens | caixa de entrada, filtros por status, marcar lida/arquivar/spam, responder (abre `mailto:`), exportar CSV |
+| Segurança | trocar senha, 2FA (QR code + recovery codes), sessões ativas (revogar), log de auditoria |
+| Backup | exportar/importar todo o conteúdo em JSON (com dry-run) |
+
+### 5.3 Container do frontend (sem nginx)
+
+- Dockerfile multi-stage: `node:22-alpine` builda o Angular → imagem final `node:22-alpine` com `server/server.mjs` (Node puro, sem framework, ~80 linhas):
+  - serve arquivos de `dist/browser` com `Cache-Control: immutable` para assets com hash e `no-cache` para `index.html`;
+  - fallback de SPA para `index.html`;
+  - para `index.html`, busca `/api/public/seo` em `http://backend:3000` (cache em memória de 60 s) e injeta `<title>`, `description`, Open Graph e `hreflang` — garantindo preview correto em LinkedIn/WhatsApp, que não executam JavaScript.
+- Alternativa futura (fora do escopo inicial): Angular SSR (`@angular/ssr`), que exigiria revisar usos de `window`/`document` e do lottie.
+
+---
+
+## 6. Infraestrutura
+
+### 6.1 nginx (entrada única) — `nginx/`
+
+- `/` → `frontend:4000` · `/api/` → `backend:3000` · `/uploads/` → volume (read-only) · `/healthz` → 200.
+- `real_ip` a partir do proxy do Coolify; `limit_req` extra em `/api/auth/login` e `/api/public/contact`.
+- gzip, `client_max_body_size` alinhado ao limite de upload, `server_tokens off`, headers de segurança, CSP inicialmente em **Report-Only** (validar lottie/highlight.js antes de tornar obrigatória).
+
+### 6.2 `docker-compose.yml` (produção/Coolify)
+
+Já criado na raiz. Variáveis mágicas do Coolify usadas:
+
+| Variável | Uso |
+|---|---|
+| `SERVICE_FQDN_NGINX_80` | Coolify gera o domínio e roteia para a porta 80 do nginx |
+| `SERVICE_URL_NGINX` | URL pública completa (`https://...`) → `PUBLIC_URL` e `CORS_ORIGINS` |
+| `SERVICE_USER_POSTGRES` / `SERVICE_PASSWORD_POSTGRES` | credenciais do banco |
+| `SERVICE_USER_ADMIN` / `SERVICE_PASSWORD_ADMIN` | usuário e senha iniciais do admin |
+| `SERVICE_PASSWORD_64_SESSION` / `_CSRF` / `_ANALYTICS` / `_TOTP` | segredos fortes gerados automaticamente |
+| `ADMIN_EMAIL`, `SMTP_*`, `TURNSTILE_*` | opcionais, preenchidos manualmente no painel do Coolify |
+
+> ⚠️ A semântica de `SERVICE_FQDN_*` (só host vs. URL com esquema) mudou entre versões do Coolify v4. O plano usa `SERVICE_URL_*` onde precisa de `https://`. Validar na primeira implantação (Fase 9).
+
+### 6.3 Desenvolvimento
+
+- `docker-compose.dev.yml`: Postgres em `localhost:5432` (credenciais iguais às do `backend/.env.development`). Perfil opcional `full` sobe a stack inteira como em produção.
+- Fluxo diário: `docker compose -f docker-compose.dev.yml up -d` → `cd backend && npm run dev` (tsx watch, porta 3000) → `cd frontend && npm start` (`ng serve` na 4200 com `proxy.conf.json` para `/api` e `/uploads`, mantendo mesma origem e cookies funcionando).
+- Credenciais de dev: **admin@teste.local / admin123456** (anotadas em `backend/.env.development`).
+
+---
+
+## 7. Fases de execução
+
+Cada fase termina com commit(s) na branch `migracao` e um critério de aceite verificável.
+
+### Fase 0 — Preparação ✅
+- [x] Branch `migracao` criada a partir de `master`.
+- [x] Plano, `docker-compose.yml`, `docker-compose.dev.yml`, `nginx/`, `backend/.env.production`, `backend/.env.development`.
+
+### Fase 1 — Separação em pastas
+- [ ] `git mv` de todo o projeto Angular para `frontend/` (preserva histórico): `src/`, `public/`, `angular.json`, `package*.json`, `tsconfig*.json`, `eslint.config.mjs`, `karma.conf.cjs`, `test.ts`, `tailwind.config.js`, `postcss.config.js`, `.postcssrc.json`, `.prettier.json`, `.editorconfig`, `sonar-project.properties`.
+- [ ] Remover `Dockerfile`, `nginx.conf` e `default.conf` antigos do front (substituídos por `frontend/Dockerfile` + `nginx/`).
+- [ ] `.gitignore` unificado na raiz (`**/node_modules`, `**/dist`, `**/.angular`, `**/coverage`, `backend/uploads`, `.env.local`…).
+- [ ] `.nvmrc` → Node 22 LTS; ajustar caminhos do Sonar.
+- **Aceite**: `cd frontend && npm ci && npm run build && npm test` passam; site idêntico.
+
+### Fase 2 — Infraestrutura
+- [ ] `frontend/Dockerfile` + `frontend/server/server.mjs` + `frontend/proxy.conf.json`.
+- [ ] `backend/Dockerfile` (multi-stage, usuário não-root, `prisma migrate deploy` antes do start, healthcheck).
+- [ ] `.dockerignore` em cada pasta.
+- **Aceite**: `docker compose up --build` local sobe os 4 containers saudáveis; `/healthz` e `/api/health` respondem.
+
+### Fase 3 — Backend base
+- [ ] Scaffold Fastify + TS + ESLint/Prettier + Vitest; `config/env.ts`; plugins de segurança; Prisma conectado; `/api/health`.
+- **Aceite**: testes de plugin (CORS nega origem estranha, helmet presente, health 200/503).
+
+### Fase 4 — Modelo de dados + seed
+- [ ] `schema.prisma` completo, primeira migration.
+- [ ] Script de extração dos dados atuais do front → `seed-data/` + cópia de imagens para uploads.
+- [ ] Seed idempotente + bootstrap do admin.
+- **Aceite**: banco populado com 100% do conteúdo atual (pt-BR e en).
+
+### Fase 5 — API pública + front consumindo
+- [ ] Rotas `bootstrap`, `i18n`, `seo` com ETag/cache.
+- [ ] Store/serviços no Angular; componentes migrados; loader do ngx-translate apontando para a API.
+- **Aceite**: comparação visual (screenshots desktop/mobile, pt e en) antes × depois sem diferenças.
+
+### Fase 6 — Autenticação e segurança
+- [ ] Sessões, CSRF, origin-check, login com bloqueio, 2FA TOTP, recovery codes, auditoria de login.
+- **Aceite**: testes cobrindo login ok/falho, bloqueio, CSRF ausente → 403, origem inválida → 403, sessão revogada → 401.
+
+### Fase 7 — API admin + mídia
+- [ ] CRUDs, reorder, visibilidade, settings, ui-strings, media (sharp/variantes), messages, audit, sessions, account, backup.
+- **Aceite**: testes de integração por módulo (Vitest + `app.inject` + Postgres de teste).
+
+### Fase 8 — Painel `/admin`
+- [ ] Layout, login/2FA, guard/interceptor, todas as páginas da tabela §5.2.
+- **Aceite**: editar qualquer conteúdo no admin reflete no site após reload; nenhum bundle do admin carregado na home.
+
+### Fase 9 — Contato, métricas, SEO, manutenção
+- [ ] Formulário de contato + notificação SMTP opcional; beacon de métricas + dashboard; injeção de SEO no servidor do front; modo manutenção; tema.
+- **Aceite**: preview correto no LinkedIn/WhatsApp (debugger de OG); métricas aparecendo no dashboard.
+
+### Fase 10 — Hardening, testes e deploy
+- [ ] CSP de Report-Only → enforce; revisão de segurança (`/security-review`); testes E2E básicos do admin.
+- [ ] Deploy no Coolify a partir da branch, validação das variáveis mágicas, backup agendado do Postgres (backup de banco de serviço do Coolify ou tarefa agendada com `pg_dump`) e do volume `uploads`.
+- [ ] README atualizado (dev, deploy, recuperação de senha do admin).
+- **Aceite**: produção no ar, admin acessível com as credenciais geradas pelo Coolify, PR `migracao → master`.
+
+---
+
+## 8. Riscos e mitigações
+
+| Risco | Mitigação |
+|---|---|
+| Diferença visual após migrar dados para a API | Fase 5 com comparação de screenshots; seed extrai exatamente os dados em uso |
+| Site fora do ar se a API cair | `ngx-translate` com fallback local; nginx/front continuam servindo; healthchecks + `restart: unless-stopped` |
+| Perda de uploads/banco | Volumes nomeados + backup agendado (Fase 10) + export JSON no admin |
+| XSS via SVG/HTML do admin | Sanitização no backend + CSP `sandbox` em `/uploads` + sanitização do Angular |
+| Variáveis mágicas do Coolify diferentes da versão instalada | Validação explícita na Fase 10; `env.ts` falha cedo com mensagem clara |
+| CSP quebrar lottie/highlight.js | Começar em Report-Only e ajustar antes de aplicar |
+
+---
+
+## 9. Pontos ainda em aberto (não bloqueiam as Fases 1–5)
+
+1. **SMTP** para notificação de mensagens: qual provedor (Resend, Brevo, SES, Gmail SMTP)? Sem SMTP, as mensagens ficam apenas na caixa de entrada do admin.
+2. **Cloudflare Turnstile** no formulário de contato: usar ou ficar só com honeypot + rate limit?
+3. **Domínio** final no Coolify (para testar Open Graph e cookies `__Host-`).
+4. **Currículo**: continuar com link do Google Drive ou hospedar o PDF via upload (um por idioma)?
+5. **Blog** (`blog.interface.ts` existe mas não é usado): incluir no admin agora ou deixar para depois?

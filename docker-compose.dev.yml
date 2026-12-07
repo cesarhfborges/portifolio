@@ -1,0 +1,72 @@
+# =============================================================================
+# Desenvolvimento
+#
+# Uso diário (backend e frontend rodando na máquina, com hot reload):
+#   docker compose -f docker-compose.dev.yml up -d
+#   cd backend  && npm run dev     # http://localhost:3000
+#   cd frontend && npm start       # http://localhost:4200 (proxy /api e /uploads → 3000)
+#
+# Stack completa como em produção (nginx em http://localhost:8080):
+#   docker compose -f docker-compose.dev.yml --profile full up --build
+#
+# Credenciais iguais às de backend/.env.development.
+# =============================================================================
+
+services:
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=portfolio
+      - POSTGRES_PASSWORD=portfolio
+      - POSTGRES_DB=portfolio
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: ./backend
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://portfolio:portfolio@database:5432/portfolio?schema=public
+      - PUBLIC_URL=http://localhost:8080
+      - CORS_ORIGINS=http://localhost:8080
+    volumes:
+      - uploads-dev:/app/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ./frontend
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - API_INTERNAL_URL=http://backend:3000
+      - PUBLIC_URL=http://localhost:8080
+
+  nginx:
+    profiles: ["full"]
+    build:
+      context: ./nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - uploads-dev:/var/www/uploads:ro
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  pgdata-dev:
+  uploads-dev:

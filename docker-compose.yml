@@ -1,0 +1,108 @@
+# =============================================================================
+# Produção — Coolify (Docker Compose build pack)
+#
+# 4 containers: nginx (entrada única) → frontend + backend → database
+# Somente o nginx recebe domínio (SERVICE_FQDN_NGINX_80). Os demais ficam
+# apenas na rede interna, sem portas publicadas.
+#
+# Variáveis SERVICE_* são "variáveis mágicas" do Coolify: ao aparecerem aqui,
+# o Coolify gera os valores automaticamente e os mostra na aba Environment.
+# ADMIN_EMAIL, SMTP_* e TURNSTILE_* são opcionais e preenchidos no painel.
+# =============================================================================
+
+services:
+  nginx:
+    build:
+      context: ./nginx
+    restart: unless-stopped
+    environment:
+      # Coolify gera o domínio e roteia o tráfego HTTPS para a porta 80 deste container
+      - SERVICE_FQDN_NGINX_80
+    volumes:
+      - uploads:/var/www/uploads:ro
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - API_INTERNAL_URL=http://backend:3000
+      - PUBLIC_URL=${SERVICE_URL_NGINX}
+    expose:
+      - "4000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    # Valores estáticos vêm de backend/.env.production (copiado na imagem).
+    # Tudo abaixo é injetado pelo Coolify e tem prioridade sobre o arquivo.
+    environment:
+      - NODE_ENV=production
+      - PUBLIC_URL=${SERVICE_URL_NGINX}
+      - CORS_ORIGINS=${SERVICE_URL_NGINX}
+      - DATABASE_URL=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@database:5432/${POSTGRES_DB:-portfolio}?schema=public
+      - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
+      - CSRF_SECRET=${SERVICE_PASSWORD_64_CSRF}
+      - ANALYTICS_SALT=${SERVICE_PASSWORD_64_ANALYTICS}
+      - TOTP_ENCRYPTION_KEY=${SERVICE_PASSWORD_64_TOTP}
+      - ADMIN_USERNAME=${SERVICE_USER_ADMIN}
+      - ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      - ADMIN_RESET_PASSWORD=${ADMIN_RESET_PASSWORD:-false}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+    expose:
+      - "3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - POSTGRES_DB=${POSTGRES_DB:-portfolio}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  uploads:
