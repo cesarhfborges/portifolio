@@ -15,7 +15,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "db:seed": "tsx src/seed/cli.ts",
+    "db:extract": "tsx prisma/scripts/extract-frontend-data.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
@@ -25,6 +27,7 @@
     "@fastify/sensible": "^6.0.8",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.2",
     "dotenv": "^18.0.10",
     "fastify": "^5.12.8",
     "fastify-plugin": "^6.0.1",

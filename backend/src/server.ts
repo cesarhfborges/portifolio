@@ -1,7 +1,15 @@
 import { env } from './config/env.js';
 import { buildApp } from './app.js';
+import { runStartupTasks } from './seed/startup.js';
 
 const app = await buildApp();
+
+try {
+  await runStartupTasks(app);
+} catch (err) {
+  app.log.fatal({ err }, 'falha nas tarefas de inicialização (seed/admin)');
+  process.exit(1);
+}
 
 const shutdown = async (signal: string) => {
   app.log.info(`${signal} recebido, encerrando...`);

@@ -146,6 +146,10 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 
 ### 4.4 Modelo de dados (Prisma — resumo)
 
+Decisões de modelagem (Fase 4):
+- **Textos editoriais** (sobre, hero, contato, rodapé) permanecem como `UiString` com as mesmas chaves do `ngx-translate` (os templates já usam `translate` e marcadores como `%YEARS%`); o admin oferece uma tela própria para editar essas chaves no contexto de cada seção.
+- **Imagens** são uma URL (`assets/...` do build ou `/uploads/...`) com vínculo opcional a `Media`: o seed usa os assets atuais e o upload (Fase 7) só troca a URL.
+
 Campos localizados usam o tipo `LocalizedText` = JSONB `{ "pt-BR": string, "en": string }` (validado por Zod; o front cai para `pt-BR` se a tradução faltar).
 
 | Modelo | Campos principais |
@@ -154,13 +158,13 @@ Campos localizados usam o tipo `LocalizedText` = JSONB `{ "pt-BR": string, "en":
 | `Session` | id, userId, tokenHash, ip, userAgent, createdAt, lastSeenAt, expiresAt, revokedAt, twoFactorPending |
 | `Locale` | code (`pt-BR`, `en`), name, enabled, isDefault |
 | `UiString` | key (ex.: `app.menu.about`), locale, value — substitui `assets/i18n/*.json` |
-| `Profile` (singleton) | name, designation (L), heroText (L), aboutParagraphs (L[] com HTML sanitizado), avatarMediaId, resumeMediaId/resumeUrl (L), email, phone, telegram, location (L), careerStartDate, hireable, availableText (L) |
-| `SocialLink` | type (github, linkedin, telegram, whatsapp, stackoverflow, other), label, url, icon, order, visible |
+| `Profile` (singleton) | name, avatarUrl (+ avatarMedia), birthDate (idade no hero), email, phone, location (L), resumeUrl (L), hireable, codeCard (bloco `const person` do hero: grupos de tecnologias + traits) |
+| `SocialLink` | network (GITHUB, LINKEDIN, TELEGRAM, WHATSAPP, EMAIL, ...), url, handle, label, showInHero, showInContact, order, visible |
 | `Section` | key (hero/about/experience/education/skills/projects/contact), visible, order, fileName (L), badge, color, language — substitui `workspace.data.ts` (abas da "IDE") |
 | `Experience` | company, title (L), description (L), startDate, endDate?, location, logoMediaId, tags[], order, visible |
-| `Education` | title (L), institution, year/duration, topics (L[]), certificateUrl, order, visible |
-| `Skill` | name, slug, category, iconMediaId ou iconKey (mapeia os SVGs atuais), featured, order, visible |
-| `Project` | slug, name (L), description (L), role (L), features (L[]), skills (N:N com `Skill`) + tools livres, codeUrl, demoUrl, coverMediaId, gallery (Media[]), featured, order, visible |
+| `Education` | title (L), institution, period, topics (L[]), certificateUrl, order, visible |
+| `Skill` | name, slug, category, iconUrl (+ iconMedia), featured, order, visible |
+| `Project` | slug, name (L), description (L), role (L), features (L[]), tools (lista livre), codeUrl, demoUrl, coverUrl (+ coverMedia), featured, order, visible |
 | `Media` | storageKey, originalName, mime, size, width, height, sha256 (dedupe), alt (L), variants (JSON: thumb/md/lg) |
 | `SiteSetting` | key (`seo`, `theme`, `features`, `contact`, `analytics`), value JSONB validado por Zod por chave |
 | `ContactMessage` | name, email, subject, message, locale, ipHash, userAgent, status (NEW/READ/ARCHIVED/SPAM), createdAt, readAt |
@@ -363,11 +367,12 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - [x] `npm audit` zerado (override de `effect` ≥ 3.22.6, dependência transitiva da CLI do Prisma).
 - **Aceite** ✅ (validação manual com `curl`, sem testes unitários): health 200/503, CORS nega origem estranha, POST sem Origin/origem estranha → 403, headers do helmet presentes.
 
-### Fase 4 — Modelo de dados + seed
-- [ ] `schema.prisma` completo, primeira migration.
-- [ ] Script de extração dos dados atuais do front → `seed-data/` + cópia de imagens para uploads.
-- [ ] Seed idempotente + bootstrap do admin.
-- **Aceite**: banco populado com 100% do conteúdo atual (pt-BR e en).
+### Fase 4 — Modelo de dados + seed ✅
+- [x] `schema.prisma` completo (usuários, sessões, auditoria, idiomas, UI strings, mídia, perfil, links, seções, experiências, formação, skills, projetos, configurações, mensagens, métricas) + migration `init`.
+- [x] `prisma/scripts/extract-frontend-data.ts` (`npm run db:extract`): importa os próprios `.ts` do front e gera `prisma/seed-data/*.json` (versionados). Sem avisos: 93 chaves de tradução nos dois idiomas, 26 skills com ícone.
+- [x] Seed (`src/seed/`) roda **dentro da API na inicialização** quando o banco está vazio (`SEED_ON_EMPTY_DB`); transacional; com `--force` (`npm run db:seed -- --force` / `node dist/seed/cli.js --force`) só cria o que falta, nunca sobrescreve edições do admin.
+- [x] Bootstrap do admin (argon2id) + `ADMIN_RESET_PASSWORD` com revogação de sessões e auditoria.
+- **Aceite** ✅: dev e simulação do Coolify populam 2 idiomas, 186 UI strings, perfil, 6 links, 7 seções, 6 experiências, 13 cursos, 26 skills, 4 projetos, 5 configurações; reinício não duplica; reset de senha verificado; admin de produção = `<SERVICE_USER_ADMIN>@<domínio>`.
 
 ### Fase 5 — API pública + front consumindo
 - [ ] Rotas `bootstrap`, `i18n`, `seo` com ETag/cache.

@@ -1,0 +1,236 @@
+[
+  {
+    "name": "PHP",
+    "slug": "php",
+    "category": null,
+    "iconUrl": "assets/svg/skills/php.svg",
+    "featured": false,
+    "order": 0,
+    "visible": true
+  },
+  {
+    "name": "Android",
+    "slug": "android",
+    "category": null,
+    "iconUrl": "assets/svg/skills/android.svg",
+    "featured": false,
+    "order": 1,
+    "visible": true
+  },
+  {
+    "name": "Node",
+    "slug": "node",
+    "category": null,
+    "iconUrl": "assets/svg/skills/node.svg",
+    "featured": false,
+    "order": 2,
+    "visible": true
+  },
+  {
+    "name": "Vue",
+    "slug": "vue",
+    "category": null,
+    "iconUrl": "assets/svg/skills/vue.svg",
+    "featured": false,
+    "order": 3,
+    "visible": true
+  },
+  {
+    "name": "Java",
+    "slug": "java",
+    "category": null,
+    "iconUrl": "assets/svg/skills/java.svg",
+    "featured": false,
+    "order": 4,
+    "visible": true
+  },
+  {
+    "name": "Angular",
+    "slug": "angular",
+    "category": null,
+    "iconUrl": "assets/svg/skills/angular.svg",
+    "featured": false,
+    "order": 5,
+    "visible": true
+  },
+  {
+    "name": "Spring-Boot",
+    "slug": "spring-boot",
+    "category": null,
+    "iconUrl": "assets/svg/skills/spring-boot.svg",
+    "featured": false,
+    "order": 6,
+    "visible": true
+  },
+  {
+    "name": "React Native",
+    "slug": "react-native",
+    "category": null,
+    "iconUrl": "assets/svg/skills/react.svg",
+    "featured": false,
+    "order": 7,
+    "visible": true
+  },
+  {
+    "name": "Javascript",
+    "slug": "javascript",
+    "category": null,
+    "iconUrl": "assets/svg/skills/javascript.svg",
+    "featured": false,
+    "order": 8,
+    "visible": true
+  },
+  {
+    "name": "Typescript",
+    "slug": "typescript",
+    "category": null,
+    "iconUrl": "assets/svg/skills/typescript.svg",
+    "featured": false,
+    "order": 9,
+    "visible": true
+  },
+  {
+    "name": "Ionic",
+    "slug": "ionic",
+    "category": null,
+    "iconUrl": "assets/svg/skills/ionic.svg",
+    "featured": false,
+    "order": 10,
+    "visible": true
+  },
+  {
+    "name": "CapacitorJs",
+    "slug": "capacitorjs",
+    "category": null,
+    "iconUrl": "assets/svg/skills/capacitorjs.svg",
+    "featured": false,
+    "order": 11,
+    "visible": true
+  },
+  {
+    "name": "Tailwind",
+    "slug": "tailwind",
+    "category": null,
+    "iconUrl": "assets/svg/skills/tailwind.svg",
+    "featured": false,
+    "order": 12,
+    "visible": true
+  },
+  {
+    "name": "MongoDB",
+    "slug": "mongodb",
+    "category": null,
+    "iconUrl": "assets/svg/skills/mongoDB.svg",
+    "featured": false,
+    "order": 13,
+    "visible": true
+  },
+  {
+    "name": "MySQL",
+    "slug": "mysql",
+    "category": null,
+    "iconUrl": "assets/svg/skills/mysql.svg",
+    "featured": false,
+    "order": 14,
+    "visible": true
+  },
+  {
+    "name": "PostgreSQL",
+    "slug": "postgresql",
+    "category": null,
+    "iconUrl": "assets/svg/skills/postgresql.svg",
+    "featured": false,
+    "order": 15,
+    "visible": true
+  },
+  {
+    "name": "HTML",
+    "slug": "html",
+    "category": null,
+    "iconUrl": "assets/svg/skills/html.svg",
+    "featured": false,
+    "order": 16,
+    "visible": true
+  },
+  {
+    "name": "CSS",
+    "slug": "css",
+    "category": null,
+    "iconUrl": "assets/svg/skills/css.svg",
+    "featured": false,
+    "order": 17,
+    "visible": true
+  },
+  {
+    "name": "SASS",
+    "slug": "sass",
+    "category": null,
+    "iconUrl": "assets/svg/skills/sass.svg",
+    "featured": false,
+    "order": 18,
+    "visible": true
+  },
+  {
+    "name": "Git",
+    "slug": "git",
+    "category": null,
+    "iconUrl": "assets/svg/skills/git.svg",
+    "featured": false,
+    "order": 19,
+    "visible": true
+  },
+  {
+    "name": "Docker",
+    "slug": "docker",
+    "category": null,
+    "iconUrl": "assets/svg/skills/docker.svg",
+    "featured": false,
+    "order": 20,
+    "visible": true
+  },
+  {
+    "name": "Bootstrap",
+    "slug": "bootstrap",
+    "category": null,
+    "iconUrl": "assets/svg/skills/bootstrap.svg",
+    "featured": false,
+    "order": 21,
+    "visible": true
+  },
+  {
+    "name": "Figma",
+    "slug": "figma",
+    "category": null,
+    "iconUrl": "assets/svg/skills/figma.svg",
+    "featured": false,
+    "order": 22,
+    "visible": true
+  },
+  {
+    "name": "Firebase",
+    "slug": "firebase",
+    "category": null,
+    "iconUrl": "assets/svg/skills/firebase.svg",
+    "featured": false,
+    "order": 23,
+    "visible": true
+  },
+  {
+    "name": "MaterialUI",
+    "slug": "materialui",
+    "category": null,
+    "iconUrl": "assets/svg/skills/materialui.svg",
+    "featured": false,
+    "order": 24,
+    "visible": true
+  },
+  {
+    "name": "Nginx",
+    "slug": "nginx",
+    "category": null,
+    "iconUrl": "assets/svg/skills/nginx.svg",
+    "featured": false,
+    "order": 25,
+    "visible": true
+  }
+]

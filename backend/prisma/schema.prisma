@@ -1,13 +1,388 @@
-// Schema do portfólio — modelos de conteúdo entram na Fase 4.
+// Schema do portfólio
 // Docs: https://pris.ly/d/prisma-schema
+//
+// Convenções:
+//  - Campos "localizados" são JSONB no formato { "pt-BR": "...", "en": "..." }
+//    (tipo LocalizedText, validado com Zod em src/lib/localized.ts).
+//  - Textos editoriais do site (sobre, hero, contato, rodapé...) são UiString
+//    (mesmas chaves do ngx-translate), editados no admin.
+//  - Imagens: URL pública (assets/... do build ou /uploads/...) + vínculo
+//    opcional com Media quando vierem de upload.
+//  - order: posição na lista (menor primeiro); visible: aparece no site público.
 
 generator client {
-  provider             = "prisma-client"
-  output               = "../src/generated/prisma"
-  moduleFormat         = "esm"
-  importFileExtension  = "js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// =============================================================================
+// Autenticação e auditoria
+// =============================================================================
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  email         String    @unique
+  name          String
+  passwordHash  String
+  /// segredo TOTP criptografado (AES-256-GCM); null = 2FA desativado
+  totpSecret    String?
+  totpEnabled   Boolean   @default(false)
+  /// hashes dos recovery codes ainda não usados
+  recoveryCodes String[]  @default([])
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime?
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions  Session[]
+  auditLogs AuditLog[]
+  media     Media[]
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 do token opaco do cookie (o token em si nunca é salvo)
+  tokenHash        String    @unique
+  /// login com senha ok, aguardando o código TOTP
+  twoFactorPending Boolean   @default(false)
+  ip               String?
+  userAgent        String?
+  createdAt        DateTime  @default(now())
+  lastSeenAt       DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  REORDER
+  LOGIN
+  LOGIN_FAILED
+  LOGOUT
+  PASSWORD_CHANGE
+  TWO_FACTOR_ENABLE
+  TWO_FACTOR_DISABLE
+  SESSION_REVOKE
+  IMPORT
+  EXPORT
+}
+
+model AuditLog {
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String?     @db.Uuid
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    AuditAction
+  entity    String
+  entityId  String?
+  /// { before, after } resumido (sem segredos)
+  diff      Json?
+  ip        String?
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+// =============================================================================
+// Idiomas e textos de interface
+// =============================================================================
+
+model Locale {
+  /// "pt-BR", "en"
+  code      String  @id
+  name      String
+  enabled   Boolean @default(true)
+  isDefault Boolean @default(false)
+  order     Int     @default(0)
+
+  strings UiString[]
+}
+
+/// Textos de interface (formato plano do ngx-translate: "app.menu.about")
+model UiString {
+  key        String
+  localeCode String
+  locale     Locale   @relation(fields: [localeCode], references: [code], onDelete: Cascade)
+  value      String
+  updatedAt  DateTime @updatedAt
+
+  @@id([key, localeCode])
+  @@index([localeCode])
+}
+
+// =============================================================================
+// Mídia
+// =============================================================================
+
+model Media {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// caminho relativo dentro de UPLOAD_DIR
+  storageKey   String   @unique
+  originalName String
+  mime         String
+  size         Int
+  width        Int?
+  height       Int?
+  /// SHA-256 do arquivo original (evita duplicatas)
+  sha256       String   @unique
+  alt          Json?
+  /// variantes geradas: { thumb: "...", md: "...", lg: "..." }
+  variants     Json?
+  uploadedById String?  @db.Uuid
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  profileAvatars Profile[]    @relation("ProfileAvatar")
+  skills         Skill[]
+  experiences    Experience[]
+  projects       Project[]
+}
+
+// =============================================================================
+// Conteúdo do portfólio
+// =============================================================================
+
+/// Registro único (id = 1)
+model Profile {
+  id            Int       @id @default(1)
+  name          String
+  /// URL da foto (assets/... ou /uploads/...)
+  avatarUrl     String?
+  avatarMediaId String?   @db.Uuid
+  avatarMedia   Media?    @relation("ProfileAvatar", fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  /// usada para a idade no bloco de código do hero
+  birthDate     DateTime? @db.Date
+  email         String
+  phone         String?
+  /// LocalizedText
+  location      Json
+  /// LocalizedText com a URL do currículo por idioma
+  resumeUrl     Json?
+  hireable      Boolean   @default(true)
+  /// Bloco "const person: Coder = {...}" do hero:
+  /// { groups: [{ key, items[] }], traits: string[] }
+  codeCard      Json
+  updatedAt     DateTime  @updatedAt
+}
+
+enum SocialNetwork {
+  GITHUB
+  LINKEDIN
+  STACKOVERFLOW
+  TELEGRAM
+  WHATSAPP
+  EMAIL
+  TWITTER
+  INSTAGRAM
+  YOUTUBE
+  WEBSITE
+  OTHER
+}
+
+model SocialLink {
+  id            String        @id @default(uuid()) @db.Uuid
+  network       SocialNetwork
+  url           String
+  /// usuário/identificador exibido (ex.: "cesar_henriq")
+  handle        String?
+  label         String?
+  showInHero    Boolean       @default(true)
+  showInContact Boolean       @default(true)
+  order         Int           @default(0)
+  visible       Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([order])
+}
+
+/// Seções da página = "arquivos" abertos na IDE (abas, breadcrumb, barra de status)
+model Section {
+  /// hero, about, experience, education, skills, projects, contact
+  key       String   @id
+  /// chave de tradução do nome do arquivo (ex.: app.files.about)
+  fileKey   String
+  /// chave de tradução do nome da seção (ex.: app.menu.about)
+  labelKey  String
+  badge     String
+  color     String
+  language  String
+  order     Int      @default(0)
+  visible   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model Experience {
+  id          String    @id @default(uuid()) @db.Uuid
+  company     String
+  /// LocalizedText
+  title       Json
+  /// LocalizedText (opcional)
+  description Json?
+  startDate   DateTime  @db.Date
+  /// null = emprego atual
+  endDate     DateTime? @db.Date
+  location    String?
+  logoUrl     String?
+  logoMediaId String?   @db.Uuid
+  logoMedia   Media?    @relation(fields: [logoMediaId], references: [id], onDelete: SetNull)
+  tags        String[]  @default([])
+  order       Int       @default(0)
+  visible     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([order])
+}
+
+model Education {
+  id             String   @id @default(uuid()) @db.Uuid
+  /// LocalizedText
+  title          Json
+  institution    String
+  /// ano ou período exibido (ex.: "2023")
+  period         String
+  /// { "pt-BR": string[], "en": string[] }
+  topics         Json
+  certificateUrl String?
+  order          Int      @default(0)
+  visible        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Skill {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String   @unique
+  category    String?
+  iconUrl     String?
+  iconMediaId String?  @db.Uuid
+  iconMedia   Media?   @relation(fields: [iconMediaId], references: [id], onDelete: SetNull)
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Project {
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique
+  /// LocalizedText
+  name         Json
+  /// LocalizedText
+  description  Json
+  /// LocalizedText
+  role         Json
+  /// { "pt-BR": string[], "en": string[] }
+  features     Json?
+  tools        String[] @default([])
+  codeUrl      String?
+  demoUrl      String?
+  coverUrl     String?
+  coverMediaId String?  @db.Uuid
+  coverMedia   Media?   @relation(fields: [coverMediaId], references: [id], onDelete: SetNull)
+  featured     Boolean  @default(false)
+  order        Int      @default(0)
+  visible      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([order])
+}
+
+// =============================================================================
+// Configurações do site
+// =============================================================================
+
+/// Chaves: seo, theme, features, contact, analytics (valor validado por Zod por chave)
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+// =============================================================================
+// Contato
+// =============================================================================
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+  SPAM
+}
+
+model ContactMessage {
+  id        String        @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  subject   String?
+  message   String
+  locale    String?
+  /// hash do IP (nunca o IP em claro)
+  ipHash    String?
+  userAgent String?
+  status    MessageStatus @default(NEW)
+  createdAt DateTime      @default(now())
+  readAt    DateTime?
+
+  @@index([status, createdAt])
+}
+
+// =============================================================================
+// Métricas (sem cookies)
+// =============================================================================
+
+enum AnalyticsEventType {
+  PAGEVIEW
+  SECTION_VIEW
+  CLICK
+}
+
+model AnalyticsEvent {
+  id           String             @id @default(uuid()) @db.Uuid
+  type         AnalyticsEventType
+  path         String
+  /// seção vista ou alvo do clique (ex.: "projects", "resume", "github")
+  target       String?
+  referrerHost String?
+  locale       String?
+  /// mobile | tablet | desktop
+  device       String?
+  /// hash diário de IP + user agent + salt (identifica visitante único no dia, sem cookie)
+  visitorHash  String
+  createdAt    DateTime           @default(now())
+
+  @@index([createdAt])
+  @@index([type, createdAt])
+}
+
+/// Agregado diário (mantido após o expurgo dos eventos brutos)
+model AnalyticsDaily {
+  date      DateTime @db.Date
+  metric    String
+  dimension String   @default("")
+  count     Int
+
+  @@id([date, metric, dimension])
 }

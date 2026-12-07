@@ -1,0 +1,43 @@
+{
+  "seo": {
+    "title": {
+      "pt-BR": "Portifólio - César Henrique",
+      "en": "Portifólio - César Henrique"
+    },
+    "description": {
+      "pt-BR": "Programador Sênior",
+      "en": "Programador Sênior"
+    },
+    "keywords": [],
+    "image": "https://raw.githubusercontent.com/cesarhfborges/portifolio/refs/heads/reformulacao/src/assets/Zqob8WWfwH.png",
+    "siteName": {
+      "pt-BR": "Portifólio - César Henrique Inc.",
+      "en": "Portifólio - César Henrique Inc."
+    },
+    "canonicalUrl": "https://portifolio.chfb.com.br",
+    "robots": "index, follow"
+  },
+  "theme": {
+    "primaryColor": "#ec4899",
+    "accentColor": "#16f2b3",
+    "defaultLocale": "pt-BR"
+  },
+  "features": {
+    "maintenanceMode": false,
+    "maintenanceMessage": {
+      "pt-BR": "",
+      "en": ""
+    },
+    "commandPalette": true,
+    "tipToast": true
+  },
+  "contact": {
+    "formEnabled": true,
+    "notifyEmail": "cesarhfborges@gmail.com"
+  },
+  "analytics": {
+    "enabled": true,
+    "retentionDays": 90,
+    "respectDoNotTrack": true
+  }
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "slug": "seguros-residencial-empresarial-consorcio",
+    "name": {
+      "pt-BR": "Seguros Residencial, Empresarial, Consórcio",
+      "en": "Seguros Residencial, Empresarial, Consórcio"
+    },
+    "description": {
+      "pt-BR": "Sistema web para contratação de seguros nas agências do banco do brasil, com Angular, java EE, quarkus, com uso de recursos complexos, integração de API`s e consumo dados oriundos de sistemas cobol java e python, os sistemas em questão objetivam permitir a simulação, venda, cancelamentos, alterações diversas nas cotações e contratos dos clientes.",
+      "en": "Sistema web para contratação de seguros nas agências do banco do brasil, com Angular, java EE, quarkus, com uso de recursos complexos, integração de API`s e consumo dados oriundos de sistemas cobol java e python, os sistemas em questão objetivam permitir a simulação, venda, cancelamentos, alterações diversas nas cotações e contratos dos clientes."
+    },
+    "role": {
+      "pt-BR": "Desenvolvedor Sênior",
+      "en": "Desenvolvedor Sênior"
+    },
+    "features": null,
+    "tools": [
+      "Angular",
+      "Java EE",
+      "Quarkus",
+      "PLSql"
+    ],
+    "codeUrl": null,
+    "demoUrl": null,
+    "coverUrl": null,
+    "featured": true,
+    "order": 0,
+    "visible": true
+  },
+  {
+    "slug": "brasal",
+    "name": {
+      "pt-BR": "Brasal",
+      "en": "Brasal"
+    },
+    "description": {
+      "pt-BR": "Sistema web de gestão de contratos da construtora de imóveis, atuei fazendo melhorias, evoluções e correções, visando garantir a melhor experiencia ao usuario final, proporcionando um canal centralizado com todos principais necessidades, tais como boleto atualizado, solicitação de assistências, aprovação do imóvel e envio de documentações.",
+      "en": "Sistema web de gestão de contratos da construtora de imóveis, atuei fazendo melhorias, evoluções e correções, visando garantir a melhor experiencia ao usuario final, proporcionando um canal centralizado com todos principais necessidades, tais como boleto atualizado, solicitação de assistências, aprovação do imóvel e envio de documentações."
+    },
+    "role": {
+      "pt-BR": "Desenvolvedor Sênior",
+      "en": "Desenvolvedor Sênior"
+    },
+    "features": null,
+    "tools": [
+      "Angular",
+      "Vue",
+      "Lumen API",
+      "Node"
+    ],
+    "codeUrl": null,
+    "demoUrl": null,
+    "coverUrl": null,
+    "featured": true,
+    "order": 1,
+    "visible": true
+  },
+  {
+    "slug": "maquininha-pix-brasal-combustiveis",
+    "name": {
+      "pt-BR": "Maquininha PIX Brasal combustiveis",
+      "en": "Maquininha PIX Brasal combustiveis"
+    },
+    "description": {
+      "pt-BR": "Este é um dos projetos que tenho mais orgulho, pela simplicidade e pelo beneficio, este foi um projeto que permitiu a rede de postos de combustiveis ofertar o recebimento via PIX em primeira mão, quando na epoca ainda não haviam maquininhas com suporte a esse metodo de pagamento, era oferecido tambem acumulo de km para trocar posteriormente por combustível.",
+      "en": "Este é um dos projetos que tenho mais orgulho, pela simplicidade e pelo beneficio, este foi um projeto que permitiu a rede de postos de combustiveis ofertar o recebimento via PIX em primeira mão, quando na epoca ainda não haviam maquininhas com suporte a esse metodo de pagamento, era oferecido tambem acumulo de km para trocar posteriormente por combustível."
+    },
+    "role": {
+      "pt-BR": "Desenvolvedor Sênior",
+      "en": "Desenvolvedor Sênior"
+    },
+    "features": null,
+    "tools": [
+      "Ionic",
+      "NODEjs",
+      "SqlServer",
+      "Socket"
+    ],
+    "codeUrl": null,
+    "demoUrl": null,
+    "coverUrl": null,
+    "featured": true,
+    "order": 2,
+    "visible": true
+  },
+  {
+    "slug": "cnec",
+    "name": {
+      "pt-BR": "CNEC",
+      "en": "CNEC"
+    },
+    "description": {
+      "pt-BR": "Nesta empresa atuei em todas as frentes possíveis, e varios sistemas desde os muito legados aos mais novos, um dos sistemas que gosto de citar é o sistema juridico da empresa, onde centralizamos todos os processos da empresa, permitindo a todos os stakeholders estar cientes do andamento de cada processo, anexando documentos, etapas, envolvidos tudo permissionado e diretamente ligado ao sistema de RH da empresa.",
+      "en": "Nesta empresa atuei em todas as frentes possíveis, e varios sistemas desde os muito legados aos mais novos, um dos sistemas que gosto de citar é o sistema juridico da empresa, onde centralizamos todos os processos da empresa, permitindo a todos os stakeholders estar cientes do andamento de cada processo, anexando documentos, etapas, envolvidos tudo permissionado e diretamente ligado ao sistema de RH da empresa."
+    },
+    "role": {
+      "pt-BR": "Desenvolvedor Pleno",
+      "en": "Desenvolvedor Pleno"
+    },
+    "features": null,
+    "tools": [
+      "Angular",
+      "Lumen API",
+      "SQLServer"
+    ],
+    "codeUrl": null,
+    "demoUrl": null,
+    "coverUrl": null,
+    "featured": true,
+    "order": 3,
+    "visible": true
+  }
+]

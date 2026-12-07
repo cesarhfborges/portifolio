@@ -1,0 +1,72 @@
+[
+  {
+    "key": "hero",
+    "fileKey": "app.files.hero",
+    "labelKey": "app.files.hero",
+    "badge": "TS",
+    "color": "#3178c6",
+    "language": "TypeScript",
+    "order": 0,
+    "visible": true
+  },
+  {
+    "key": "about",
+    "fileKey": "app.files.about",
+    "labelKey": "app.menu.about",
+    "badge": "MD",
+    "color": "#519aba",
+    "language": "Markdown",
+    "order": 1,
+    "visible": true
+  },
+  {
+    "key": "experience",
+    "fileKey": "app.files.experience",
+    "labelKey": "app.menu.experiences",
+    "badge": "TS",
+    "color": "#3178c6",
+    "language": "TypeScript",
+    "order": 2,
+    "visible": true
+  },
+  {
+    "key": "education",
+    "fileKey": "app.files.education",
+    "labelKey": "app.menu.education",
+    "badge": "{}",
+    "color": "#cbcb41",
+    "language": "JSON",
+    "order": 3,
+    "visible": true
+  },
+  {
+    "key": "skills",
+    "fileKey": "app.files.skills",
+    "labelKey": "app.menu.skills",
+    "badge": "YML",
+    "color": "#a074c4",
+    "language": "YAML",
+    "order": 4,
+    "visible": true
+  },
+  {
+    "key": "projects",
+    "fileKey": "app.files.projects",
+    "labelKey": "app.menu.projects",
+    "badge": "TSX",
+    "color": "#61dafb",
+    "language": "TypeScript JSX",
+    "order": 5,
+    "visible": true
+  },
+  {
+    "key": "contact",
+    "fileKey": "app.files.contact",
+    "labelKey": "app.footer.contact",
+    "badge": "$_",
+    "color": "#16f2b3",
+    "language": "Shell Script",
+    "order": 6,
+    "visible": true
+  }
+]
