@@ -1,4 +1,6 @@
-import {Component, effect, ElementRef, HostListener, inject, signal, ViewChild} from '@angular/core';
+import {
+  ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, signal, ViewChild
+} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
 import {IconDefinition} from '@fortawesome/free-solid-svg-icons';
 import {faArrowUp, faCopy, faEnvelope, faFileLines, faLanguage} from '@fortawesome/free-solid-svg-icons';
@@ -47,6 +49,7 @@ function normalize(s: string): string {
   selector: 'app-command-palette',
   standalone: false,
   templateUrl: './command-palette.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './command-palette.component.css',
 })
 export class CommandPaletteComponent {

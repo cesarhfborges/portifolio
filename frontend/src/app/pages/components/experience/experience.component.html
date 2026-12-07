@@ -21,48 +21,49 @@
 
       <div>
         <div class="flex flex-col gap-6">
-          <div
-            #cardRef
-            *ngFor="let experience of experiences"
-            [attr.data-identifier]="'experience-' + experience.id"
-            (mouseenter)="onCardMouseEnter(cardRef)"
-            (mouseleave)="onCardMouseLeave(cardRef)"
-            (mousemove)="onCardMouseMove(cardRef, $event)"
-            class="glow-container-experience-1 glow-container relative overflow-hidden p-[3px] rounded-xl"
-          >
-            <div class="blob"></div>
-            <div class="fakeblob"></div>
-            <div class="glow-card glow-card-experience-1 h-fit cursor-pointer border border-[#2a2e5a] transition-all duration-300 relative bg-[#101123] text-gray-200 rounded-xl hover:border-transparent w-full">
-              <img ngSrc="assets/blur-23.svg" alt="Hero" class="absolute bottom-0 opacity-80" fill [priority]="false">
-              <div class="flex items-center gap-x-8 px-6 py-5">
-                <div class="text-violet-500 transition-all duration-300 hover:scale-125">
-                  <fa-icon [icon]="workIcon" size="2x"></fa-icon>
-                </div>
-                <div>
-                  <p class="text-base sm:text-lg mb-2 font-medium uppercase">
-                    <span class="text-pink-500 font-bold">{{ experience.company }}</span>
-                  </p>
-                  <p class="text-sm sm:text-base text-white">
-                    <span class="font-bold">{{'app.experiences.position' | translate}}: </span>{{ experience.title }}
-                  </p>
-                  <p class="text-sm sm:text-base text-white">
-                    <span class="font-bold">{{ 'app.experiences.from' | translate }}: </span>{{ experience.duration.from | date }}
-                  </p>
-                  <p class="text-sm sm:text-base text-white">
-                    <span class="font-bold">{{ 'app.experiences.to' | translate }}: </span>{{
+          @for (experience of experiences; track experience) {
+            <div
+              #cardRef
+              [attr.data-identifier]="'experience-' + experience.id"
+              (mouseenter)="onCardMouseEnter(cardRef)"
+              (mouseleave)="onCardMouseLeave(cardRef)"
+              (mousemove)="onCardMouseMove(cardRef, $event)"
+              class="glow-container-experience-1 glow-container relative overflow-hidden p-[3px] rounded-xl"
+              >
+              <div class="blob"></div>
+              <div class="fakeblob"></div>
+              <div class="glow-card glow-card-experience-1 h-fit cursor-pointer border border-[#2a2e5a] transition-all duration-300 relative bg-[#101123] text-gray-200 rounded-xl hover:border-transparent w-full">
+                <img ngSrc="assets/blur-23.svg" alt="Hero" class="absolute bottom-0 opacity-80" fill [priority]="false">
+                <div class="flex items-center gap-x-8 px-6 py-5">
+                  <div class="text-violet-500 transition-all duration-300 hover:scale-125">
+                    <fa-icon [icon]="workIcon" size="2x"></fa-icon>
+                  </div>
+                  <div>
+                    <p class="text-base sm:text-lg mb-2 font-medium uppercase">
+                      <span class="text-pink-500 font-bold">{{ experience.company }}</span>
+                    </p>
+                    <p class="text-sm sm:text-base text-white">
+                      <span class="font-bold">{{'app.experiences.position' | translate}}: </span>{{ experience.title }}
+                    </p>
+                    <p class="text-sm sm:text-base text-white">
+                      <span class="font-bold">{{ 'app.experiences.from' | translate }}: </span>{{ experience.duration.from | date }}
+                    </p>
+                    <p class="text-sm sm:text-base text-white">
+                      <span class="font-bold">{{ 'app.experiences.to' | translate }}: </span>{{
                       experience.duration.to
-                        ? (experience.duration.to | date)
-                        : ('app.experiences.present' | translate)
-                    }}
-                  </p>
+                      ? (experience.duration.to | date)
+                      : ('app.experiences.present' | translate)
+                      }}
+                    </p>
                     <p class="text-sm sm:text-base text-white">
                       <span class="font-bold">{{ 'app.experiences.time' | translate }}: </span>
                       {{diffHumanized(experience.duration.from, experience.duration.to) | titlecase}}
                     </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          }
         </div>
       </div>
     </div>

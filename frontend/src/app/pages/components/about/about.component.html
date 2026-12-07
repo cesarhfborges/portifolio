@@ -17,20 +17,24 @@
         <p [innerHTML]="'app.about.p3' | translate"></p>
       </div>
 
-      <p *ngIf="current" class="current-role mt-6">
-        <span class="text-[#16f2b3]">&gt;</span>
-        <span class="text-white/50"> {{ 'app.about.currently' | translate }}:</span>
-        <span class="text-white"> {{ current.title }}</span>
-        <span class="text-pink-500"> &#64; </span>
-        <span class="text-white">{{ current.company }}</span>
-      </p>
+      @if (current) {
+        <p class="current-role mt-6">
+          <span class="text-[#16f2b3]">&gt;</span>
+          <span class="text-white/50"> {{ 'app.about.currently' | translate }}:</span>
+          <span class="text-white"> {{ current.title }}</span>
+          <span class="text-pink-500"> &#64; </span>
+          <span class="text-white">{{ current.company }}</span>
+        </p>
+      }
 
       <!-- números em uma linha discreta -->
       <ul class="about-stats mt-8">
-        <li *ngFor="let stat of stats; let i = index" class="stat">
-          <span class="stat-value">{{ displayed()[i] }}{{ stat.suffix }}</span>
-          <span class="stat-label">{{ stat.label | translate }}</span>
-        </li>
+        @for (stat of stats; track stat; let i = $index) {
+          <li class="stat">
+            <span class="stat-value">{{ displayed()[i] }}{{ stat.suffix }}</span>
+            <span class="stat-label">{{ stat.label | translate }}</span>
+          </li>
+        }
       </ul>
     </div>
 
@@ -43,7 +47,7 @@
           class="photo"
           [height]="380"
           [width]="266"
-        />
+          />
       </div>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import {Component, computed, signal} from '@angular/core';
+import {Component, computed, signal, ChangeDetectionStrategy} from '@angular/core';
 import {faChevronDown, faChevronRight, faFolder, faFolderOpen} from '@fortawesome/free-solid-svg-icons';
 import {educationsData} from '../../../../utils/data/educations.data';
 import {Education} from '../../../shared/models/education.interface';
@@ -39,6 +39,7 @@ interface MdLine {
   selector: 'app-education',
   standalone: false,
   templateUrl: './education.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './education.component.css'
 })
 export class EducationComponent {

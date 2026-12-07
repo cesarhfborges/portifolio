@@ -3,7 +3,6 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
     "outDir": "./dist",
     "strict": true,
     "noImplicitOverride": true,
@@ -19,8 +18,9 @@
     "target": "ES2022",
     "module": "ES2022",
     "useDefineForClassFields": false,
-    "typeRoots": ["node_modules/@types"],
-    "lib": ["ES2022", "dom"]
+    "typeRoots": [
+      "node_modules/@types"
+    ]
   },
   "rules": {
     "allowJs": false

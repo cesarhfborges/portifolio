@@ -321,6 +321,16 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - **Aceite**: `cd frontend && npm run build` ✅ · `npm test` ✅ 66/66.
 - Pendências **pré-existentes** (não causadas pela migração): 2 erros de lint `max-len` em `workspace.service.ts`; cobertura de branches 56% < meta 75%; o Chrome do Puppeteer não está baixado na máquina (rodar testes com `CHROME_BIN=/usr/bin/chromium npm test` ou `npx puppeteer browsers install chrome`).
 
+### Fase 1.1 — Atualização para Angular 22 ✅
+- [x] `ng update` incremental 20 → 21 → 22.3 (CLI, core, CDK) + `angular-eslint` 22, `ngx-lottie` 22, `@fortawesome/angular-fontawesome` 5, `typescript-eslint` 8.74; TypeScript 6.0.
+- [x] Migrações oficiais aplicadas: templates com control flow (`@if`/`@for`), `ChangeDetectionStrategy.Eager` explícito (o padrão do v22 é OnPush), `provideHttpClient(withXhr())`, opções de bootstrap movidas para providers.
+- [x] `ngx-toastr` removido (estava registrado mas sem uso; não tem versão para Angular 22). Para o admin, toasts próprios na Fase 8.
+- [x] Correções: `@HostListener('window:scroll', ['$event'])` sem parâmetro no método; `baseUrl` removido do `tsconfig.json` (descontinuado no TS 6, sem uso).
+- [x] Regra `prefer-on-push-component-change-detection` como `warn` até a Fase 5.
+- **Aceite**: build ✅, lint sem erros ✅, renderização conferida em headless (desktop e mobile) ✅.
+- Pendências: bundle inicial 1,07 MB excede o budget de aviso (1,05 MB) em 20 KB; `@ngx-translate` 17 → 18 e Tailwind 4.1 → 4.3 ficaram para depois (não bloqueiam).
+- **Fase 5**: migrar componentes para `OnPush` ao passar a ler o store com signals.
+
 ### Fase 2 — Infraestrutura
 - [ ] `frontend/Dockerfile` + `frontend/server/server.mjs` + `frontend/proxy.conf.json`.
 - [ ] `backend/Dockerfile` (multi-stage, usuário não-root, `prisma migrate deploy` antes do start, healthcheck).

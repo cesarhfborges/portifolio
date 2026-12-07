@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, inject, OnDestroy, signal} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, inject, OnDestroy, signal, ChangeDetectionStrategy} from '@angular/core';
 import {personalData} from '../../../shared/data/personal.data';
 import {faArrowRight, faCheck, faCopy, faEnvelope, faLocationDot} from '@fortawesome/free-solid-svg-icons';
 import {faGithub, faLinkedin, faStackOverflow, faTelegram, faWhatsapp} from '@fortawesome/free-brands-svg-icons';
@@ -7,6 +7,7 @@ import {faGithub, faLinkedin, faStackOverflow, faTelegram, faWhatsapp} from '@fo
   selector: 'app-contact',
   standalone: false,
   templateUrl: './contact.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './contact.component.css',
 })
 export class ContactComponent implements AfterViewInit, OnDestroy {

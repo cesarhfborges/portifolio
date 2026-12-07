@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {faGithub, faLinkedin, faStackOverflow, faTelegram} from '@fortawesome/free-brands-svg-icons';
 import {personalData} from '../../../shared/data/personal.data';
 
@@ -6,6 +6,7 @@ import {personalData} from '../../../shared/data/personal.data';
   selector: 'app-footer',
   standalone: false,
   templateUrl: './footer.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './footer.component.css'
 })
 export class FooterComponent {

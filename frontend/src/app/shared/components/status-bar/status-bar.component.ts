@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {
   faArrowUp, faBell, faCircleXmark, faCodeBranch, faTerminal, faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
@@ -10,6 +10,7 @@ import {TranslationService} from '../../services/translation.service';
   selector: 'app-status-bar',
   standalone: false,
   templateUrl: './status-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './status-bar.component.css',
 })
 export class StatusBarComponent {

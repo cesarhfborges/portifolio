@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {AnimationOptions} from 'ngx-lottie';
 import player from 'lottie-web';
 
@@ -11,6 +11,7 @@ export function playerFactory() {
   selector: 'app-animation-lottie',
   standalone: false,
   templateUrl: './animation-lottie.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './animation-lottie.component.css'
 })
 export class AnimationLottieComponent {

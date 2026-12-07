@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, inject, OnDestroy, signal} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, inject, OnDestroy, signal, ChangeDetectionStrategy} from '@angular/core';
 import {differenceInYears, min} from 'date-fns';
 import {personalData} from '../../../shared/data/personal.data';
 import {experiences} from '../../../shared/data/experience.data';
@@ -17,6 +17,7 @@ const COUNT_DURATION_MS = 1400;
   selector: 'app-about',
   standalone: false,
   templateUrl: './about.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './about.component.css',
 })
 export class AboutComponent implements AfterViewInit, OnDestroy {

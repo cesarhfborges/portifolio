@@ -1,4 +1,6 @@
-import {AfterViewInit, Component, effect, ElementRef, HostListener, inject, ViewChild} from '@angular/core';
+import {
+  AfterViewInit, ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, ViewChild
+} from '@angular/core';
 import {Language, TranslationService} from '../../../shared/services/translation.service';
 import {WorkspaceService} from '../../../shared/services/workspace.service';
 import {WorkspaceFile} from '../../../shared/data/workspace.data';
@@ -7,6 +9,7 @@ import {WorkspaceFile} from '../../../shared/data/workspace.data';
   selector: 'app-navbar',
   standalone: false,
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.component.css',
 })
 export class NavbarComponent implements AfterViewInit {

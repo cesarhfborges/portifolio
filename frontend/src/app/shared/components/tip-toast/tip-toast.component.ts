@@ -1,4 +1,4 @@
-import {Component, effect, inject, OnDestroy, OnInit, signal} from '@angular/core';
+import {Component, effect, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {faCircleInfo, faXmark} from '@fortawesome/free-solid-svg-icons';
 import {WorkspaceService} from '../../services/workspace.service';
 
@@ -10,6 +10,7 @@ const SHOW_AFTER_MS = 4000;
   selector: 'app-tip-toast',
   standalone: false,
   templateUrl: './tip-toast.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tip-toast.component.css',
 })
 export class TipToastComponent implements OnInit, OnDestroy {

@@ -74,7 +74,8 @@ export class WorkspaceService implements OnDestroy {
       const target = section.querySelector<HTMLElement>('app-section-title') ?? section;
       const header = document.querySelector<HTMLElement>('header.nav-bar');
       const headerHeight = header?.getBoundingClientRect().height ?? 0;
-      top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - WorkspaceService.ANCHOR_GAP);
+      const targetTop = target.getBoundingClientRect().top + window.scrollY;
+      top = Math.max(0, targetTop - headerHeight - WorkspaceService.ANCHOR_GAP);
     }
     window.scrollTo({top, behavior});
     history.replaceState(null, '', id === 'hero' ? location.pathname : `#${id}`);
@@ -82,7 +83,8 @@ export class WorkspaceService implements OnDestroy {
 
   /** Links "#secao" / "/#secao" de qualquer lugar da página passam pelo goTo (posição consistente). */
   private onDocumentClick(event: MouseEvent): void {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (event.defaultPrevented || event.button !== 0 || modified) return;
     const link = (event.target as Element | null)?.closest?.('a[href]');
     const href = link?.getAttribute('href') ?? '';
     const match = /^\/?#([\w-]+)$/.exec(href);

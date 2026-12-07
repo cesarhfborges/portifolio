@@ -1,10 +1,11 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {ProjectCard} from '../../models/project-card.interface';
 
 @Component({
   selector: 'app-project-card',
   standalone: false,
   templateUrl: './project-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './project-card.component.css'
 })
 export class ProjectCardComponent {

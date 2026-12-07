@@ -25,10 +25,9 @@ import {EducationComponent} from './pages/components/education/education.compone
 import {ContactComponent} from './pages/components/contact/contact.component';
 import {ProjectCardComponent} from './shared/components/project-card/project-card.component';
 import {provideTranslateService, TranslateModule} from '@ngx-translate/core';
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 import {initializeAppConfig} from '../utils/functions/initialize';
-import {provideToastr, ToastrModule} from 'ngx-toastr';
 import localePt from '@angular/common/locales/pt';
 import localeEn from '@angular/common/locales/en';
 import player from 'lottie-web';
@@ -74,7 +73,6 @@ registerLocaleData(localeEn, 'en');
     TranslateModule.forRoot({
       fallbackLang: 'pt'
     }),
-    ToastrModule.forRoot({}),
     Highlight,
   ],
   providers: [
@@ -90,18 +88,10 @@ registerLocaleData(localeEn, 'en');
       provide: LOCALE_ID,
       useValue: 'pt'
     },
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideZoneChangeDetection({eventCoalescing: true}),
     provideLottieOptions({
       player: () => player,
-    }),
-    provideToastr({
-      timeOut: 5000,
-      positionClass: 'toast-top-right',
-      preventDuplicates: true,
-      progressBar: true,
-      closeButton: true,
-      newestOnTop: true,
     }),
     provideTranslateService({
       loader: provideTranslateHttpLoader({

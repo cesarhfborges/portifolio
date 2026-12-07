@@ -29,50 +29,56 @@
         </div>
 
         <div role="group">
-          <div *ngFor="let folder of folders" role="none">
-            <button
-              type="button"
-              class="tree-row tree-row--folder"
-              role="treeitem"
-              aria-selected="false"
-              [attr.aria-expanded]="isExpanded(folder.year)"
-              (click)="toggleFolder(folder.year)"
-            >
-              <fa-icon [icon]="isExpanded(folder.year) ? faChevronDown : faChevronRight" class="chevron"></fa-icon>
-              <fa-icon [icon]="isExpanded(folder.year) ? faFolderOpen : faFolder" class="folder-icon"></fa-icon>
-              <span>{{ folder.year }}</span>
-              <span class="tree-count">{{ folder.files.length }}</span>
-            </button>
-
-            <div *ngIf="isExpanded(folder.year)" role="group">
-              <div *ngFor="let file of folder.files" role="none">
-                <button
-                  type="button"
-                  class="tree-row tree-row--file"
-                  role="treeitem"
-                  [class.tree-row--selected]="selectedId() === file.id"
-                  [attr.aria-selected]="selectedId() === file.id"
-                  [attr.title]="file.title"
-                  (click)="open(file)"
+          @for (folder of folders; track folder) {
+            <div role="none">
+              <button
+                type="button"
+                class="tree-row tree-row--folder"
+                role="treeitem"
+                aria-selected="false"
+                [attr.aria-expanded]="isExpanded(folder.year)"
+                (click)="toggleFolder(folder.year)"
                 >
-                  <span class="md-badge" aria-hidden="true">MD</span>
-                  <span class="truncate">{{ file.fileName }}</span>
-                </button>
-
-                <!-- mobile: o conteúdo abre logo abaixo do arquivo -->
-                <div *ngIf="selectedId() === file.id" class="inline-preview lg:hidden">
-                  <ng-container *ngTemplateOutlet="mdContent; context: { $implicit: file }"></ng-container>
+                <fa-icon [icon]="isExpanded(folder.year) ? faChevronDown : faChevronRight" class="chevron"></fa-icon>
+                <fa-icon [icon]="isExpanded(folder.year) ? faFolderOpen : faFolder" class="folder-icon"></fa-icon>
+                <span>{{ folder.year }}</span>
+                <span class="tree-count">{{ folder.files.length }}</span>
+              </button>
+              @if (isExpanded(folder.year)) {
+                <div role="group">
+                  @for (file of folder.files; track file) {
+                    <div role="none">
+                      <button
+                        type="button"
+                        class="tree-row tree-row--file"
+                        role="treeitem"
+                        [class.tree-row--selected]="selectedId() === file.id"
+                        [attr.aria-selected]="selectedId() === file.id"
+                        [attr.title]="file.title"
+                        (click)="open(file)"
+                        >
+                        <span class="md-badge" aria-hidden="true">MD</span>
+                        <span class="truncate">{{ file.fileName }}</span>
+                      </button>
+                      <!-- mobile: o conteúdo abre logo abaixo do arquivo -->
+                      @if (selectedId() === file.id) {
+                        <div class="inline-preview lg:hidden">
+                          <ng-container *ngTemplateOutlet="mdContent; context: { $implicit: file }"></ng-container>
+                        </div>
+                      }
+                    </div>
+                  }
                 </div>
-              </div>
+              }
             </div>
-          </div>
+          }
         </div>
       </div>
     </aside>
 
     <!-- ===== Editor (desktop) ===== -->
     <div class="editor hidden lg:flex">
-      <ng-container *ngIf="selected() as file; else empty">
+      @if (selected(); as file) {
         <div class="editor-tabs">
           <span class="editor-tab">
             <span class="md-badge" aria-hidden="true">MD</span>
@@ -87,10 +93,9 @@
         <div class="editor-body">
           <ng-container *ngTemplateOutlet="mdContent; context: { $implicit: file }"></ng-container>
         </div>
-      </ng-container>
-      <ng-template #empty>
+      } @else {
         <p class="m-auto font-mono text-sm text-white/40">{{ 'app.academic.select_hint' | translate }}</p>
-      </ng-template>
+      }
     </div>
   </div>
 </section>
@@ -98,14 +103,26 @@
 <!-- conteúdo do arquivo .md, numerado e colorido como no editor -->
 <ng-template #mdContent let-file>
   <ol class="md-lines">
-    <li *ngFor="let line of lines(file)" class="md-line">
-      <ng-container [ngSwitch]="line.kind">
-        <span *ngSwitchCase="'h1'"><span class="md-mark"># </span><span class="md-h1">{{ line.text }}</span></span>
-        <span *ngSwitchCase="'meta'"><span class="md-mark">**</span><span class="md-key">{{ line.label! | translate }}:</span><span class="md-mark">**</span> {{ line.text }}</span>
-        <span *ngSwitchCase="'h2'"><span class="md-mark">## </span><span class="md-h2">{{ line.label! | translate }}</span></span>
-        <span *ngSwitchCase="'item'"><span class="md-bullet">- </span>{{ line.text }}</span>
-        <span *ngSwitchDefault>&nbsp;</span>
-      </ng-container>
-    </li>
+    @for (line of lines(file); track line) {
+      <li class="md-line">
+        @switch (line.kind) {
+          @case ('h1') {
+            <span><span class="md-mark"># </span><span class="md-h1">{{ line.text }}</span></span>
+          }
+          @case ('meta') {
+            <span><span class="md-mark">**</span><span class="md-key">{{ line.label! | translate }}:</span><span class="md-mark">**</span> {{ line.text }}</span>
+          }
+          @case ('h2') {
+            <span><span class="md-mark">## </span><span class="md-h2">{{ line.label! | translate }}</span></span>
+          }
+          @case ('item') {
+            <span><span class="md-bullet">- </span>{{ line.text }}</span>
+          }
+          @default {
+            <span>&nbsp;</span>
+          }
+        }
+      </li>
+    }
   </ol>
 </ng-template>

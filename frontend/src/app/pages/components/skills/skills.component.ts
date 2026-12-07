@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {skillsData} from '../../../../utils/data/skills.data';
 import skillsImage from '../../../../utils/helpers/skill-image';
 
@@ -6,6 +6,7 @@ import skillsImage from '../../../../utils/helpers/skill-image';
   selector: 'app-skills',
   standalone: false,
   templateUrl: './skills.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './skills.component.css'
 })
 export class SkillsComponent {

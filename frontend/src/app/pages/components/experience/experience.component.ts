@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {faBriefcase} from '@fortawesome/free-solid-svg-icons';
 import {experiences} from "../../../shared/data/experience.data";
 import {formatDistance} from 'date-fns';
@@ -8,6 +8,7 @@ import { ptBR } from 'date-fns/locale';
   selector: 'app-experience',
   standalone: false,
   templateUrl: './experience.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './experience.component.css'
 })
 export class ExperienceComponent implements OnInit {

@@ -3,9 +3,7 @@ import {AppModule} from './app/app.module';
 
 const init = async () => {
   try {
-    await platformBrowser().bootstrapModule(AppModule, {
-      ngZoneEventCoalescing: true,
-    });
+    await platformBrowser().bootstrapModule(AppModule);
   } catch (error) {
     console.error(error);
   }

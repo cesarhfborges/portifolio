@@ -33,7 +33,9 @@
       <span class="ln">4</span>
       <span class="pl-4 flex flex-wrap items-center gap-1.5">
         <span><span class="hljs-attr">tools</span>: [</span>
-        <span *ngFor="let tool of project.tools" class="tool-chip">{{ tool }}</span>
+        @for (tool of project.tools; track tool) {
+          <span class="tool-chip">{{ tool }}</span>
+        }
         <span>],</span>
       </span>
     </div>

@@ -1,4 +1,4 @@
-import {Component, computed, inject, OnDestroy, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import type {HLJSApi} from 'highlight.js';
 import {faFileDownload} from '@fortawesome/free-solid-svg-icons';
 import {faGithub, faLinkedin, faTelegram, faWhatsapp} from '@fortawesome/free-brands-svg-icons';
@@ -28,6 +28,7 @@ const TERMINAL_COMMAND = 'person.hireable()';
   standalone: false,
   templateUrl: './hero-section.component.html',
   styleUrl: './hero-section.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: animations
 })
 export class HeroSectionComponent implements OnInit, OnDestroy {

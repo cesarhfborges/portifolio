@@ -16,6 +16,9 @@ export default lint.config(
       "@typescript-eslint/no-explicit-any": "off",
       "@angular-eslint/prefer-standalone": "off",
       "@typescript-eslint/no-inferrable-types": "off",
+      // Angular 22: a migração marcou os componentes como Eager para manter o comportamento.
+      // A troca para OnPush acontece na Fase 5 (componentes passam a ler o store com signals).
+      "@angular-eslint/prefer-on-push-component-change-detection": "warn",
       "max-len": [
         "error", {
           "code": 120
