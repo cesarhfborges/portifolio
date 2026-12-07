@@ -351,7 +351,7 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - [x] `frontend/Dockerfile` (estágios `dev` e produção) + `frontend/server/server.mjs` (Node puro: estáticos com cache por tipo, fallback de SPA, injeção de SEO entre `<!-- seo:start/end -->`, proteção a path traversal, `/healthz`) + `frontend/proxy.conf.json`.
 - [x] `backend/Dockerfile` (estágios `dev` e produção multi-stage, usuário `node`, `prisma migrate deploy` no entrypoint) + `.dockerignore` em cada pasta.
 - [x] `index.html` com as tags de SEO agrupadas entre marcadores; `npm run build` sem `--base-href ./` (necessário para rotas profundas como `/admin/...`).
-- [x] nginx com suporte a websocket; CSP liberando Umami e Google Fonts (usados hoje no `index.html`).
+- [x] nginx com suporte a websocket; CSP liberando Google Fonts (usado no `index.html`). Umami removido do projeto — métricas ficam só no admin (Fase 9).
 - [x] `docker-compose.dev.yml` reescrito com hot reload + `.vscode/tasks.json`.
 - **Aceite** ✅: simulação do Coolify (compose de produção com variáveis `SERVICE_*` fictícias) → 4 containers `healthy`; `/healthz`, `/api/health` (DB up), SPA em `/admin/*`, assets, headers de segurança e 403 para origem estranha via nginx. Dev: front e API respondendo em :8080 com hot reload confirmado.
 
