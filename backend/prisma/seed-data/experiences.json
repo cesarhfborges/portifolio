@@ -1,0 +1,92 @@
+[
+  {
+    "company": "CooperSystem (Banco do brasil)",
+    "title": {
+      "pt-BR": "Analista desenvolvedor sênior",
+      "en": "Analista desenvolvedor sênior"
+    },
+    "description": null,
+    "startDate": "2021-02-08",
+    "endDate": null,
+    "location": null,
+    "logoUrl": null,
+    "tags": [],
+    "order": 0,
+    "visible": true
+  },
+  {
+    "company": "Brasal",
+    "title": {
+      "pt-BR": "Programador Pleno",
+      "en": "Programador Pleno"
+    },
+    "description": null,
+    "startDate": "2020-08-01",
+    "endDate": "2020-12-01",
+    "location": null,
+    "logoUrl": null,
+    "tags": [],
+    "order": 1,
+    "visible": true
+  },
+  {
+    "company": "Campanha Nacional das Escolas da Comunidade - CNEC",
+    "title": {
+      "pt-BR": "Programador Pleno",
+      "en": "Programador Pleno"
+    },
+    "description": null,
+    "startDate": "2019-01-01",
+    "endDate": "2020-08-01",
+    "location": null,
+    "logoUrl": null,
+    "tags": [],
+    "order": 2,
+    "visible": true
+  },
+  {
+    "company": "Sebrae DF",
+    "title": {
+      "pt-BR": "Programador Pleno",
+      "en": "Programador Pleno"
+    },
+    "description": null,
+    "startDate": "2019-10-01",
+    "endDate": "2019-12-01",
+    "location": null,
+    "logoUrl": null,
+    "tags": [],
+    "order": 3,
+    "visible": true
+  },
+  {
+    "company": "SdRedes",
+    "title": {
+      "pt-BR": "Programador Pleno / Coordenador de Desenvolvimento",
+      "en": "Programador Pleno / Coordenador de Desenvolvimento"
+    },
+    "description": null,
+    "startDate": "2018-08-01",
+    "endDate": "2019-10-01",
+    "location": null,
+    "logoUrl": null,
+    "tags": [],
+    "order": 4,
+    "visible": true
+  },
+  {
+    "company": "PlatoFlex Embreagens",
+    "title": {
+      "pt-BR": "Programador",
+      "en": "Programador"
+    },
+    "description": null,
+    "startDate": "2011-03-01",
+    "endDate": "2018-07-01",
+    "location": null,
+    "logoUrl": null,
+    "tags": [],
+    "order": 5,
+    "visible": true
+  }
+]

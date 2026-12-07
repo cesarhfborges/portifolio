@@ -1,0 +1,109 @@
+{
+  "name": "César Borges",
+  "avatarUrl": "assets/cesar-borges.png",
+  "birthDate": "1990-07-22",
+  "email": "cesarhfborges@gmail.com",
+  "phone": "+5561991508973",
+  "location": {
+    "pt-BR": "Brasília - DF - Brasil",
+    "en": "Brasília - DF - Brasil"
+  },
+  "resumeUrl": {
+    "pt-BR": "https://drive.google.com/file/d/1rwsI5qlbn_0TtGReY5OtpDO8JopSpYLk/view?usp=sharing",
+    "en": "https://drive.google.com/file/d/1rwsI5qlbn_0TtGReY5OtpDO8JopSpYLk/view?usp=sharing"
+  },
+  "hireable": true,
+  "codeCard": {
+    "groups": [
+      {
+        "key": "coding",
+        "lines": [
+          [
+            "JavaScript",
+            "TypeScript",
+            "PHP"
+          ],
+          [
+            "Java",
+            "Python"
+          ]
+        ]
+      },
+      {
+        "key": "frameworks",
+        "lines": [
+          [
+            "Angular",
+            "React",
+            "React Native",
+            "Vue"
+          ],
+          [
+            "Laravel",
+            "Spring Boot",
+            "Quarkus"
+          ],
+          [
+            "Node",
+            "Express",
+            "Next.js",
+            "NestJS"
+          ]
+        ]
+      },
+      {
+        "key": "databases",
+        "lines": [
+          [
+            "MySQL",
+            "MariaDB",
+            "MongoDB",
+            "PostgreSQL"
+          ],
+          [
+            "Firebase",
+            "SQLServer",
+            "Oracle",
+            "SQLite"
+          ]
+        ]
+      },
+      {
+        "key": "cache",
+        "lines": [
+          [
+            "Redis",
+            "Memcached"
+          ]
+        ]
+      },
+      {
+        "key": "tools",
+        "lines": [
+          [
+            "Postman",
+            "Insomnia",
+            "SoapUI",
+            "Mockoon"
+          ],
+          [
+            "JMeter",
+            "Power BI",
+            "DBeaver",
+            "Appwrite"
+          ],
+          [
+            "Supabase",
+            "PocketBase",
+            "Socket.IO"
+          ]
+        ]
+      }
+    ],
+    "traits": [
+      "hardWorker",
+      "quickLearner",
+      "problemSolver"
+    ]
+  }
+}

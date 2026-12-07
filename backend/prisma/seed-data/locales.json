@@ -1,0 +1,16 @@
+[
+  {
+    "code": "pt-BR",
+    "name": "Português",
+    "enabled": true,
+    "isDefault": true,
+    "order": 0
+  },
+  {
+    "code": "en",
+    "name": "English",
+    "enabled": true,
+    "isDefault": false,
+    "order": 1
+  }
+]

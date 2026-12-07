@@ -1,0 +1,109 @@
+@if (s(); as st) {
+<div class="flex flex-col gap-8">
+    <div class="card mb-0! flex flex-col gap-5">
+        <div class="font-semibold text-xl">Metadados (buscadores e compartilhamento)</div>
+        <app-localized-input label="Título" [required]="true" [(value)]="st.seo.title" />
+        <app-localized-input label="Descrição" [required]="true" [multiline]="true" [(value)]="st.seo.description" />
+        <app-localized-input label="Nome do site" [required]="true" [(value)]="st.seo.siteName" />
+        <app-chips label="Palavras-chave" [(value)]="st.seo.keywords" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="flex flex-col gap-2">
+                <label for="canonical" class="font-medium">URL canônica</label>
+                <input pInputText id="canonical" [(ngModel)]="st.seo.canonicalUrl" placeholder="https://seu-dominio" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="robots-meta" class="font-medium">Meta robots</label>
+                <input pInputText id="robots-meta" [(ngModel)]="st.seo.robots" placeholder="index, follow" />
+            </div>
+        </div>
+        <app-media-field label="Imagem de compartilhamento (1200×630)" preset="social" [value]="st.seo.image || null" (valueChange)="st.seo.image = $event ?? ''" />
+        <div class="flex justify-end"><p-button label="Salvar SEO" icon="pi pi-check" (onClick)="saveSeo()" /></div>
+    </div>
+
+    <div class="card mb-0! flex flex-col gap-5">
+        <div>
+            <div class="font-semibold text-xl">Mapa do site (sitemap.xml) e robots.txt</div>
+            <small class="text-muted-color"> Gerados a partir do conteúdo: a data de atualização acompanha a última edição feita no painel. Envie a URL do sitemap no Google Search Console e no Bing Webmaster Tools. </small>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-end">
+            <div class="flex items-center gap-3">
+                <p-toggleswitch inputId="sm-on" [(ngModel)]="st.sitemap.enabled" />
+                <label for="sm-on">Sitemap ativo</label>
+            </div>
+            <div class="flex items-center gap-3">
+                <p-toggleswitch inputId="sm-alt" [(ngModel)]="st.sitemap.includeAlternates" />
+                <label for="sm-alt">Incluir idiomas (hreflang)</label>
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="sm-freq" class="font-medium">Frequência (home)</label>
+                <p-select inputId="sm-freq" [options]="freqs" optionLabel="label" optionValue="value" [(ngModel)]="st.sitemap.changefreq" [fluid]="true" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="sm-pri" class="font-medium">Prioridade (home)</label>
+                <p-inputnumber inputId="sm-pri" [(ngModel)]="st.sitemap.priority" [min]="0" [max]="1" [step]="0.1" [minFractionDigits]="1" [maxFractionDigits]="1" [showButtons]="true" [fluid]="true" />
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+            <span class="font-medium">Páginas extras</span>
+            @for (u of st.sitemap.extraUrls; track $index; let i = $index) {
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_11rem_9rem_auto] gap-2">
+                <input pInputText [(ngModel)]="u.path" placeholder="/caminho" aria-label="Caminho" />
+                <p-select [options]="freqs" optionLabel="label" optionValue="value" [(ngModel)]="u.changefreq" ariaLabel="Frequência" [fluid]="true" />
+                <p-inputnumber [(ngModel)]="u.priority" [min]="0" [max]="1" [step]="0.1" [minFractionDigits]="1" [maxFractionDigits]="1" ariaLabel="Prioridade" [fluid]="true" />
+                <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="removeUrl(i)" ariaLabel="Remover página" />
+            </div>
+            }
+            <div><p-button label="Página" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addUrl()" /></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3">
+                    <p-toggleswitch inputId="rb-idx" [(ngModel)]="st.sitemap.robots.allowIndexing" />
+                    <label for="rb-idx">Permitir indexação pelos buscadores</label>
+                </div>
+                <app-chips label="Caminhos bloqueados (Disallow)" [(value)]="st.sitemap.robots.disallow" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="rb-extra" class="font-medium">Linhas extras do robots.txt</label>
+                <textarea pTextarea id="rb-extra" rows="5" class="font-mono text-sm" [(ngModel)]="st.sitemap.robots.extra" placeholder="User-agent: GPTBot&#10;Disallow: /"></textarea>
+            </div>
+        </div>
+        @if (!st.sitemap.robots.allowIndexing) {
+        <p-message severity="warn" icon="pi pi-exclamation-triangle" text="Com a indexação desligada, o robots.txt bloqueia tudo e o sitemap não é publicado." />
+        }
+        <div class="flex justify-end"><p-button label="Salvar e gerar" icon="pi pi-sitemap" (onClick)="saveSitemap()" /></div>
+    </div>
+
+    @if (preview(); as p) {
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="card mb-0!">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="font-semibold text-lg">sitemap.xml</div>
+                <div class="flex gap-2">
+                    <p-button label="Copiar URL" icon="pi pi-copy" size="small" [text]="true" (onClick)="copy(p.sitemapUrl)" />
+                    <a class="p-button p-button-sm p-button-text no-underline" href="/sitemap.xml" target="_blank" rel="noopener"><i class="pi pi-external-link mr-2"></i>Abrir</a>
+                </div>
+            </div>
+            <small class="block text-muted-color mb-3"> {{ p.sitemapUrl }} · {{ p.urls }} URL(s) @if (p.lastmod) { · atualizado {{ p.lastmod | date: 'dd/MM/yyyy HH:mm' }} } </small>
+            @if (p.xml) {
+            <pre class="max-h-80 overflow-auto rounded-border bg-surface-100 dark:bg-surface-800 p-4 text-xs m-0">{{ p.xml }}</pre>
+            } @else {
+            <p-message severity="warn" text="Sitemap desativado." />
+            }
+        </div>
+        <div class="card mb-0!">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="font-semibold text-lg">robots.txt</div>
+                <a class="p-button p-button-sm p-button-text no-underline" href="/robots.txt" target="_blank" rel="noopener"><i class="pi pi-external-link mr-2"></i>Abrir</a>
+            </div>
+            <small class="block text-muted-color mb-3">{{ p.robotsUrl }}</small>
+            <pre class="max-h-80 overflow-auto rounded-border bg-surface-100 dark:bg-surface-800 p-4 text-xs m-0">{{ p.robots }}</pre>
+        </div>
+    </div>
+    }
+</div>
+} @else {
+<div class="card"><i class="pi pi-spin pi-spinner mr-2"></i>Carregando…</div>
+}

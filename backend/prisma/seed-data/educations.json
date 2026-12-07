@@ -1,0 +1,327 @@
+[
+  {
+    "title": {
+      "pt-BR": "Curso Web Designer linguagem HTML5, CSS3 e Javascript",
+      "en": "Curso Web Designer linguagem HTML5, CSS3 e Javascript"
+    },
+    "institution": "Curso em Vídeo",
+    "period": "2018",
+    "topics": {
+      "pt-BR": [
+        "Design Responsivo",
+        "Semântica",
+        "Interfaces",
+        "HTML5",
+        "CSS3",
+        "JavaScript Básico"
+      ],
+      "en": [
+        "Design Responsivo",
+        "Semântica",
+        "Interfaces",
+        "HTML5",
+        "CSS3",
+        "JavaScript Básico"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 0,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Algoritmos de Programação",
+      "en": "Curso Algoritmos de Programação"
+    },
+    "institution": "Curso em Vídeo",
+    "period": "2019",
+    "topics": {
+      "pt-BR": [
+        "Estruturas de Repetição",
+        "Rotinas, Vetores e Matrizes",
+        "Operadores Lógicos, Relacionais e Condicionais"
+      ],
+      "en": [
+        "Estruturas de Repetição",
+        "Rotinas, Vetores e Matrizes",
+        "Operadores Lógicos, Relacionais e Condicionais"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 1,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Java Orientado a Objetos FJ11",
+      "en": "Curso Java Orientado a Objetos FJ11"
+    },
+    "institution": "Caelum",
+    "period": "2019",
+    "topics": {
+      "pt-BR": [
+        "Bibliotecas Java",
+        "Orientação a Objetos (POO)",
+        "Collections Framework"
+      ],
+      "en": [
+        "Bibliotecas Java",
+        "Orientação a Objetos (POO)",
+        "Collections Framework"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 2,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Java para Web",
+      "en": "Curso Java para Web"
+    },
+    "institution": "Udemy",
+    "period": "2020",
+    "topics": {
+      "pt-BR": [
+        "Sockets",
+        "DAO (Data Access Object)",
+        "MySQLi, JSON e XML",
+        "Java EE (Enterprise Edition)"
+      ],
+      "en": [
+        "Sockets",
+        "DAO (Data Access Object)",
+        "MySQLi, JSON e XML",
+        "Java EE (Enterprise Edition)"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 3,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Android Nativo",
+      "en": "Curso Android Nativo"
+    },
+    "institution": "Udemy",
+    "period": "2020",
+    "topics": {
+      "pt-BR": [
+        "Conceitos Fundamentais",
+        "Interface Gráfica (UI)",
+        "Manipulação de Dados e Requisições HTTP"
+      ],
+      "en": [
+        "Conceitos Fundamentais",
+        "Interface Gráfica (UI)",
+        "Manipulação de Dados e Requisições HTTP"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 4,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso PHP 7",
+      "en": "Curso PHP 7"
+    },
+    "institution": "Udemy",
+    "period": "2021",
+    "topics": {
+      "pt-BR": [
+        "Sessions e Cookies",
+        "Orientação a Objetos (POO)",
+        "Sistema de API em JSON (REST/RESTful)"
+      ],
+      "en": [
+        "Sessions e Cookies",
+        "Orientação a Objetos (POO)",
+        "Sistema de API em JSON (REST/RESTful)"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 5,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso IONIC 4",
+      "en": "Curso IONIC 4"
+    },
+    "institution": "Udemy",
+    "period": "2021",
+    "topics": {
+      "pt-BR": [
+        "IONIC Creator",
+        "Integrações de API",
+        "Estruturas e Componentes IONIC"
+      ],
+      "en": [
+        "IONIC Creator",
+        "Integrações de API",
+        "Estruturas e Componentes IONIC"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 6,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso KOTLIN Developer",
+      "en": "Curso KOTLIN Developer"
+    },
+    "institution": "Udemy",
+    "period": "2022",
+    "topics": {
+      "pt-BR": [
+        "Estruturas Kotlin",
+        "Services e Interceptors",
+        "Conceitos de Creator"
+      ],
+      "en": [
+        "Estruturas Kotlin",
+        "Services e Interceptors",
+        "Conceitos de Creator"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 7,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Laravel 5.8",
+      "en": "Curso Laravel 5.8"
+    },
+    "institution": "Udemy",
+    "period": "2022",
+    "topics": {
+      "pt-BR": [
+        "Estruturas e Parâmetros",
+        "MVC (Model-View-Controller) e Eloquent / ORM",
+        "CORS e Headers",
+        "Desenvolvimento de SPA com Vue JS"
+      ],
+      "en": [
+        "Estruturas e Parâmetros",
+        "MVC (Model-View-Controller) e Eloquent / ORM",
+        "CORS e Headers",
+        "Desenvolvimento de SPA com Vue JS"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 8,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "SPA com Vue JS",
+      "en": "SPA com Vue JS"
+    },
+    "institution": "Udemy",
+    "period": "2023",
+    "topics": {
+      "pt-BR": [
+        "Componentes Vue",
+        "Templates e Data Binding",
+        "Services e Interceptors",
+        "Axios e Integração de API"
+      ],
+      "en": [
+        "Componentes Vue",
+        "Templates e Data Binding",
+        "Services e Interceptors",
+        "Axios e Integração de API"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 9,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Angular 8",
+      "en": "Angular 8"
+    },
+    "institution": "Udemy",
+    "period": "2023",
+    "topics": {
+      "pt-BR": [
+        "Componentes Angular",
+        "Node.js (Básico)",
+        "Estrutura de Interface",
+        "WebPack e Bundling",
+        "Interceptors (HTTP)"
+      ],
+      "en": [
+        "Componentes Angular",
+        "Node.js (Básico)",
+        "Estrutura de Interface",
+        "WebPack e Bundling",
+        "Interceptors (HTTP)"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 10,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Quarkus 3 - Java",
+      "en": "Quarkus 3 - Java"
+    },
+    "institution": "Udemy",
+    "period": "2023",
+    "topics": {
+      "pt-BR": [
+        "Panache Entity (Hibernate/JPA)",
+        "Databases, JDBC e SQL",
+        "Verbos HTTP, Request e Response",
+        "Swagger (Documentação de API)",
+        "Relacionamentos de Entidades",
+        "Testes Automatizados"
+      ],
+      "en": [
+        "Panache Entity (Hibernate/JPA)",
+        "Databases, JDBC e SQL",
+        "Verbos HTTP, Request e Response",
+        "Swagger (Documentação de API)",
+        "Relacionamentos de Entidades",
+        "Testes Automatizados"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 11,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Spring Boot Expert: JPA, RESTFul API, Security, JWT - Java",
+      "en": "Spring Boot Expert: JPA, RESTFul API, Security, JWT - Java"
+    },
+    "institution": "Udemy",
+    "period": "2024",
+    "topics": {
+      "pt-BR": [
+        "Persistência Usando JPA",
+        "Beans e Validators",
+        "Security e JWT (JSON Web Token)",
+        "Swagger",
+        "Build e Deploy de Aplicações"
+      ],
+      "en": [
+        "Persistência Usando JPA",
+        "Beans e Validators",
+        "Security e JWT (JSON Web Token)",
+        "Swagger",
+        "Build e Deploy de Aplicações"
+      ]
+    },
+    "certificateUrl": null,
+    "order": 12,
+    "visible": true
+  }
+]

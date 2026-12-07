@@ -1,0 +1,77 @@
+@if (profile(); as p) {
+<form (ngSubmit)="save()" #f="ngForm" class="flex flex-col gap-8">
+    <div class="card flex flex-col gap-6 mb-0!">
+        <div class="font-semibold text-xl">Perfil</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="flex flex-col gap-2">
+                <label for="p-name" class="font-medium">Nome <span class="text-red-500">*</span></label>
+                <input pInputText id="p-name" name="name" required [ngModel]="p.name" (ngModelChange)="patch({ name: $event })" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="p-email" class="font-medium">E-mail de contato <span class="text-red-500">*</span></label>
+                <input pInputText id="p-email" type="email" name="email" required email [ngModel]="p.email" (ngModelChange)="patch({ email: $event })" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="p-phone" class="font-medium">Telefone</label>
+                <input pInputText id="p-phone" name="phone" placeholder="+5561999999999" [ngModel]="p.phone ?? ''" (ngModelChange)="patch({ phone: $event || null })" />
+                <small class="text-muted-color">Com DDI; usado no link do WhatsApp.</small>
+            </div>
+            <div class="flex flex-col gap-2">
+                <label for="p-birth" class="font-medium">Data de nascimento</label>
+                <p-datepicker inputId="p-birth" name="birthDate" [ngModel]="birthDate()" (ngModelChange)="setBirth($event)" dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true" [fluid]="true" appendTo="body" />
+                <small class="text-muted-color">Calcula a idade no bloco de código.</small>
+            </div>
+            <div class="md:col-span-2">
+                <app-localized-input label="Localização" [required]="true" [value]="p.location" (valueChange)="patch({ location: $event! })" />
+            </div>
+            <div class="flex items-center gap-3">
+                <p-toggleswitch inputId="p-hire" name="hireable" [ngModel]="p.hireable" (ngModelChange)="patch({ hireable: $event })" />
+                <label for="p-hire">Disponível para propostas</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="card flex flex-col gap-6 mb-0!">
+        <div class="font-semibold text-xl">Foto e currículo</div>
+        <app-media-field label="Foto" preset="avatar" [value]="p.avatarUrl" (valueChange)="patch({ avatarUrl: $event })" hint="Recorte 1:1, até 800×800 px." />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-media-field label="Currículo (português)" kind="any" [value]="resume()?.['pt-BR'] || null" (valueChange)="setResume('pt-BR', $event)" />
+            <app-media-field label="Currículo (inglês)" kind="any" [value]="resume()?.en || null" (valueChange)="setResume('en', $event)" />
+        </div>
+    </div>
+
+    <div class="card flex flex-col gap-4 mb-0!">
+        <div>
+            <div class="font-semibold text-xl">Bloco de código do topo</div>
+            <p class="text-muted-color mt-1 mb-0">Cada grupo vira um array em <code class="text-primary">const person</code>. Cada linha do campo é uma linha do código; separe os itens por vírgula. Um grupo com uma linha só aparece inline.</p>
+        </div>
+        @for (g of groups(); track $index; let i = $index; let last = $last) {
+        <div class="grid grid-cols-1 md:grid-cols-[12rem_1fr_auto] gap-3 border border-surface rounded-border p-4">
+            <div class="flex flex-col gap-2">
+                <label [for]="'gkey' + i" class="font-medium">Chave</label>
+                <input pInputText class="font-mono" [id]="'gkey' + i" [name]="'gkey' + i" required pattern="[A-Za-z_$][A-Za-z0-9_$]*" [ngModel]="g.key" (ngModelChange)="updateGroup(i, { key: $event })" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <label [for]="'gtext' + i" class="font-medium">Linhas</label>
+                <textarea pTextarea class="font-mono text-sm" rows="3" [autoResize]="true" [id]="'gtext' + i" [name]="'gtext' + i" [ngModel]="g.text" (ngModelChange)="updateGroup(i, { text: $event })"></textarea>
+            </div>
+            <div class="flex md:flex-col gap-1 md:pt-7">
+                <p-button icon="pi pi-arrow-up" [text]="true" severity="secondary" [disabled]="i === 0" (onClick)="moveGroup(i, -1)" ariaLabel="Subir grupo" />
+                <p-button icon="pi pi-arrow-down" [text]="true" severity="secondary" [disabled]="last" (onClick)="moveGroup(i, 1)" ariaLabel="Descer grupo" />
+                <p-button icon="pi pi-trash" [text]="true" severity="danger" (onClick)="removeGroup(i)" ariaLabel="Remover grupo" />
+            </div>
+        </div>
+        }
+        <div>
+            <p-button label="Grupo" icon="pi pi-plus" [outlined]="true" size="small" (onClick)="addGroup()" />
+        </div>
+        <app-chips label="Traços (viram propriedades true)" [value]="p.codeCard.traits" (valueChange)="patch({ codeCard: { groups: p.codeCard.groups, traits: $event } })" />
+    </div>
+
+    <div class="flex justify-end">
+        <p-button type="submit" label="Salvar perfil" icon="pi pi-check" [loading]="saving()" [disabled]="!!f.invalid" />
+    </div>
+</form>
+} @else {
+<div class="card"><i class="pi pi-spin pi-spinner mr-2"></i>Carregando…</div>
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "network": "GITHUB",
+    "url": "https://github.com/cesarhfborges",
+    "handle": "cesarhfborges",
+    "showInHero": true,
+    "showInContact": true,
+    "label": null,
+    "order": 0,
+    "visible": true
+  },
+  {
+    "network": "LINKEDIN",
+    "url": "https://www.linkedin.com/in/cesar-henrique-ferreira-borges/",
+    "handle": null,
+    "showInHero": true,
+    "showInContact": true,
+    "label": null,
+    "order": 1,
+    "visible": true
+  },
+  {
+    "network": "EMAIL",
+    "url": "mailto:cesarhfborges@gmail.com",
+    "handle": "cesarhfborges@gmail.com",
+    "showInHero": true,
+    "showInContact": false,
+    "label": null,
+    "order": 2,
+    "visible": true
+  },
+  {
+    "network": "WHATSAPP",
+    "url": "https://wa.me/5561991508973",
+    "handle": "+5561991508973",
+    "showInHero": true,
+    "showInContact": false,
+    "label": null,
+    "order": 3,
+    "visible": true
+  },
+  {
+    "network": "STACKOVERFLOW",
+    "url": "https://stackoverflow.com/users/11687031/c%c3%a9sar-henrique-ferreira-borges",
+    "handle": null,
+    "showInHero": false,
+    "showInContact": true,
+    "label": null,
+    "order": 4,
+    "visible": true
+  },
+  {
+    "network": "TELEGRAM",
+    "url": "https://t.me/cesar_henriq",
+    "handle": "cesar_henriq",
+    "showInHero": true,
+    "showInContact": false,
+    "label": null,
+    "order": 5,
+    "visible": true
+  }
+]

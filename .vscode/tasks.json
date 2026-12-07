@@ -1,0 +1,63 @@
+{
+  // Ambiente de desenvolvimento com hot reload (docker-compose.dev.yml).
+  // "Dev: subir ambiente" roda ao abrir a pasta no VS Code — na primeira vez o
+  // VS Code pede permissão ("Allow Automatic Tasks"). Também disponível em
+  // Terminal → Run Task.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Dev: subir ambiente (hot reload)",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.dev.yml up --build",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "group": "dev" },
+      "runOptions": { "runOn": "folderOpen" }
+    },
+    {
+      "label": "Dev: parar ambiente",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.dev.yml down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: logs (frontend + backend)",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.dev.yml logs -f --tail 50 frontend backend",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: reiniciar backend",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.dev.yml restart backend",
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: reiniciar frontend",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.dev.yml restart frontend",
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: prisma migrate dev",
+      "type": "shell",
+      "command": "docker compose -f docker-compose.dev.yml exec backend npx prisma migrate dev --name ${input:migrationName}",
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: prisma studio",
+      "type": "shell",
+      "command": "cd backend && npx prisma studio",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "migrationName",
+      "type": "promptString",
+      "description": "Nome da migration (ex.: add_projects)"
+    }
+  ]
+}
