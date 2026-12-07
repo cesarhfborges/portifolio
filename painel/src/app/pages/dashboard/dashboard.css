@@ -1,0 +1,28 @@
+@keyframes dash-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+}
+
+@keyframes dash-bar {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.enter {
+    animation: dash-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.grow {
+    transform-origin: left center;
+    animation: dash-bar 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .enter,
+    .grow {
+        animation: none;
+    }
+}

@@ -1,9 +1,8 @@
 import { Component, computed, effect, inject, OnDestroy, OnInit, signal, untracked } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { ChartModule } from 'primeng/chart';
 import { MessageModule } from 'primeng/message';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -14,6 +13,8 @@ import type { AnalyticsReport, Dashboard as DashboardData } from '@/app/core/api
 import { Auth } from '@/app/core/auth/auth';
 import { Notify } from '@/app/core/ui/notify';
 import { LayoutService } from '@/app/layout/service/layout.service';
+import { ChartCanvas, CountUp } from './dashboard-motion';
+import { TrafficGlobe } from './traffic-globe';
 import { clickLabel, countryLabel, DEVICE_LABELS, LOCALE_LABELS, referrerLabel, SECTION_LABELS, WEEKDAYS } from './analytics-labels';
 
 type CountKey = keyof DashboardData['counts'];
@@ -25,8 +26,9 @@ const LIVE_REFRESH_MS = 60_000;
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [RouterLink, DatePipe, DecimalPipe, FormsModule, ButtonModule, ChartModule, MessageModule, SelectButtonModule, SkeletonModule, TagModule, TooltipModule],
-    templateUrl: './dashboard.html'
+    imports: [RouterLink, DatePipe, DecimalPipe, NgTemplateOutlet, FormsModule, ButtonModule, ChartCanvas, CountUp, MessageModule, SelectButtonModule, SkeletonModule, TagModule, TooltipModule, TrafficGlobe],
+    templateUrl: './dashboard.html',
+    styleUrl: './dashboard.css'
 })
 export class Dashboard implements OnInit, OnDestroy {
     private readonly api = inject(Api);
@@ -47,11 +49,8 @@ export class Dashboard implements OnInit, OnDestroy {
     /** cores lidas do tema (recalculadas ao trocar claro/escuro ou a cor principal) */
     private readonly palette = signal(this.readPalette());
     private readonly timer = setInterval(() => void this.loadReport(true), LIVE_REFRESH_MS);
-    /**
-     * Anima só a primeira carga: o p-chart recria o gráfico a cada troca de dados e a
-     * animação do Chart.js às vezes congela no primeiro quadro nessa recriação.
-     */
-    private readonly animate = signal(true);
+    /** muda quando chega um relatório de outro período → gráficos e listas animam de novo */
+    readonly replayKey = computed(() => this.report()?.range.days ?? 0);
 
     readonly cards: { key: CountKey; label: string; link: string; icon: string }[] = [
         { key: 'experiences', label: 'Experiências', link: '/content/experiences', icon: 'pi-briefcase' },
@@ -69,12 +68,7 @@ export class Dashboard implements OnInit, OnDestroy {
             this.layout.isDarkTheme();
             this.layout.layoutConfig().primary;
             // espera o tema aplicar as variáveis CSS
-            untracked(() =>
-                setTimeout(() => {
-                    if (this.report()) this.animate.set(false);
-                    this.palette.set(this.readPalette());
-                }, 50)
-            );
+            untracked(() => setTimeout(() => this.palette.set(this.readPalette()), 50));
         });
     }
 
@@ -95,7 +89,6 @@ export class Dashboard implements OnInit, OnDestroy {
         if (!silent) this.loading.set(true);
         try {
             const report = await this.api.get('/api/admin/analytics', { query: { days: this.days() } });
-            if (this.report()) this.animate.set(false);
             this.report.set(report);
         } catch (err) {
             if (!silent) this.notify.error(err);
@@ -113,18 +106,20 @@ export class Dashboard implements OnInit, OnDestroy {
     // ---- indicadores -----------------------------------------------------------
     readonly kpis = computed(() => {
         const r = this.report();
-        if (!r) return [];
-        const t = r.totals;
-        const p = r.previous;
+        const t = r?.totals;
+        const p = r?.previous;
         return [
-            { label: 'Visitantes', icon: 'pi-users', value: t.visitors, prev: p.visitors, hint: 'Visitantes únicos por dia, somados no período (sem cookies)' },
-            { label: 'Visualizações', icon: 'pi-eye', value: t.pageviews, prev: p.pageviews, hint: 'Aberturas do site' },
-            { label: 'Páginas por visita', icon: 'pi-clone', value: t.pagesPerVisit, prev: p.pagesPerVisit, hint: 'Visualizações ÷ visitantes', decimals: true },
-            { label: 'Cliques', icon: 'pi-bolt', value: t.clicks, prev: p.clicks, hint: 'Currículo, redes, contato, menu…' },
-            { label: 'Seções vistas', icon: 'pi-th-large', value: t.sectionViews, prev: p.sectionViews, hint: 'Seções que apareceram na tela, por visitante' },
-            { label: 'Mensagens', icon: 'pi-envelope', value: t.messages, prev: p.messages, hint: 'Mensagens do formulário de contato (sem spam)' }
+            { label: 'Visitantes', icon: 'pi-users', value: t?.visitors, prev: p?.visitors, hint: 'Visitantes únicos por dia, somados no período (sem cookies)' },
+            { label: 'Visualizações', icon: 'pi-eye', value: t?.pageviews, prev: p?.pageviews, hint: 'Aberturas do site' },
+            { label: 'Páginas por visita', icon: 'pi-clone', value: t?.pagesPerVisit, prev: p?.pagesPerVisit, hint: 'Visualizações ÷ visitantes', decimals: true },
+            { label: 'Cliques', icon: 'pi-bolt', value: t?.clicks, prev: p?.clicks, hint: 'Currículo, redes, contato, menu…' },
+            { label: 'Seções vistas', icon: 'pi-th-large', value: t?.sectionViews, prev: p?.sectionViews, hint: 'Seções que apareceram na tela, por visitante' },
+            { label: 'Mensagens', icon: 'pi-envelope', value: t?.messages, prev: p?.messages, hint: 'Mensagens do formulário de contato (sem spam)' }
         ];
     });
+
+    /** trocando de período: mantém o conteúdo atual esmaecido com um spinner por cima */
+    readonly busy = computed(() => this.loading() && !!this.report());
 
     delta(value: number, prev: number): number | null {
         if (!prev) return value ? null : 0;
@@ -165,7 +160,7 @@ export class Dashboard implements OnInit, OnDestroy {
         const axis = { ticks: { color: p.text, precision: 0 }, grid: { color: p.grid, drawBorder: false }, border: { display: false } };
         return {
             maintainAspectRatio: false,
-            animation: this.animate() ? { duration: 700 } : false,
+            animation: { duration: 900, easing: 'easeOutQuart' },
             indexAxis: opts.horizontal ? 'y' : 'x',
             interaction: { mode: 'index', intersect: false },
             plugins: { legend: { display: !!opts.legend, labels: { color: p.textStrong, usePointStyle: true, boxHeight: 6 } } },
@@ -175,7 +170,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
     private doughnutOptions() {
         const p = this.palette();
-        return { maintainAspectRatio: false, animation: this.animate() ? { duration: 700 } : false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: p.textStrong, usePointStyle: true, boxHeight: 6, padding: 14 } } } };
+        return { maintainAspectRatio: false, animation: { duration: 900, easing: 'easeOutQuart' }, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { color: p.textStrong, usePointStyle: true, boxHeight: 6, padding: 14 } } } };
     }
 
     readonly trafficChart = computed(() => {
@@ -227,12 +222,21 @@ export class Dashboard implements OnInit, OnDestroy {
 
     readonly sectionsChart = computed(() => {
         const s = this.report()?.sections ?? [];
-        return this.bar(s.map((i) => SECTION_LABELS[i.key] ?? i.key), s.map((i) => i.count), 'Visitantes que viram', true);
+        return this.bar(
+            s.map((i) => SECTION_LABELS[i.key] ?? i.key),
+            s.map((i) => i.count),
+            'Visitantes que viram',
+            true
+        );
     });
 
     readonly hoursChart = computed(() => {
         const h = this.report()?.hours ?? [];
-        return this.bar(h.map((_, i) => `${String(i).padStart(2, '0')}h`), h, 'Visualizações');
+        return this.bar(
+            h.map((_, i) => `${String(i).padStart(2, '0')}h`),
+            h,
+            'Visualizações'
+        );
     });
 
     readonly weekdayChart = computed(() => {
