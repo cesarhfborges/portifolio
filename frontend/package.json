@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build --base-href ./",
+    "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false --source-map=true --browsers=ChromeHeadlessNoSandbox --code-coverage=true",
     "test:live": "ng test --watch=true --source-map=true --browsers=ChromeLiveTest --code-coverage=true",

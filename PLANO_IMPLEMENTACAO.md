@@ -23,6 +23,8 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 | Banco | PostgreSQL 17 |
 | Idiomas | **Conteúdo e textos de UI no banco**, pt-BR e en (campos localizados em JSONB + tabela de UI strings servida no formato do `ngx-translate`) |
 | Uploads | **Volume Docker local** (escrito pelo backend, servido direto pelo nginx em `/uploads`) |
+| Testes unitários | **Fora do escopo por enquanto** (decisão do usuário). Validação por build, lint, typecheck e testes manuais/automatizados com `curl` e Docker |
+| Desenvolvimento | `docker-compose.dev.yml` espelha a produção com **hot reload** (código local montado nos containers) |
 | Login | **Sessão via cookie httpOnly** (`__Host-sid`) + CSRF double-submit; nenhum token exposto ao JavaScript |
 | Extras do admin | Formulário de contato + caixa de entrada · SEO/tema/configurações · Segurança (senha, 2FA TOTP, sessões, auditoria) · Métricas simples sem cookies |
 | Frontend sem nginx próprio | Container `frontend` roda um **servidor Node mínimo** que serve o build estático e injeta meta tags de SEO no `index.html` (ver §5.3) |
@@ -60,7 +62,8 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 /
 ├── PLANO_IMPLEMENTACAO.md
 ├── docker-compose.yml            # produção (Coolify) — 4 containers
-├── docker-compose.dev.yml        # desenvolvimento — Postgres (+ opcionalmente stack completa)
+├── docker-compose.dev.yml        # desenvolvimento — mesma stack, com hot reload
+├── .vscode/tasks.json            # sobe o ambiente de dev ao abrir a pasta
 ├── .gitignore                    # unificado
 ├── .nvmrc                        # Node 22 LTS
 ├── README.md
@@ -86,7 +89,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
     ├── Dockerfile
     ├── .env.production           # valores estáticos + doc; segredos vêm do Coolify via compose
     ├── .env.development          # espelho para dev, com credenciais fictícias
-    ├── package.json, tsconfig.json, vitest.config.ts
+    ├── package.json, tsconfig.json, prisma.config.ts, eslint.config.mjs
     ├── prisma/
     │   ├── schema.prisma
     │   ├── migrations/
@@ -94,7 +97,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
     │   └── seed-data/            # JSON gerado a partir dos .ts/.json atuais do front
     └── src/
         ├── server.ts             # bootstrap (listen, graceful shutdown)
-        ├── app.ts                # monta plugins e rotas (usado também nos testes)
+        ├── app.ts                # monta plugins e rotas
         ├── config/env.ts         # carrega .env.<NODE_ENV> + valida com Zod
         ├── plugins/              # prisma, helmet, cors, cookie, csrf, session, rate-limit, multipart, origin-check
         ├── lib/                  # password (argon2), totp, sanitize, image (sharp), audit, mailer
@@ -118,7 +121,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 |---|---|
 | HTTP | `fastify@5`, `@fastify/sensible` |
 | Validação / tipos | `zod`, `fastify-type-provider-zod` |
-| ORM | `prisma`, `@prisma/client` |
+| ORM | `prisma` 7, `@prisma/client`, `@prisma/adapter-pg` (driver adapter obrigatório no Prisma 7; client gerado em `src/generated/prisma`) |
 | Segurança | `@fastify/helmet`, `@fastify/cors`, `@fastify/cookie`, `@fastify/csrf-protection`, `@fastify/rate-limit` |
 | Senha / 2FA | `argon2` (argon2id), `otplib`, `qrcode` |
 | Upload / imagens | `@fastify/multipart`, `file-type` (magic bytes), `sharp` (variantes WebP, remove EXIF), `svgo` + `isomorphic-dompurify` (sanitizar SVG) |
@@ -126,7 +129,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 | E-mail | `nodemailer` (opcional — só ativa se `SMTP_HOST` existir) |
 | Jobs | `node-cron` (in-process) |
 | Logs | `pino` (nativo do Fastify), `pino-pretty` em dev |
-| Dev | `tsx` (watch), `typescript`, `vitest`, `eslint`, `prettier` |
+| Dev | `tsx` (watch), `typescript`, `eslint` (testes unitários adiados) |
 | Docs da API | `@fastify/swagger` + `@fastify/swagger-ui` **apenas em desenvolvimento** |
 
 ### 4.2 Configuração / ambientes
@@ -297,11 +300,24 @@ Já criado na raiz. Variáveis mágicas do Coolify usadas:
 
 > ⚠️ A semântica de `SERVICE_FQDN_*` (só host vs. URL com esquema) mudou entre versões do Coolify v4. O plano usa `SERVICE_URL_*` onde precisa de `https://`. Validar na primeira implantação (Fase 9).
 
-### 6.3 Desenvolvimento
+### 6.3 Desenvolvimento (hot reload)
 
-- `docker-compose.dev.yml`: Postgres em `localhost:5432` (credenciais iguais às do `backend/.env.development`). Perfil opcional `full` sobe a stack inteira como em produção.
-- Fluxo diário: `docker compose -f docker-compose.dev.yml up -d` → `cd backend && npm run dev` (tsx watch, porta 3000) → `cd frontend && npm start` (`ng serve` na 4200 com `proxy.conf.json` para `/api` e `/uploads`, mantendo mesma origem e cookies funcionando).
-- Credenciais de dev: **admin@teste.local / admin123456** (anotadas em `backend/.env.development`).
+`docker-compose.dev.yml` sobe **a mesma topologia da produção** (nginx → frontend + backend → database), mas com o código local montado nos containers:
+
+| Serviço | Em dev | Hot reload |
+|---|---|---|
+| `nginx` | mesma `nginx.conf` da produção (montada), porta **8080** | editar a conf → `docker compose -f docker-compose.dev.yml exec nginx nginx -s reload` |
+| `frontend` | `ng serve` (estágio `dev` do Dockerfile), `./frontend` montado | salvar `frontend/src/**` → recompila e o navegador recarrega (websocket passa pelo nginx) |
+| `backend` | `tsx watch` (estágio `dev`), `./backend` montado | salvar `backend/src/**` → API reinicia em < 1 s |
+| `database` | Postgres 17, exposto em **localhost:5433** (`DEV_DB_PORT`) | — |
+
+- Subir: `docker compose -f docker-compose.dev.yml up --build` ou a task **"Dev: subir ambiente (hot reload)"** do VS Code (roda automaticamente ao abrir a pasta, após permitir tarefas automáticas).
+- Acesso: http://localhost:8080 (site e `/admin`), http://localhost:8080/api. Admin de dev: **admin@teste.local / admin123456**.
+- `node_modules` dos containers fica em volumes próprios (binários Linux/musl); o `node_modules` da máquina continua servindo ao VS Code (IntelliSense/lint). Após mudar `package.json`: reiniciar o serviço (`npm install` roda no start).
+- Mudou `schema.prisma`: task **"Dev: prisma migrate dev"** (ou `docker compose -f docker-compose.dev.yml exec backend npx prisma migrate dev --name <nome>`).
+- Containers rodam como `node` (UID 1000 = usuário da máquina), então arquivos gerados (`src/generated`, `uploads`, `.angular`) pertencem ao usuário local.
+- Validado: alteração em `backend/src` reinicia a API; alteração em `frontend/src` recompila e envia reload; handshake websocket via nginx (101); detecção de arquivos nativa (sem polling) no Docker Desktop.
+- Alternativa sem Docker para front/back: `docker compose -f docker-compose.dev.yml up -d database` + `cd backend && npm run dev` + `cd frontend && npm start` (`proxy.conf.json` encaminha `/api` e `/uploads` para `localhost:3000`).
 
 ---
 
@@ -331,15 +347,21 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - Pendências: bundle inicial 1,07 MB excede o budget de aviso (1,05 MB) em 20 KB; `@ngx-translate` 17 → 18 e Tailwind 4.1 → 4.3 ficaram para depois (não bloqueiam).
 - **Fase 5**: migrar componentes para `OnPush` ao passar a ler o store com signals.
 
-### Fase 2 — Infraestrutura
-- [ ] `frontend/Dockerfile` + `frontend/server/server.mjs` + `frontend/proxy.conf.json`.
-- [ ] `backend/Dockerfile` (multi-stage, usuário não-root, `prisma migrate deploy` antes do start, healthcheck).
-- [ ] `.dockerignore` em cada pasta.
-- **Aceite**: `docker compose up --build` local sobe os 4 containers saudáveis; `/healthz` e `/api/health` respondem.
+### Fase 2 — Infraestrutura ✅
+- [x] `frontend/Dockerfile` (estágios `dev` e produção) + `frontend/server/server.mjs` (Node puro: estáticos com cache por tipo, fallback de SPA, injeção de SEO entre `<!-- seo:start/end -->`, proteção a path traversal, `/healthz`) + `frontend/proxy.conf.json`.
+- [x] `backend/Dockerfile` (estágios `dev` e produção multi-stage, usuário `node`, `prisma migrate deploy` no entrypoint) + `.dockerignore` em cada pasta.
+- [x] `index.html` com as tags de SEO agrupadas entre marcadores; `npm run build` sem `--base-href ./` (necessário para rotas profundas como `/admin/...`).
+- [x] nginx com suporte a websocket; CSP liberando Umami e Google Fonts (usados hoje no `index.html`).
+- [x] `docker-compose.dev.yml` reescrito com hot reload + `.vscode/tasks.json`.
+- **Aceite** ✅: simulação do Coolify (compose de produção com variáveis `SERVICE_*` fictícias) → 4 containers `healthy`; `/healthz`, `/api/health` (DB up), SPA em `/admin/*`, assets, headers de segurança e 403 para origem estranha via nginx. Dev: front e API respondendo em :8080 com hot reload confirmado.
 
-### Fase 3 — Backend base
-- [ ] Scaffold Fastify + TS + ESLint/Prettier + Vitest; `config/env.ts`; plugins de segurança; Prisma conectado; `/api/health`.
-- **Aceite**: testes de plugin (CORS nega origem estranha, helmet presente, health 200/503).
+### Fase 3 — Backend base ✅
+- [x] Fastify 5 + TypeScript (ESM/NodeNext) + Zod 4 (`fastify-type-provider-zod`) + ESLint; Prisma 7 com `@prisma/adapter-pg`.
+- [x] `config/env.ts`: carrega `.env.<NODE_ENV>` sem override, valida com Zod e encerra com mensagem clara se faltar algo.
+- [x] Plugins: `security` (helmet com CSP mínima para JSON, CORS allowlist, cookie assinado, rate limit global, checagem de Origin/Referer em escrita), `errors` (respostas padronizadas, sem vazar detalhes em produção), `prisma`.
+- [x] `GET /api/health` (200 com DB up / 503 com DB down); encerramento gracioso em SIGTERM.
+- [x] `npm audit` zerado (override de `effect` ≥ 3.22.6, dependência transitiva da CLI do Prisma).
+- **Aceite** ✅ (validação manual com `curl`, sem testes unitários): health 200/503, CORS nega origem estranha, POST sem Origin/origem estranha → 403, headers do helmet presentes.
 
 ### Fase 4 — Modelo de dados + seed
 - [ ] `schema.prisma` completo, primeira migration.
@@ -354,11 +376,11 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 
 ### Fase 6 — Autenticação e segurança
 - [ ] Sessões, CSRF, origin-check, login com bloqueio, 2FA TOTP, recovery codes, auditoria de login.
-- **Aceite**: testes cobrindo login ok/falho, bloqueio, CSRF ausente → 403, origem inválida → 403, sessão revogada → 401.
+- **Aceite**: verificação (curl/scripts) de login ok/falho, bloqueio, CSRF ausente → 403, origem inválida → 403, sessão revogada → 401.
 
 ### Fase 7 — API admin + mídia
 - [ ] CRUDs, reorder, visibilidade, settings, ui-strings, media (sharp/variantes), messages, audit, sessions, account, backup.
-- **Aceite**: testes de integração por módulo (Vitest + `app.inject` + Postgres de teste).
+- **Aceite**: cada módulo exercitado contra o Postgres de dev (curl/scripts); testes automatizados quando forem retomados.
 
 ### Fase 8 — Painel `/admin`
 - [ ] Layout, login/2FA, guard/interceptor, todas as páginas da tabela §5.2.
@@ -369,7 +391,7 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - **Aceite**: preview correto no LinkedIn/WhatsApp (debugger de OG); métricas aparecendo no dashboard.
 
 ### Fase 10 — Hardening, testes e deploy
-- [ ] CSP de Report-Only → enforce; revisão de segurança (`/security-review`); testes E2E básicos do admin.
+- [ ] CSP de Report-Only → enforce; revisão de segurança (`/security-review`); (opcional) retomar testes unitários/E2E.
 - [ ] Deploy no Coolify a partir da branch, validação das variáveis mágicas, backup agendado do Postgres (backup de banco de serviço do Coolify ou tarefa agendada com `pg_dump`) e do volume `uploads`.
 - [ ] README atualizado (dev, deploy, recuperação de senha do admin).
 - **Aceite**: produção no ar, admin acessível com as credenciais geradas pelo Coolify, PR `migracao → master`.

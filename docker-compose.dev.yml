@@ -1,27 +1,84 @@
 # =============================================================================
-# Desenvolvimento
+# DESENVOLVIMENTO — espelho da produção (nginx → frontend + backend → database)
+# com HOT RELOAD: o código local é montado dentro dos containers.
 #
-# Uso diário (backend e frontend rodando na máquina, com hot reload):
-#   docker compose -f docker-compose.dev.yml up -d
-#   cd backend  && npm run dev     # http://localhost:3000
-#   cd frontend && npm start       # http://localhost:4200 (proxy /api e /uploads → 3000)
+#   docker compose -f docker-compose.dev.yml up --build     (ou a task do VS Code)
 #
-# Stack completa como em produção (nginx em http://localhost:8080):
-#   docker compose -f docker-compose.dev.yml --profile full up --build
+#   Site + admin ..... http://localhost:8080          (via nginx, igual produção)
+#   API .............. http://localhost:8080/api
+#   Postgres ......... localhost:5433  (portfolio / portfolio; porta via DEV_DB_PORT)  → DBeaver, psql, Prisma Studio
+#   Admin (dev) ...... admin@teste.local / admin123456
 #
-# Credenciais iguais às de backend/.env.development.
+# Hot reload:
+#   frontend/src/**  → ng serve recompila e o navegador recarrega sozinho
+#   backend/src/**   → tsx watch reinicia a API
+#   backend/prisma/schema.prisma → rodar:
+#       docker compose -f docker-compose.dev.yml exec backend npx prisma migrate dev --name <nome>
+#
+# node_modules fica em volumes próprios (binários Linux/musl do container),
+# separados do node_modules da sua máquina. Depois de mudar package.json:
+#   docker compose -f docker-compose.dev.yml restart backend   (ou frontend)
+#
+# Se o hot reload não detectar alterações (ex.: pasta em rede/WSL), defina
+# WATCH_POLL=true no shell antes do "up" para usar polling.
 # =============================================================================
 
+name: portfolio-dev
+
 services:
+  nginx:
+    build:
+      context: ./nginx
+    ports:
+      - "8080:80"
+    volumes:
+      # mesma config da produção, montada para editar sem rebuild (nginx -s reload)
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./backend/uploads:/var/www/uploads:ro
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+      - frontend-angular-cache:/app/.angular
+    expose:
+      - "4000"
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://portfolio:portfolio@database:5432/portfolio?schema=public
+      - PUBLIC_URL=http://localhost:8080
+      - CORS_ORIGINS=http://localhost:8080,http://localhost:4200
+      - UPLOAD_DIR=/app/uploads
+      - CHOKIDAR_USEPOLLING=${WATCH_POLL:-false}
+    volumes:
+      - ./backend:/app
+      - backend-node-modules:/app/node_modules
+    expose:
+      - "3000"
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: postgres:17-alpine
-    restart: unless-stopped
     environment:
       - POSTGRES_USER=portfolio
       - POSTGRES_PASSWORD=portfolio
       - POSTGRES_DB=portfolio
     ports:
-      - "5432:5432"
+      - "${DEV_DB_PORT:-5433}:5432"
     volumes:
       - pgdata-dev:/var/lib/postgresql/data
     healthcheck:
@@ -30,43 +87,8 @@ services:
       timeout: 5s
       retries: 10
 
-  backend:
-    profiles: ["full"]
-    build:
-      context: ./backend
-    environment:
-      - NODE_ENV=development
-      - DATABASE_URL=postgresql://portfolio:portfolio@database:5432/portfolio?schema=public
-      - PUBLIC_URL=http://localhost:8080
-      - CORS_ORIGINS=http://localhost:8080
-    volumes:
-      - uploads-dev:/app/uploads
-    depends_on:
-      database:
-        condition: service_healthy
-
-  frontend:
-    profiles: ["full"]
-    build:
-      context: ./frontend
-    environment:
-      - NODE_ENV=production
-      - PORT=4000
-      - API_INTERNAL_URL=http://backend:3000
-      - PUBLIC_URL=http://localhost:8080
-
-  nginx:
-    profiles: ["full"]
-    build:
-      context: ./nginx
-    ports:
-      - "8080:80"
-    volumes:
-      - uploads-dev:/var/www/uploads:ro
-    depends_on:
-      - frontend
-      - backend
-
 volumes:
   pgdata-dev:
-  uploads-dev:
+  frontend-node-modules:
+  frontend-angular-cache:
+  backend-node-modules:
