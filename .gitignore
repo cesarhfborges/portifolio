@@ -18,6 +18,7 @@ yarn-error.log
 
 # Backend
 backend/uploads/
+backend/src/generated/
 backend/prisma/*.db
 
 # Env locais (os .env.production / .env.development do backend são versionados de propósito)

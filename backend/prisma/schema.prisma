@@ -1,0 +1,13 @@
+// Schema do portfólio — modelos de conteúdo entram na Fase 4.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider             = "prisma-client"
+  output               = "../src/generated/prisma"
+  moduleFormat         = "esm"
+  importFileExtension  = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
