@@ -29,7 +29,7 @@
         </div>
 
         <div role="group">
-          @for (folder of folders; track folder) {
+          @for (folder of folders; track folder.year) {
             <div role="none">
               <button
                 type="button"
@@ -46,7 +46,7 @@
               </button>
               @if (isExpanded(folder.year)) {
                 <div role="group">
-                  @for (file of folder.files; track file) {
+                  @for (file of folder.files; track file.id) {
                     <div role="none">
                       <button
                         type="button"
@@ -103,7 +103,7 @@
 <!-- conteúdo do arquivo .md, numerado e colorido como no editor -->
 <ng-template #mdContent let-file>
   <ol class="md-lines">
-    @for (line of lines(file); track line) {
+    @for (line of file.lines; track $index) {
       <li class="md-line">
         @switch (line.kind) {
           @case ('h1') {

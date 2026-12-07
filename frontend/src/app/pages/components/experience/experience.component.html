@@ -21,7 +21,7 @@
 
       <div>
         <div class="flex flex-col gap-6">
-          @for (experience of experiences; track experience) {
+          @for (experience of experiences; track experience.id) {
             <div
               #cardRef
               [attr.data-identifier]="'experience-' + experience.id"

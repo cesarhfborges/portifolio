@@ -6,6 +6,8 @@ import {Education} from '../../../shared/models/education.interface';
 export interface EducationFile extends Education {
   /** nome de arquivo exibido na árvore, ex.: "curso-php-7.md" */
   fileName: string;
+  /** conteúdo do "arquivo" em linhas, calculado uma vez (o @for não recria as views) */
+  lines: MdLine[];
 }
 
 export interface YearFolder {
@@ -82,15 +84,15 @@ export class EducationComponent {
   }
 
   /** Conteúdo do "arquivo" em linhas, para o editor numerar. */
-  lines(file: EducationFile): MdLine[] {
+  private buildLines(item: Education): MdLine[] {
     return [
-      {kind: 'h1', text: file.title},
+      {kind: 'h1', text: item.title},
       {kind: 'blank'},
-      {kind: 'meta', label: 'app.academic.institution', text: file.institution},
-      {kind: 'meta', label: 'app.academic.year', text: file.duration},
+      {kind: 'meta', label: 'app.academic.institution', text: item.institution},
+      {kind: 'meta', label: 'app.academic.year', text: item.duration},
       {kind: 'blank'},
       {kind: 'h2', label: 'app.academic.topics'},
-      ...file.topics.map(t => ({kind: 'item' as const, text: t})),
+      ...(item.topics ?? []).map(t => ({kind: 'item' as const, text: t})),
     ];
   }
 
@@ -98,7 +100,7 @@ export class EducationComponent {
     const byYear = new Map<string, EducationFile[]>();
     for (const item of data) {
       const list = byYear.get(item.duration) ?? [];
-      list.push({...item, fileName: toFileName(item.title)});
+      list.push({...item, fileName: toFileName(item.title), lines: this.buildLines(item)});
       byYear.set(item.duration, list);
     }
     return [...byYear.entries()]

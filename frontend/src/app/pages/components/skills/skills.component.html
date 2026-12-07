@@ -41,13 +41,14 @@
             </div>
             <div class="h-full flex flex-col items-center justify-center gap-3 px-2 py-4">
               <div class="h-8 sm:h-10">
+                <!-- SVGs com proporções variadas: img comum (NgOptimizedImage exige a proporção exata) -->
                 <img
-                  [ngSrc]="getSkillImage(skill)"
+                  [src]="getSkillImage(skill)"
                   [alt]="skill"
-                  [width]="40"
-                  [height]="40"
+                  height="40"
                   class="h-full w-auto rounded-lg"
-                  [priority]="false"
+                  loading="lazy"
+                  decoding="async"
                   >
               </div>
               <p class="text-white text-sm sm:text-lg text-center">

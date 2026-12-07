@@ -11,7 +11,7 @@
 
   <div class="pt-24">
     <div class="flex flex-col gap-6">
-      @for (project of projects; track project; let i = $index) {
+      @for (project of projects; track project.id; let i = $index) {
         <div [id]="'sticky-card-' + (i + 1)"
           class="sticky-card w-full mx-auto max-w-2xl sticky">
           <div

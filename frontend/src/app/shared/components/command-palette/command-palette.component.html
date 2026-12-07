@@ -34,7 +34,7 @@
         <kbd class="palette-kbd">Esc</kbd>
       </div>
       <ul #list id="palette-list" class="palette-list" role="listbox">
-        @for (cmd of results; track cmd; let i = $index) {
+        @for (cmd of results; track cmd.id; let i = $index) {
           <li
             [id]="'cmd-' + cmd.id"
             class="palette-item"

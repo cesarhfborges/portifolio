@@ -31,7 +31,7 @@ export class FooterComponent {
     {icon: faTelegram, url: `https://t.me/${personalData.telegram}`, label: 'Telegram'},
   ];
 
-  readonly stack = ['Angular 20', 'TypeScript', 'Tailwind CSS', 'highlight.js'];
+  readonly stack = ['Angular 22', 'TypeScript', 'Tailwind CSS', 'highlight.js'];
 
   indexLabel(i: number): string {
     return String(i + 1).padStart(2, '0') + '.';

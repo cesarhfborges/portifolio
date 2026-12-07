@@ -29,7 +29,7 @@
 
       <!-- números em uma linha discreta -->
       <ul class="about-stats mt-8">
-        @for (stat of stats; track stat; let i = $index) {
+        @for (stat of stats; track stat.label; let i = $index) {
           <li class="stat">
             <span class="stat-value">{{ displayed()[i] }}{{ stat.suffix }}</span>
             <span class="stat-label">{{ stat.label | translate }}</span>

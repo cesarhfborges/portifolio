@@ -27,7 +27,7 @@
 
     <!-- abas: cada seção é um "arquivo" aberto -->
     <div #tabs class="tabs hidden md:flex" [class.tabs--overflow]="tabsOverflow" (scroll)="onTabsScroll()">
-      @for (file of files; track file; let i = $index) {
+      @for (file of files; track file.id; let i = $index) {
         <a
           [href]="'/#' + file.id"
           class="tab"
@@ -44,7 +44,7 @@
 
     <div class="nav-actions">
       <div class="lang-switch hidden md:flex" role="group" [attr.aria-label]="'app.menu.language' | translate">
-        @for (lang of _translationService.langs; track lang; let last = $last) {
+        @for (lang of _translationService.langs; track lang.value; let last = $last) {
           <button
             type="button"
             class="lang-option"
@@ -94,7 +94,7 @@
   >
   <p class="explorer-title">{{ 'app.menu.explorer' | translate }}</p>
   <ul class="flex flex-col gap-1">
-    @for (file of files; track file; let i = $index) {
+    @for (file of files; track file.id; let i = $index) {
       <li class="mobile-item" [style.transition-delay.ms]="isMenuOpen ? 60 + i * 40 : 0">
         <a
           [href]="'/#' + file.id"
@@ -113,7 +113,7 @@
 
   <div class="mt-auto">
     <div class="lang-switch lang-switch--lg" role="group" [attr.aria-label]="'app.menu.language' | translate">
-      @for (lang of _translationService.langs; track lang; let last = $last) {
+      @for (lang of _translationService.langs; track lang.value; let last = $last) {
         <button
           type="button"
           class="lang-option"
