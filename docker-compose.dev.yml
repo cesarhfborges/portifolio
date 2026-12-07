@@ -1,23 +1,26 @@
 # =============================================================================
-# DESENVOLVIMENTO — espelho da produção (nginx → frontend + backend → database)
+# DESENVOLVIMENTO — espelho da produção (nginx → frontend + painel + backend → database)
 # com HOT RELOAD: o código local é montado dentro dos containers.
 #
 #   docker compose -f docker-compose.dev.yml up --build     (ou a task do VS Code)
 #
-#   Site + admin ..... http://localhost:8080          (via nginx, igual produção)
+#   Site ............. http://localhost:8080          (via nginx, igual produção)
+#   Painel ........... http://localhost:8080/admin    (Angular 21 + PrimeNG/Sakai)
+#   Swagger .......... http://localhost:8080/api/docs
 #   API .............. http://localhost:8080/api
 #   Postgres ......... localhost:5433  (portfolio / portfolio; porta via DEV_DB_PORT)  → DBeaver, psql, Prisma Studio
 #   Admin (dev) ...... admin@teste.local / admin123456
 #
 # Hot reload:
 #   frontend/src/**  → ng serve recompila e o navegador recarrega sozinho
+#   painel/src/**    → idem (ng serve em /admin/)
 #   backend/src/**   → tsx watch reinicia a API
 #   backend/prisma/schema.prisma → rodar:
 #       docker compose -f docker-compose.dev.yml exec backend npx prisma migrate dev --name <nome>
 #
 # node_modules fica em volumes próprios (binários Linux/musl do container),
 # separados do node_modules da sua máquina. Depois de mudar package.json:
-#   docker compose -f docker-compose.dev.yml restart backend   (ou frontend)
+#   docker compose -f docker-compose.dev.yml restart backend   (ou frontend / painel)
 #
 # Se o hot reload não detectar alterações (ex.: pasta em rede/WSL), defina
 # WATCH_POLL=true no shell antes do "up" para usar polling.
@@ -38,6 +41,7 @@ services:
       - ./backend/uploads:/var/www/uploads:ro
     depends_on:
       - frontend
+      - painel
       - backend
 
   frontend:
@@ -50,6 +54,17 @@ services:
       - frontend-angular-cache:/app/.angular
     expose:
       - "4000"
+
+  painel:
+    build:
+      context: ./painel
+      target: dev
+    volumes:
+      - ./painel:/app
+      - painel-node-modules:/app/node_modules
+      - painel-angular-cache:/app/.angular
+    expose:
+      - "4100"
 
   backend:
     build:
@@ -91,4 +106,6 @@ volumes:
   pgdata-dev:
   frontend-node-modules:
   frontend-angular-cache:
+  painel-node-modules:
+  painel-angular-cache:
   backend-node-modules:

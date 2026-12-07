@@ -1,7 +1,10 @@
 # =============================================================================
 # Produção — Coolify (Docker Compose build pack)
 #
-# 4 containers: nginx (entrada única) → frontend + backend → database
+# 5 containers: nginx (entrada única) → frontend (site) + painel (/admin)
+#                + backend (/api) → database
+# Site e painel são projetos Angular separados: o site pode trocar de template
+# sem tocar no painel; os dois só conversam com a API (contrato no Swagger).
 # Somente o nginx recebe domínio (SERVICE_FQDN_NGINX_80). Os demais ficam
 # apenas na rede interna, sem portas publicadas.
 #
@@ -22,6 +25,8 @@ services:
       - uploads:/var/www/uploads:ro
     depends_on:
       frontend:
+        condition: service_healthy
+      painel:
         condition: service_healthy
       backend:
         condition: service_healthy
@@ -44,6 +49,21 @@ services:
       - "4000"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  painel:
+    build:
+      context: ./painel
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4100
+    expose:
+      - "4100"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4100/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3

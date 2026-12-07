@@ -1,6 +1,6 @@
 // Servidor estático mínimo do frontend (substitui o nginx próprio do container).
 //  - serve o build do Angular (dist/browser) com cache adequado por tipo de arquivo;
-//  - fallback de SPA para index.html (rotas do site e do /admin);
+//  - fallback de SPA para index.html (rotas do site; o /admin é outro container);
 //  - injeta as meta tags de SEO vindas da API no index.html, para que crawlers
 //    (LinkedIn, WhatsApp, Google) vejam título/descrição/imagem sem executar JS.
 // Sem dependências: apenas módulos nativos do Node 22.

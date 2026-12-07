@@ -1,0 +1,105 @@
+<p-dialog
+    [visible]="!!crop.current()"
+    (visibleChange)="!$event && crop.close(null)"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closeOnEscape]="true"
+    [header]="'Recortar — ' + (options()?.title ?? 'Imagem')"
+    [style]="{ width: 'min(72rem, 96vw)' }"
+    [breakpoints]="{ '960px': '96vw' }"
+    appendTo="body"
+>
+    @if (crop.current(); as req) {
+    <p class="text-sm text-muted-color mb-4 truncate">{{ req.file.name }} · {{ natural().w }}×{{ natural().h }} px · {{ kb(req.file.size) }}</p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_18rem] gap-6">
+        <!-- área de recorte -->
+        <div class="checker flex items-center justify-center overflow-hidden rounded-border p-2 min-h-64">
+            @if (src(); as url) {
+            <div class="relative inline-block max-w-full touch-none select-none" (pointermove)="moveTo($event)" (pointerup)="end()" (pointercancel)="end()">
+                <img #img [src]="url" alt="Imagem a recortar" class="block max-h-[60vh] max-w-full" draggable="false" />
+                <div
+                    class="absolute cursor-move border-2 border-white/90 outline outline-1 outline-black/50"
+                    [style]="boxStyle()"
+                    style="box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55)"
+                    tabindex="0"
+                    role="slider"
+                    aria-label="Área de recorte (setas movem; Shift acelera)"
+                    [attr.aria-valuenow]="rect().x | number: '1.0-0'"
+                    (keydown)="nudge($event)"
+                    (pointerdown)="start($event, 'move')"
+                >
+                    <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
+                        @for (c of [1, 2, 3, 4, 5, 6, 7, 8, 9]; track c) {
+                        <div class="border border-white/20"></div>
+                        }
+                    </div>
+                    @for (h of handles; track h) {
+                    <span class="absolute h-4 w-4 rounded-sm border-2 border-white bg-primary" [class]="handleClass[h]" (pointerdown)="start($event, h)"></span>
+                    }
+                </div>
+            </div>
+            } @else {
+            <i class="pi pi-spin pi-spinner text-2xl text-muted-color"></i>
+            }
+        </div>
+
+        <!-- opções -->
+        <div class="flex flex-col gap-5 text-sm">
+            @if (aspects().length > 1) {
+            <div class="flex flex-col gap-2">
+                <span class="font-medium">Proporção</span>
+                <p-selectbutton [options]="aspects()" optionLabel="label" optionValue="value" [ngModel]="aspect()" (ngModelChange)="setAspect($event)" [allowEmpty]="false" size="small" ariaLabel="Proporção" />
+            </div>
+            }
+
+            <div class="flex flex-col gap-2">
+                <label for="crop-format" class="font-medium">Formato</label>
+                <p-select inputId="crop-format" [options]="formats()" optionLabel="label" optionValue="value" [ngModel]="format()" (ngModelChange)="format.set($event); schedulePreview()" [fluid]="true" appendTo="body" />
+                @if (transparent()) {
+                <p-message severity="success" size="small" icon="pi pi-check" text="Imagem com transparência: o fundo transparente é mantido." />
+                }
+            </div>
+
+            @if (format() !== 'image/png') {
+            <div class="flex flex-col gap-3">
+                <span class="font-medium">Qualidade: {{ quality() * 100 | number: '1.0-0' }}%</span>
+                <p-slider [min]="0.5" [max]="1" [step]="0.01" [ngModel]="quality()" (ngModelChange)="quality.set(+$event)" (onSlideEnd)="schedulePreview()" ariaLabel="Qualidade" />
+            </div>
+            }
+
+            <div class="flex flex-col gap-2">
+                <label for="crop-width" class="font-medium">Largura final (máx. {{ maxOut() }} px)</label>
+                <p-inputnumber inputId="crop-width" [min]="16" [max]="maxOut()" [ngModel]="outSize().w" (ngModelChange)="outWidth.set(+$event); schedulePreview()" suffix=" px" [fluid]="true" [useGrouping]="false" />
+                <small class="text-muted-color">Resultado: {{ outSize().w }}×{{ outSize().h }} px</small>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <span class="font-medium">Prévia</span>
+                <div class="checker flex h-32 items-center justify-center rounded-border p-1">
+                    @if (preview(); as p) {
+                    <img [src]="p.url" alt="Prévia do recorte" class="max-h-full max-w-full" />
+                    }
+                </div>
+                @if (preview(); as p) {
+                <small class="text-muted-color">
+                    Tamanho final: <strong>{{ kb(p.size) }}</strong>
+                    @if (p.size < req.file.size) {
+                    <span class="text-green-600 dark:text-green-400">({{ 100 - (p.size / req.file.size) * 100 | number: '1.0-0' }}% menor)</span>
+                    } @else {
+                    <span>&nbsp;— maior que o original; considere “Enviar original”.</span>
+                    }
+                </small>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <ng-template #footer>
+        <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="crop.close(null)" />
+        <p-button label="Enviar original" severity="secondary" [outlined]="true" (onClick)="useOriginal()" />
+        <p-button label="Recortar e enviar" icon="pi pi-check" [loading]="busy()" [disabled]="!src()" (onClick)="apply()" />
+    </ng-template>
+</p-dialog>

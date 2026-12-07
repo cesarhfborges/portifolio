@@ -1,0 +1,9 @@
+{
+    "mcpServers": {
+        "primeng": {
+            "type": "stdio",
+            "command": "npx",
+            "args": ["-y", "@primeng/mcp@21.1.10"]
+        }
+    }
+}

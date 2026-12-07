@@ -34,24 +34,25 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 ## 2. Arquitetura alvo
 
 ```
-                   Internet
-                      │  HTTPS (TLS terminado pelo Traefik/Caddy do Coolify)
-                      ▼
-              ┌───────────────┐
-              │     nginx     │  porta 80 — ÚNICO serviço com domínio (SERVICE_FQDN_NGINX_80)
-              └──┬─────┬────┬─┘
-     /           │     │    │  /uploads/*  (arquivos servidos direto do volume, read-only)
-  ┌──────────────┘     │    └───────────────────────────┐
-  ▼                    ▼ /api/*                         ▼
-┌──────────┐     ┌───────────┐     ┌────────────┐   [volume uploads]
-│ frontend │     │  backend  │────▶│  database  │        ▲
-│ Node:4000│     │ Fastify   │     │ Postgres 17│        │ (rw)
-└──────────┘     │   :3000   │─────┴────────────┘────────┘
-                 └───────────┘
+                         Internet
+                            │  HTTPS (TLS terminado pelo Traefik/Caddy do Coolify)
+                            ▼
+                    ┌───────────────┐
+                    │     nginx     │  porta 80 — ÚNICO serviço com domínio (SERVICE_FQDN_NGINX_80)
+                    └─┬────┬────┬──┬┘
+          /           │    │    │  │  /uploads/*  (servidos direto do volume, read-only)
+  ┌───────────────────┘    │    │  └────────────────────────────┐
+  ▼              /admin/*  ▼    ▼ /api/*                        ▼
+┌──────────┐  ┌──────────┐  ┌───────────┐   ┌────────────┐  [volume uploads]
+│ frontend │  │  painel  │  │  backend  │──▶│  database  │       ▲
+│ Node:4000│  │ Node:4100│  │ Fastify   │   │ Postgres 17│       │ (rw)
+│  (site)  │  │ (admin)  │  │   :3000   │───┴────────────┘───────┘
+└──────────┘  └──────────┘  └───────────┘
 ```
 
+- **Site e painel são projetos Angular independentes** (`frontend/` e `painel/`), cada um no seu container. Trocar o template do site não mexe no painel: basta consumir a mesma API (contrato no Swagger em `/api/docs`).
 - **Mesma origem** para site, admin e API (`https://dominio/`, `https://dominio/api`, `https://dominio/uploads`). Isso permite cookies `__Host-` com `SameSite=Strict` e elimina preflight CORS no uso normal. O CORS continua configurado com allowlist estrita (`CORS_ORIGINS`) como camada extra.
-- `backend`, `frontend` e `database` **não publicam portas**; só o `nginx` é exposto ao proxy do Coolify.
+- `backend`, `frontend`, `painel` e `database` **não publicam portas**; só o `nginx` é exposto ao proxy do Coolify.
 - Observação honesta sobre "responder só ao frontend": CORS/Origin/CSRF bloqueiam **navegadores** em outras origens e qualquer escrita sem sessão + token. Clientes não-navegador (curl) ainda conseguem **ler** endpoints públicos — o que é aceitável, pois esse conteúdo já é público no site. Toda escrita e todo `/api/admin/*` exigem sessão + CSRF.
 
 ---
@@ -61,7 +62,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 ```
 /
 ├── PLANO_IMPLEMENTACAO.md
-├── docker-compose.yml            # produção (Coolify) — 4 containers
+├── docker-compose.yml            # produção (Coolify) — 5 containers
 ├── docker-compose.dev.yml        # desenvolvimento — mesma stack, com hot reload
 ├── .vscode/tasks.json            # sobe o ambiente de dev ao abrir a pasta
 ├── .gitignore                    # unificado
@@ -82,9 +83,20 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 │       ├── app/
 │       │   ├── core/             # api client, store, interceptors, guards
 │       │   ├── pages/            # site público (inalterado visualmente)
-│       │   ├── shared/
-│       │   └── admin/            # NOVO — lazy-loaded em /admin
+│       │   └── shared/
 │       └── ...
+├── painel/                       # painel /admin — Angular 21 + PrimeNG 21 (template Sakai)
+│   ├── Dockerfile                # build + servidor Node mínimo em /admin (sem nginx)
+│   ├── server/server.mjs
+│   ├── .mcp.json                 # MCP do PrimeNG
+│   └── src/
+│       ├── assets/               # estilos do Sakai (layout, tema)
+│       └── app/
+│           ├── core/api/         # schema.d.ts gerado do Swagger + cliente tipado
+│           ├── core/auth/        # sessão, guards, interceptor
+│           ├── core/media/       # recorte e biblioteca de mídia
+│           ├── layout/           # layout do Sakai (topo, menu, configurador)
+│           └── pages/            # telas do painel
 └── backend/
     ├── Dockerfile
     ├── .env.production           # valores estáticos + doc; segredos vêm do Coolify via compose
@@ -249,27 +261,16 @@ O seed é **idempotente** (upsert) e só roda automaticamente se o banco estiver
 8. Beacon de métricas (pageview, seção visualizada, cliques em links de contato/currículo) — respeita `Do Not Track`.
 9. Remoção dos arquivos `src/utils/data/*` e `src/app/shared/data/*` (exceto tipos) depois que o seed estiver validado.
 
-### 5.2 Painel `/admin`
+### 5.2 Painel `/admin` — projeto `painel/` (Angular 21 + PrimeNG 21 + Sakai)
 
-- Rota `admin` com `loadChildren` (bundle separado; não pesa no site público), layout próprio, standalone components, Tailwind (já existe no projeto) e `@angular/cdk` (já instalado) para drag-and-drop de ordenação.
-- `authGuard` (consulta `/api/auth/me`), interceptor (401 → login; 403 CSRF → renova token e repete uma vez), `withXsrfConfiguration({cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN'})`.
-- `<meta name="robots" content="noindex">` nas rotas do admin.
-
-| Página | Funcionalidades |
-|---|---|
-| Login / 2FA | e-mail + senha, etapa TOTP ou recovery code |
-| Dashboard | visitas (7/30/90 dias), seções mais vistas, cliques, mensagens novas, atalhos |
-| Perfil | nome, cargo, hero, parágrafos do "sobre" (editor com negrito/itálico/link), foto, currículo PDF por idioma, contatos, "disponível para projetos" |
-| Seções | ordem (drag-and-drop), visibilidade, nome do "arquivo", badge, cor, linguagem da barra de status |
-| Experiências / Formação / Skills / Projetos / Links sociais | lista com busca, ordenação drag-and-drop, toggle de visibilidade, formulário com abas pt-BR / en, upload de imagens, pré-visualização |
-| Biblioteca de mídia | upload múltiplo (arrastar e soltar), grid, alt text pt/en, onde é usado, exclusão segura |
-| Traduções (UI) | tabela chave × pt-BR × en, filtro "faltando tradução", edição em lote, importar/exportar JSON |
-| SEO | título, descrição, palavras-chave, imagem Open Graph, Twitter/X, canonical, robots, por idioma |
-| Aparência | cor primária/destaque, tema padrão, favicon, ativar/desativar paleta de comandos e dica (tip-toast) |
-| Configurações gerais | modo manutenção (com mensagem pt/en), idiomas habilitados e padrão, formulário de contato on/off, e-mail de notificação, retenção de métricas |
-| Mensagens | caixa de entrada, filtros por status, marcar lida/arquivar/spam, responder (abre `mailto:`), exportar CSV |
-| Segurança | trocar senha, 2FA (QR code + recovery codes), sessões ativas (revogar), log de auditoria |
-| Backup | exportar/importar todo o conteúdo em JSON (com dry-run) |
+- Projeto separado do site, criado a partir do template **Sakai 21** (PrimeNG). Os estilos do Sakai vêm de um submódulo git no repositório original (`sakai-assets`); aqui eles foram copiados como arquivos normais em `painel/src/assets`, sem submódulo.
+- Servido em `/admin/` (`<base href="/admin/">`). Sem sessão, qualquer rota leva a `/admin/login` (guardando o destino em `?next=`); logado, `/admin` abre o início e `/admin/login` volta para ele.
+- **Cliente da API tipado pelo Swagger**: `npm run api:generate` gera `src/app/core/api/schema.d.ts` (openapi-typescript) a partir de `/api/docs/json`; o `Api` deriva caminho, parâmetros, corpo e resposta desse arquivo — se a API mudar, o compilador aponta o que quebrou.
+- Sessão por cookie httpOnly + CSRF (XSRF padrão do Angular); a sessão é conferida a cada 30 s e ao focar a aba; qualquer 401 leva ao login.
+- MCP do PrimeNG configurado em `painel/.mcp.json` (`@primeng/mcp@21.1.10`), para consulta da documentação dos componentes.
+- Telas: login, início, perfil (com editor do bloco de código), seções (arrastar), conteúdos (lista arrastável + formulário gerado por configuração), textos e traduções, mídia, mensagens, SEO e sitemap, configurações, usuários e sessões, segurança e rate limit, auditoria.
+- Recorte de imagens em `p-dialog` (canvas próprio): proporção/tamanho por uso, PNG/WebP preservam transparência (JPEG não é oferecido quando há alfa).
+- Aparência do painel (claro/escuro, cor, menu) fica salva no navegador (`localStorage`).
 
 ### 5.3 Container do frontend (sem nginx)
 
@@ -285,7 +286,8 @@ O seed é **idempotente** (upsert) e só roda automaticamente se o banco estiver
 
 ### 6.1 nginx (entrada única) — `nginx/`
 
-- `/` → `frontend:4000` · `/api/` → `backend:3000` · `/uploads/` → volume (read-only) · `/healthz` → 200.
+- `/` → `frontend:4000` · `/admin/` → `painel:4100` (`/admin` → 301 `/admin/`) · `/api/` → `backend:3000` · `/uploads/` → volume (read-only) · `/healthz` → 200.
+- `absolute_redirect off`: redirecionamentos relativos preservam host/porta/esquema de quem acessou.
 - `real_ip` a partir do proxy do Coolify; `limit_req` extra em `/api/auth/login` e `/api/public/contact`.
 - gzip, `client_max_body_size` alinhado ao limite de upload, `server_tokens off`, headers de segurança, CSP inicialmente em **Report-Only** (validar lottie/highlight.js antes de tornar obrigatória).
 
@@ -306,17 +308,18 @@ Já criado na raiz. Variáveis mágicas do Coolify usadas:
 
 ### 6.3 Desenvolvimento (hot reload)
 
-`docker-compose.dev.yml` sobe **a mesma topologia da produção** (nginx → frontend + backend → database), mas com o código local montado nos containers:
+`docker-compose.dev.yml` sobe **a mesma topologia da produção** (nginx → frontend + painel + backend → database), mas com o código local montado nos containers:
 
 | Serviço | Em dev | Hot reload |
 |---|---|---|
 | `nginx` | mesma `nginx.conf` da produção (montada), porta **8080** | editar a conf → `docker compose -f docker-compose.dev.yml exec nginx nginx -s reload` |
 | `frontend` | `ng serve` (estágio `dev` do Dockerfile), `./frontend` montado | salvar `frontend/src/**` → recompila e o navegador recarrega (websocket passa pelo nginx) |
+| `painel` | `ng serve --serve-path /admin/` (estágio `dev`), `./painel` montado | salvar `painel/src/**` → recompila e recarrega |
 | `backend` | `tsx watch` (estágio `dev`), `./backend` montado | salvar `backend/src/**` → API reinicia em < 1 s |
 | `database` | Postgres 17, exposto em **localhost:5433** (`DEV_DB_PORT`) | — |
 
 - Subir: `docker compose -f docker-compose.dev.yml up --build` ou a task **"Dev: subir ambiente (hot reload)"** do VS Code (roda automaticamente ao abrir a pasta, após permitir tarefas automáticas).
-- Acesso: http://localhost:8080 (site e `/admin`), http://localhost:8080/api. Admin de dev: **admin@teste.local / admin123456**.
+- Acesso: http://localhost:8080 (site), http://localhost:8080/admin (painel), http://localhost:8080/api/docs (Swagger). Admin de dev: **admin@teste.local / admin123456**.
 - `node_modules` dos containers fica em volumes próprios (binários Linux/musl); o `node_modules` da máquina continua servindo ao VS Code (IntelliSense/lint). Após mudar `package.json`: reiniciar o serviço (`npm install` roda no start).
 - Mudou `schema.prisma`: task **"Dev: prisma migrate dev"** (ou `docker compose -f docker-compose.dev.yml exec backend npx prisma migrate dev --name <nome>`).
 - Containers rodam como `node` (UID 1000 = usuário da máquina), então arquivos gerados (`src/generated`, `uploads`, `.angular`) pertencem ao usuário local.
@@ -403,6 +406,11 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - [x] Telas: login, painel, perfil, seções, conteúdos (lista arrastável + formulário gerado por configuração), textos e traduções, mídia, mensagens, SEO e sitemap (com prévia), configurações, usuários e sessões, segurança e rate limit, auditoria.
 - [x] **Recorte de imagens** antes do upload (canvas próprio): proporções por uso (foto 1:1, logo/ícone, capa 16:9, compartilhamento 1200×630), redução em etapas, PNG/WebP mantêm transparência (JPEG nem é oferecido quando a imagem tem alfa), prévia sobre xadrez e tamanho final.
 - **Aceite** ✅: tour automático em todas as telas com console limpo; teste com dois navegadores (A encerra a sessão de B → B vai para o login; A encerra a própria → desloga); PNG transparente recortado e enviado continua RGBA com cantos alfa 0.
+
+### Fase 8.1 — Painel separado (Angular 21 + PrimeNG/Sakai) ✅
+- [x] Painel movido para o projeto `painel/` (5º container), com o template Sakai 21; o painel antigo (Tailwind, dentro do site) foi removido do `frontend/`.
+- [x] Cliente tipado gerado do Swagger; nginx roteia `/admin/` para o painel; compose de dev e produção com o novo serviço.
+- **Aceite** ✅: tour automático nas 17 telas com console limpo; sem sessão `/admin` → login; logado `/admin` e `/admin/login` → início; dois navegadores (A encerra as outras sessões → B vai para o login no foco; A encerra a própria → login); PNG transparente recortado continua com alfa 0 nos cantos; imagem de produção do painel testada (redirect, SPA, cache, `noindex`, path traversal → 400).
 
 ### Fase 9 — Contato, métricas, SEO, manutenção
 - [ ] Formulário de contato + notificação SMTP opcional; beacon de métricas + dashboard; injeção de SEO no servidor do front; modo manutenção; tema.
