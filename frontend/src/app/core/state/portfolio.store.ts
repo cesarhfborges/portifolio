@@ -121,6 +121,11 @@ export class PortfolioStore {
   readonly features = computed(() => this.data().settings.features ?? {});
   readonly contactFormEnabled = computed(() => this.data().settings.contact?.formEnabled === true);
   readonly contactTurnstile = computed(() => this.data().settings.turnstile ?? null);
+  /** Logo da navbar: o enviado no painel ou o ícone do site (gerado em /icons). */
+  readonly brandLogo = computed(() => {
+    const b = this.data().settings.branding;
+    return b?.logoUrl || b?.iconUrl || 'assets/icons/android-chrome-192x192.png';
+  });
   readonly sections = computed<PublicSection[]>(() => this.data().sections);
   readonly socialLinks = computed<PublicSocialLink[]>(() => this.data().socialLinks);
 

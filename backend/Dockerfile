@@ -38,6 +38,7 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json prisma.config.ts docker-entrypoint.sh ./
 COPY prisma ./prisma
+COPY assets ./assets
 RUN mkdir -p /app/uploads && chown -R node:node /app/uploads
 
 USER node

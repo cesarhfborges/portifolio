@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -7,8 +7,8 @@ import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
 import { AppFloatingConfigurator } from '../../layout/component/app.floatingconfigurator';
 import { Auth } from '../../core/auth/auth';
-import { Api, errorMessage } from '../../core/api/api';
-import type { PublicSite } from '../../core/api/types';
+import { errorMessage } from '../../core/api/api';
+import { Branding } from '../../core/branding';
 import { Turnstile } from '../../core/ui/turnstile';
 
 @Component({
@@ -17,14 +17,19 @@ import { Turnstile } from '../../core/ui/turnstile';
     imports: [ButtonModule, InputTextModule, PasswordModule, FormsModule, MessageModule, AppFloatingConfigurator, Turnstile],
     template: `
         <app-floating-configurator />
-        <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-screen overflow-hidden">
+        <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-screen overflow-hidden bg-cover bg-center"
+             [style.background-image]="background() ? 'url(' + background() + ')' : null">
             <div class="flex flex-col items-center justify-center">
                 <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
                     <form class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px" (ngSubmit)="submit()">
                         <div class="text-center mb-8">
-                            <span class="inline-flex items-center justify-center w-16 h-16 mb-8 rounded-2xl bg-primary text-primary-contrast font-bold text-3xl">P</span>
-                            <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Painel do portfólio</div>
-                            <span class="text-muted-color font-medium">Entre para continuar</span>
+                            @if (branding.logo(); as logo) {
+                                <img [src]="logo" alt="" class="inline-block h-16 w-auto max-w-60 object-contain mb-8" />
+                            } @else {
+                                <span class="inline-flex items-center justify-center w-16 h-16 mb-8 rounded-2xl bg-primary text-primary-contrast font-bold text-3xl">{{ branding.name().charAt(0) }}</span>
+                            }
+                            <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">{{ title() }}</div>
+                            <span class="text-muted-color font-medium">{{ subtitle() }}</span>
                         </div>
 
                         <div>
@@ -34,7 +39,7 @@ import { Turnstile } from '../../core/ui/turnstile';
                             <label for="password" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Senha</label>
                             <p-password inputId="password" name="password" autocomplete="current-password" [(ngModel)]="password" placeholder="Senha" [toggleMask]="true" styleClass="mb-6" [fluid]="true" [feedback]="false" required />
 
-                            @if (site()?.turnstile?.login; as ts) {
+                            @if (branding.site()?.turnstile?.login; as ts) {
                                 <div class="mb-6 flex justify-center">
                                     <app-turnstile [siteKey]="ts.siteKey" [action]="ts.action" (token)="captcha.set($event)" (failed)="error.set($event)" />
                                 </div>
@@ -44,7 +49,7 @@ import { Turnstile } from '../../core/ui/turnstile';
                                 <p-message severity="error" styleClass="mb-6" [text]="error()!" />
                             }
 
-                            <p-button type="submit" label="Entrar" styleClass="w-full" [loading]="busy()" [disabled]="!email || !password || (!!site()?.turnstile?.login && !captcha())" />
+                            <p-button type="submit" label="Entrar" styleClass="w-full" [loading]="busy()" [disabled]="!email || !password || (!!branding.site()?.turnstile?.login && !captcha())" />
                         </div>
                     </form>
                 </div>
@@ -54,7 +59,7 @@ import { Turnstile } from '../../core/ui/turnstile';
 })
 export class Login implements OnInit {
     private readonly auth = inject(Auth);
-    private readonly api = inject(Api);
+    readonly branding = inject(Branding);
     private readonly router = inject(Router);
 
     /** destino guardado pelo guard (?next=/...) */
@@ -64,17 +69,17 @@ export class Login implements OnInit {
     password = '';
     readonly busy = signal(false);
     readonly error = signal<string | null>(null);
-    /** configuração pública (Turnstile do login, quando ligado no painel) */
-    readonly site = signal<PublicSite | null>(null);
     readonly captcha = signal<string | null>(null);
     private readonly turnstile = viewChild(Turnstile);
 
-    async ngOnInit(): Promise<void> {
-        try {
-            this.site.set(await this.api.get('/api/public/site'));
-        } catch {
-            // sem a configuração pública o login segue; a API recusa se o Turnstile for obrigatório
-        }
+    /** textos e fundo opcionais (Configurações → Aparência do painel) */
+    readonly title = computed(() => this.branding.brand()?.admin.loginTitle || this.branding.name());
+    readonly subtitle = computed(() => this.branding.brand()?.admin.loginSubtitle || 'Entre para continuar');
+    readonly background = computed(() => this.branding.brand()?.admin.loginBackgroundUrl ?? null);
+
+    ngOnInit(): void {
+        // identidade + Turnstile do login; sem ela o login segue (a API recusa se o Turnstile for obrigatório)
+        void this.branding.reload();
     }
 
     async submit(): Promise<void> {

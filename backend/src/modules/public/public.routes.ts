@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, LOCALES } from '../../lib/localized.js';
 import { sendCached } from '../../lib/http-cache.js';
 import { TURNSTILE_ACTIONS } from '../integrations/integrations.schemas.js';
 import { turnstilePublic } from '../integrations/integrations.routes.js';
+import { publicBranding, publicBrandingSchema } from '../branding/branding.routes.js';
 import { getPublicContent, getSeo, getUiStrings } from './public.service.js';
 
 const localeParam = z.enum(LOCALES);
@@ -49,7 +50,8 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       const turnstile = app.integrations.turnstileRequired('contact')
         ? { siteKey: app.integrations.turnstile().siteKey, action: TURNSTILE_ACTIONS.contact }
         : null;
-      return sendCached(req, reply, { ...content, settings: { ...content.settings, turnstile }, maintenance }, undefined, false);
+      const branding = publicBranding(app);
+      return sendCached(req, reply, { ...content, settings: { ...content.settings, turnstile, branding }, maintenance }, undefined, false);
     },
   );
 
@@ -58,14 +60,28 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: ['public'],
-        summary: 'Configuração pública para o painel antes do login (Turnstile do login)',
-        response: { 200: z.object({ turnstile: z.object({ login: turnstilePublic }) }) },
+        summary: 'Configuração pública para o painel antes do login (identidade e Turnstile do login)',
+        response: {
+          200: z.object({
+            branding: publicBrandingSchema.extend({
+              admin: z.object({
+                loginBackgroundUrl: z.string().nullable(),
+                loginTitle: z.string(),
+                loginSubtitle: z.string(),
+                footerText: z.string(),
+              }),
+            }),
+            turnstile: z.object({ login: turnstilePublic }),
+          }),
+        },
       },
     },
     async (_req, reply) => {
       reply.header('Cache-Control', 'no-cache');
       const t = app.integrations.turnstile();
+      const admin = app.settings.get('branding').admin;
       return {
+        branding: { ...publicBranding(app), admin: { ...admin, loginBackgroundUrl: admin.loginBackgroundUrl || null } },
         turnstile: { login: app.integrations.turnstileRequired('login') ? { siteKey: t.siteKey, action: TURNSTILE_ACTIONS.login } : null },
       };
     },
@@ -87,6 +103,10 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
     '/seo',
     { schema: { querystring: z.object({ locale: localeParam.catch(DEFAULT_LOCALE).default(DEFAULT_LOCALE) }) } },
-    async (req, reply) => sendCached(req, reply, await getSeo(app.prisma, req.query.locale)),
+    async (req, reply) => {
+      const b = app.settings.get('branding');
+      // o servidor do site usa themeColor/iconsVersion para as tags de ícone e cor no <head>
+      return sendCached(req, reply, { ...(await getSeo(app.prisma, req.query.locale)), themeColor: b.themeColor, iconsVersion: b.iconsVersion });
+    },
   );
 };

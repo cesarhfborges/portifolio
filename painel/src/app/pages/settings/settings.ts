@@ -12,14 +12,16 @@ import { SettingsApi, SettingsKey } from '@/app/core/api/settings';
 import { Notify } from '@/app/core/ui/notify';
 import { LocalizedInput } from '@/app/core/ui/fields';
 import { SmtpSettings, TurnstileSettings } from './integrations';
+import { BrandingSettingsCard } from './branding';
 
 @Component({
     selector: 'app-settings',
     standalone: true,
-    imports: [FormsModule, ButtonModule, ColorPickerModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, ToggleSwitchModule, LocalizedInput, SmtpSettings, TurnstileSettings],
+    imports: [FormsModule, ButtonModule, ColorPickerModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, ToggleSwitchModule, LocalizedInput, SmtpSettings, TurnstileSettings, BrandingSettingsCard],
     template: `
         @if (s(); as st) {
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                <app-branding-settings class="contents" />
                 <div class="card mb-0! flex flex-col gap-5">
                     <div class="font-semibold text-xl">Recursos do site</div>
                     @for (t of featureToggles; track t.key) {

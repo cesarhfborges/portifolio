@@ -4,6 +4,7 @@ import {
 import {Language, TranslationService} from '../../../shared/services/translation.service';
 import {WorkspaceService} from '../../../shared/services/workspace.service';
 import {WorkspaceFile} from '../../../shared/models/workspace-file.interface';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
 
 @Component({
   selector: 'app-navbar',
@@ -19,6 +20,7 @@ export class NavbarComponent implements AfterViewInit {
 
   public _translationService = inject(TranslationService);
   private readonly workspace = inject(WorkspaceService);
+  protected readonly store = inject(PortfolioStore);
 
   @ViewChild('tabs') private tabsRef?: ElementRef<HTMLElement>;
 

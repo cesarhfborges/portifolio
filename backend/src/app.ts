@@ -8,6 +8,7 @@ import errorsPlugin from './plugins/errors.js';
 import settingsPlugin from './plugins/settings.js';
 import integrationsPlugin from './plugins/integrations.js';
 import { integrationsRoutes } from './modules/integrations/integrations.routes.js';
+import { brandingAdminRoutes, brandingPublicRoutes } from './modules/branding/branding.routes.js';
 import authPlugin from './plugins/auth.js';
 import rateLimitPlugin from './plugins/rate-limit.js';
 import docsPlugin from './plugins/docs.js';
@@ -58,6 +59,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
           await pub.register(publicRoutes);
           await pub.register(contactRoutes);
           await pub.register(sitemapPublicRoutes);
+          await pub.register(brandingPublicRoutes);
         },
         { prefix: '/public' },
       );
@@ -74,6 +76,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
           await admin.register(sitemapAdminRoutes);
           await admin.register(mediaRoutes, { prefix: '/media' });
           await admin.register(integrationsRoutes, { prefix: '/integrations' });
+          await admin.register(brandingAdminRoutes);
         },
         { prefix: '/admin' },
       );

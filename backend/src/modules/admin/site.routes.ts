@@ -4,7 +4,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { audit } from '../../lib/audit.js';
 import { localizedText, LOCALES } from '../../lib/localized.js';
 import { fromDay, isoDay, okResponse, orderBody, toDay } from '../../lib/schemas.js';
-import { SETTING_KEYS, SETTINGS_SCHEMAS, type SettingKey } from '../settings/settings.schemas.js';
+import { GENERIC_SETTING_KEYS, SETTINGS_SCHEMAS, type SettingKey } from '../settings/settings.schemas.js';
 
 const tags = ['admin'];
 
@@ -234,7 +234,7 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags,
         summary: 'Salva uma configuração (seo, theme, features, contact, analytics, security)',
-        params: z.object({ key: z.enum(SETTING_KEYS as [SettingKey, ...SettingKey[]]) }),
+        params: z.object({ key: z.enum(GENERIC_SETTING_KEYS as [SettingKey, ...SettingKey[]]) }),
         body: z.record(z.string(), z.unknown()),
         response: { 200: z.unknown() },
       },

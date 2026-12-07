@@ -65,6 +65,18 @@ function pickLocale(req, url) {
  * { title, description, keywords?, image?, url?, siteName?, robots?, locale,
  *   alternates?: [{ hreflang, href }] }
  */
+/** Favicon, ícones e manifest gerados pelo painel (nginx: /favicon.ico, /icons/*, /manifest.webmanifest). */
+function iconTags(version, themeColor) {
+  const v = version ? `?v=${encodeURIComponent(version)}` : '';
+  return [
+    `<link rel="icon" href="/favicon.ico${v}" sizes="48x48">`,
+    `<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png${v}">`,
+    `<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png${v}">`,
+    `<link rel="manifest" href="/manifest.webmanifest">`,
+    `<meta name="theme-color" content="${escapeHtml(themeColor || '#0d1224')}">`,
+  ];
+}
+
 function buildSeoBlock(seo) {
   const tags = [];
   const meta = (attr, key, content) => {
@@ -89,6 +101,7 @@ function buildSeoBlock(seo) {
   for (const alt of seo.alternates ?? []) {
     tags.push(`<link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}">`);
   }
+  tags.push(...iconTags(seo.iconsVersion, seo.themeColor));
   return `<!-- seo:start -->\n  ${tags.join('\n  ')}\n  <!-- seo:end -->`;
 }
 

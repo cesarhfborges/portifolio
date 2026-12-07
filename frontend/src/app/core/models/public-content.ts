@@ -106,6 +106,16 @@ export interface MaintenanceState {
   message?: Localized;
 }
 
+/** Identidade do site (painel → Configurações → Identidade do site). */
+export interface PublicBranding {
+  siteName: string;
+  shortName: string;
+  logoUrl: string | null;
+  iconUrl: string;
+  themeColor: string;
+  iconsVersion: string;
+}
+
 /** Turnstile do formulário de contato (null = desligado). */
 export interface PublicTurnstile {
   siteKey: string;
@@ -127,5 +137,6 @@ export interface PublicContent {
     theme: Record<string, unknown>;
     contact: { formEnabled: boolean };
     turnstile?: PublicTurnstile | null;
+    branding?: PublicBranding;
   };
 }

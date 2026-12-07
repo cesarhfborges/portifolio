@@ -108,7 +108,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Configuração pública para o painel antes do login (Turnstile do login) */
+        /** Configuração pública para o painel antes do login (identidade e Turnstile do login) */
         get: {
             parameters: {
                 query?: never;
@@ -125,6 +125,20 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            branding: {
+                                siteName: string;
+                                shortName: string;
+                                logoUrl: string | null;
+                                iconUrl: string;
+                                themeColor: string;
+                                iconsVersion: string;
+                                admin: {
+                                    loginBackgroundUrl: string | null;
+                                    loginTitle: string;
+                                    loginSubtitle: string;
+                                    footerText: string;
+                                };
+                            };
                             turnstile: {
                                 login: {
                                     siteKey: string;
@@ -361,6 +375,40 @@ export interface paths {
             cookie?: never;
         };
         /** robots.txt — também em /robots.txt */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/manifest.webmanifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Web App Manifest (ícones gerados a partir do painel) */
         get: {
             parameters: {
                 query?: never;
@@ -3128,6 +3176,21 @@ export interface paths {
                                     extra: string;
                                 };
                             };
+                            branding: {
+                                siteName: string;
+                                shortName: string;
+                                logoUrl: "" | string;
+                                iconUrl: "" | string;
+                                themeColor: string;
+                                backgroundColor: string;
+                                iconsVersion: string;
+                                admin: {
+                                    loginBackgroundUrl: "" | string;
+                                    loginTitle: string;
+                                    loginSubtitle: string;
+                                    footerText: string;
+                                };
+                            };
                         };
                     };
                 };
@@ -4133,6 +4196,90 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Identidade do site e aparência do painel (regera favicon/ícones/manifest se o ícone mudar) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        siteName: string;
+                        shortName: string;
+                        logoUrl: "" | string;
+                        iconUrl: "" | string;
+                        themeColor: string;
+                        backgroundColor: string;
+                        admin: {
+                            loginBackgroundUrl: "" | string;
+                            loginTitle: string;
+                            loginSubtitle: string;
+                            footerText: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            siteName: string;
+                            shortName: string;
+                            logoUrl: "" | string;
+                            iconUrl: "" | string;
+                            themeColor: string;
+                            backgroundColor: string;
+                            iconsVersion: string;
+                            admin: {
+                                loginBackgroundUrl: "" | string;
+                                loginTitle: string;
+                                loginSubtitle: string;
+                                footerText: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            statusCode: number;
+                            error: string;
+                            message: string;
+                            issues?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

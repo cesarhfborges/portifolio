@@ -34,3 +34,4 @@ export interface LocalizedList {
 export type SmtpConfig = ApiResponse<'/api/admin/integrations/smtp', 'get'>;
 export type TurnstileConfig = ApiResponse<'/api/admin/integrations/turnstile', 'get'>;
 export type PublicSite = ApiResponse<'/api/public/site', 'get'>;
+export type BrandingSettings = Settings['branding'];

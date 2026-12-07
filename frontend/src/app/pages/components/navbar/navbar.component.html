@@ -12,12 +12,14 @@
     aria-label="Main"
     >
     <a routerLink="/" class="nav-brand" aria-label="César Borges">
+      <!-- logo do painel (Identidade do site); proporção livre, altura fixa -->
       <img
-        ngSrc="assets/icons/android-chrome-192x192.png"
+        [src]="store.brandLogo()"
         alt=""
-        [priority]="true"
-        [height]="28"
-        [width]="28"
+        fetchpriority="high"
+        height="28"
+        width="28"
+        class="h-7 w-auto max-w-40 object-contain"
         />
       <span class="inline md:hidden 2xl:inline">
         <span class="text-white">César</span>
