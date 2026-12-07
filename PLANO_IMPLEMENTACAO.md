@@ -313,12 +313,13 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - [x] Branch `migracao` criada a partir de `master`.
 - [x] Plano, `docker-compose.yml`, `docker-compose.dev.yml`, `nginx/`, `backend/.env.production`, `backend/.env.development`.
 
-### Fase 1 — Separação em pastas
-- [ ] `git mv` de todo o projeto Angular para `frontend/` (preserva histórico): `src/`, `public/`, `angular.json`, `package*.json`, `tsconfig*.json`, `eslint.config.mjs`, `karma.conf.cjs`, `test.ts`, `tailwind.config.js`, `postcss.config.js`, `.postcssrc.json`, `.prettier.json`, `.editorconfig`, `sonar-project.properties`.
-- [ ] Remover `Dockerfile`, `nginx.conf` e `default.conf` antigos do front (substituídos por `frontend/Dockerfile` + `nginx/`).
-- [ ] `.gitignore` unificado na raiz (`**/node_modules`, `**/dist`, `**/.angular`, `**/coverage`, `backend/uploads`, `.env.local`…).
-- [ ] `.nvmrc` → Node 22 LTS; ajustar caminhos do Sonar.
-- **Aceite**: `cd frontend && npm ci && npm run build && npm test` passam; site idêntico.
+### Fase 1 — Separação em pastas ✅
+- [x] `git mv` de todo o projeto Angular para `frontend/` (preserva histórico): `src/`, `public/`, `angular.json`, `package*.json`, `tsconfig*.json`, `eslint.config.mjs`, `karma.conf.cjs`, `test.ts`, `tailwind.config.js`, `postcss.config.js`, `.postcssrc.json`, `.prettier.json`, `sonar-project.properties`.
+- [x] `.editorconfig`, `.nvmrc` (Node 22) e `README.md` permanecem na raiz (valem para os dois projetos).
+- [x] Removidos `Dockerfile`, `nginx.conf` e `default.conf` antigos do front (substituídos por `frontend/Dockerfile` na Fase 2 + `nginx/`).
+- [x] `.gitignore` unificado na raiz (padrões sem `/` inicial, valendo para `frontend/` e `backend/`).
+- **Aceite**: `cd frontend && npm run build` ✅ · `npm test` ✅ 66/66.
+- Pendências **pré-existentes** (não causadas pela migração): 2 erros de lint `max-len` em `workspace.service.ts`; cobertura de branches 56% < meta 75%; o Chrome do Puppeteer não está baixado na máquina (rodar testes com `CHROME_BIN=/usr/bin/chromium npm test` ou `npx puppeteer browsers install chrome`).
 
 ### Fase 2 — Infraestrutura
 - [ ] `frontend/Dockerfile` + `frontend/server/server.mjs` + `frontend/proxy.conf.json`.

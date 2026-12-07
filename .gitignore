@@ -1,15 +1,29 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# Padrões sem "/" inicial valem para frontend/ e backend/.
 
 # Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+dist/
+tmp/
+out-tsc/
+bazel-out/
 
 # Node
-/node_modules
+node_modules/
 npm-debug.log
 yarn-error.log
+
+# Angular
+.angular/cache
+.angular/
+
+# Backend
+backend/uploads/
+backend/prisma/*.db
+
+# Env locais (os .env.production / .env.development do backend são versionados de propósito)
+.env
+.env.local
+*.env.local
 
 # IDEs and editors
 .idea/
@@ -29,13 +43,12 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
 .sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
+connect.lock
+coverage/
+libpeerconnection.log
 testem.log
-/typings
+typings/
 
 # System files
 .DS_Store
