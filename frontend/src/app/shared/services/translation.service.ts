@@ -5,6 +5,17 @@ import {DOCUMENT} from '@angular/common';
 
 export type Language = 'en' | 'pt-BR';
 
+/** Escolha manual do visitante (vale mais que o idioma do navegador nas próximas visitas). */
+const STORAGE_KEY = 'portfolio.lang';
+
+/** 'pt', 'pt-PT', 'pt-BR' → pt-BR; 'en', 'en-US'… → en; outros → null. */
+function toLanguage(tag: string | null | undefined): Language | null {
+  const t = (tag ?? '').trim().toLowerCase();
+  if (t.startsWith('pt')) return 'pt-BR';
+  if (t.startsWith('en')) return 'en';
+  return null;
+}
+
 interface Translation {
   icon: string;
   label: string;
@@ -51,16 +62,37 @@ export class TranslationService {
     return this._language.value;
   }
 
+  /** Troca feita pelo visitante (menu, paleta, barra de status): fica salva para as próximas visitas. */
   set currentLang(value: string | undefined) {
-    if (value === undefined) {
-      this._setLanguage(this._translations[0].value);
+    const lang = toLanguage(value) ?? this._translations[0].value;
+    this._setLanguage(lang);
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      /* armazenamento indisponível (modo privado etc.) */
     }
-    const l = this._translations.find(e => e.code === value || e.value === value);
-    if (l) {
-      this._setLanguage(l.value);
-    } else {
-      this._setLanguage(this._translations[0].value);
+  }
+
+  /**
+   * Idioma inicial, nesta ordem:
+   *  1. ?lang=en|pt na URL (links compartilhados);
+   *  2. escolha salva do visitante;
+   *  3. idiomas preferidos do navegador (navigator.languages, em ordem);
+   *  4. inglês para os demais idiomas.
+   * Não salva nada: só uma troca manual vira preferência.
+   */
+  detect(): Language {
+    const fromUrl = toLanguage(new URLSearchParams(location.search).get('lang'));
+    let saved: Language | null = null;
+    try {
+      saved = toLanguage(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      /* sem armazenamento */
     }
+    const browser = [...(navigator.languages ?? []), navigator.language].map(toLanguage).find(l => l !== null) ?? null;
+    const lang = fromUrl ?? saved ?? browser ?? 'en';
+    this._setLanguage(lang);
+    return lang;
   }
 
   private _setLanguage(value: Language) {
