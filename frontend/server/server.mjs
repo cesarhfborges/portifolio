@@ -120,12 +120,33 @@ function cacheControlFor(pathname) {
   return 'public, max-age=3600';
 }
 
+/**
+ * Modo manutenção para esta requisição (a API decide: quem tem sessão no painel vê o site).
+ * Em caso de falha da API, segue normalmente — o próprio app mostra a tela de erro.
+ */
+async function maintenanceFor(req) {
+  try {
+    const res = await fetch(`${API}/api/public/maintenance`, {
+      headers: req.headers.cookie ? { cookie: req.headers.cookie } : {},
+      signal: AbortSignal.timeout(SEO_TIMEOUT_MS),
+    });
+    if (!res.ok) return false;
+    const m = await res.json();
+    return m.active === true && m.preview !== true;
+  } catch {
+    return false;
+  }
+}
+
 async function sendIndex(req, res, url) {
-  const html = await renderIndex(pickLocale(req, url));
-  res.writeHead(200, {
+  const [html, maintenance] = await Promise.all([renderIndex(pickLocale(req, url)), maintenanceFor(req)]);
+  // em manutenção: 503 + Retry-After para buscadores não descartarem as páginas;
+  // o navegador recebe o mesmo app, que mostra a tela de manutenção
+  res.writeHead(maintenance ? 503 : 200, {
     'Content-Type': MIME['.html'],
-    'Cache-Control': 'no-cache',
-    Vary: 'Accept-Language',
+    'Cache-Control': maintenance ? 'no-store' : 'no-cache',
+    Vary: 'Accept-Language, Cookie',
+    ...(maintenance ? { 'Retry-After': '3600' } : {}),
   });
   res.end(req.method === 'HEAD' ? undefined : html);
 }

@@ -98,7 +98,16 @@ export interface SiteFeatures {
   tipToast?: boolean;
 }
 
+/** Estado do modo manutenção para quem fez a requisição. */
+export interface MaintenanceState {
+  active: boolean;
+  /** true = visitante tem sessão no painel e vê o site mesmo em manutenção */
+  preview: boolean;
+  message?: Localized;
+}
+
 export interface PublicContent {
+  maintenance?: MaintenanceState;
   profile: PublicProfile;
   socialLinks: PublicSocialLink[];
   sections: PublicSection[];

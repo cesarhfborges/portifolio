@@ -15,6 +15,15 @@ export class AppComponent {
     this.store.status() === 'ready' && this.store.features().commandPalette !== false);
   readonly tipEnabled = computed(() => this.paletteEnabled() && this.store.features().tipToast !== false);
 
+  /** Mensagem de manutenção no idioma atual (com texto padrão se o painel deixou vazio). */
+  readonly maintenanceText = computed(() => {
+    const msg = this.store.loc(this.store.maintenance()?.message);
+    if (msg?.trim()) return msg;
+    return this.store.lang() === 'en'
+      ? 'The site is under maintenance. Please come back soon.'
+      : 'O site está em manutenção. Volte em breve.';
+  });
+
   reload(): void {
     location.reload();
   }

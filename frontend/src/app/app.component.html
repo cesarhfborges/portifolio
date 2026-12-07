@@ -1,4 +1,11 @@
 @if (store.status() === 'ready') {
+  @if (store.maintenance()?.preview) {
+    <!-- só quem está logado no painel vê o site durante a manutenção -->
+    <div class="fixed left-1/2 top-2 z-[60] -translate-x-1/2 rounded-full border border-amber-400/70 bg-[#0d1224]/95 px-4 py-1.5 font-mono text-xs text-amber-300 shadow-lg"
+         role="status">
+      ⚠ {{ store.lang() === 'en' ? 'Maintenance mode is on — only you (logged in) can see the site' : 'Modo manutenção ligado — só você (logado no painel) vê o site' }}
+    </div>
+  }
   <!-- fora do <main>: o header ocupa a largura real da página sem precisar de 100vw
        (100vw inclui a barra de rolagem e gerava scroll horizontal) -->
   <app-navbar></app-navbar>
@@ -15,6 +22,16 @@
   @if (tipEnabled()) {
     <app-tip-toast></app-tip-toast>
   }
+} @else if (store.status() === 'maintenance') {
+  <!-- modo manutenção (ligado no painel): mesma linguagem visual da tela de erro -->
+  <main class="flex min-h-screen items-center justify-center px-6 text-white" role="status">
+    <div class="w-full max-w-lg rounded-lg border border-[#1b2c68a0] bg-[#0d1224] p-6 font-mono text-sm shadow-xl">
+      <p class="text-[#16f2b3]">$ npm run portfolio</p>
+      <p class="mt-3 text-amber-300">⚙ {{ store.lang() === 'en' ? 'maintenance in progress' : 'manutenção em andamento' }}</p>
+      <p class="mt-3 whitespace-pre-line text-white/80">{{ maintenanceText() }}</p>
+      <p class="mt-3 text-white/40">// {{ store.lang() === 'en' ? 'we will be back shortly' : 'voltamos em breve' }}</p>
+    </div>
+  </main>
 } @else if (store.status() === 'error') {
   <!-- API indisponível: mensagem no estilo terminal, sem depender dos textos da API -->
   <main class="flex min-h-screen items-center justify-center px-6 text-white" role="alert">

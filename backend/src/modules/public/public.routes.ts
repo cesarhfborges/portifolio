@@ -1,3 +1,4 @@
+import type { FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { DEFAULT_LOCALE, LOCALES } from '../../lib/localized.js';
@@ -7,12 +8,54 @@ import { getPublicContent, getSeo, getUiStrings } from './public.service.js';
 const localeParam = z.enum(LOCALES);
 
 /** Rotas públicas (somente leitura) consumidas pelo site. */
+/** Tempo sugerido aos buscadores para voltar durante a manutenção (segundos). */
+const MAINTENANCE_RETRY_AFTER = 3600;
+
 export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
-  app.get('/bootstrap', { schema: { tags: ['public'], summary: 'Todo o conteúdo visível do site' } }, async (req, reply) => {
-    const content = await getPublicContent(app.prisma);
-    if (!content.profile) return reply.serviceUnavailable('Conteúdo ainda não configurado');
-    return sendCached(req, reply, content);
-  });
+  /** Estado da manutenção para esta requisição: quem tem sessão no painel vê o site (prévia). */
+  async function maintenanceFor(req: FastifyRequest) {
+    const features = app.settings.get('features');
+    if (!features.maintenanceMode) return { active: false, preview: false, message: features.maintenanceMessage };
+    const session = await app.sessions.current(req);
+    return { active: true, preview: !!session, message: features.maintenanceMessage };
+  }
+
+  app.get(
+    '/bootstrap',
+    {
+      schema: {
+        tags: ['public'],
+        summary: 'Todo o conteúdo visível do site',
+        description:
+          'Com o modo manutenção ligado, responde 503 com `maintenance` (mensagem pt/en) para visitantes; quem está logado no painel recebe o conteúdo normal com `maintenance.preview = true`.',
+      },
+    },
+    async (req, reply) => {
+      const maintenance = await maintenanceFor(req);
+      // a resposta depende da sessão: nada de cache compartilhado (Cloudflare/proxies)
+      reply.header('Vary', 'Cookie, Accept-Encoding');
+      if (maintenance.active && !maintenance.preview) {
+        return reply
+          .code(503)
+          .header('Retry-After', String(MAINTENANCE_RETRY_AFTER))
+          .header('Cache-Control', 'no-store')
+          .send({ statusCode: 503, error: 'Service Unavailable', message: 'Site em manutenção', maintenance });
+      }
+      const content = await getPublicContent(app.prisma);
+      if (!content.profile) return reply.serviceUnavailable('Conteúdo ainda não configurado');
+      reply.header('Cache-Control', 'private, no-cache');
+      return sendCached(req, reply, { ...content, maintenance }, undefined, false);
+    },
+  );
+
+  app.get(
+    '/maintenance',
+    { schema: { tags: ['public'], summary: 'Modo manutenção está ativo para esta requisição?' } },
+    async (req, reply) => {
+      reply.header('Cache-Control', 'no-store').header('Vary', 'Cookie');
+      return maintenanceFor(req);
+    },
+  );
 
   app.get('/i18n/:locale', { schema: { tags: ['public'], summary: 'Textos da interface por idioma', params: z.object({ locale: localeParam }) } }, async (req, reply) => {
     return sendCached(req, reply, await getUiStrings(app.prisma, req.params.locale));

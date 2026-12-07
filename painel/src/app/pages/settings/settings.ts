@@ -28,7 +28,7 @@ import { LocalizedInput } from '@/app/core/ui/fields';
                         </div>
                     }
                     @if (st.features.maintenanceMode) {
-                        <p-message severity="warn" icon="pi pi-exclamation-triangle" text="Com o modo manutenção ligado, o site público mostra só a mensagem abaixo." />
+                        <p-message severity="warn" icon="pi pi-exclamation-triangle" text="Com o modo manutenção ligado, visitantes veem só a mensagem abaixo (e buscadores recebem 503, sem perder posição). Logado no painel, você continua vendo o site, com um aviso no topo." />
                     }
                     <app-localized-input label="Mensagem de manutenção" [multiline]="true" [(value)]="st.features.maintenanceMessage" />
                     <div class="flex justify-end mt-auto"><p-button label="Salvar recursos" icon="pi pi-check" (onClick)="save('features')" /></div>
