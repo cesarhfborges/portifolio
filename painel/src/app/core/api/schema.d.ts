@@ -3472,6 +3472,7 @@ export interface paths {
                     pageSize?: number;
                     entity?: string;
                     action?: string;
+                    userId?: string;
                 };
                 header?: never;
                 path?: never;

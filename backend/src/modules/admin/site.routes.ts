@@ -335,7 +335,12 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags,
         summary: 'Log de auditoria',
-        querystring: page.extend({ entity: z.string().max(40).optional(), action: z.string().max(40).optional() }),
+        querystring: page.extend({
+          entity: z.string().max(40).optional(),
+          action: z.string().max(40).optional(),
+          /** só o que este usuário fez */
+          userId: z.uuid().optional(),
+        }),
         response: { 200: z.object({ items: z.array(auditOutput), total: z.number() }) },
       },
     },
@@ -343,6 +348,7 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       const where: Prisma.AuditLogWhereInput = {
         ...(req.query.entity ? { entity: req.query.entity } : {}),
         ...(req.query.action ? { action: req.query.action as Prisma.AuditLogWhereInput['action'] } : {}),
+        ...(req.query.userId ? { userId: req.query.userId } : {}),
       };
       const [items, total] = await Promise.all([
         app.prisma.auditLog.findMany({
