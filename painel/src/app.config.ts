@@ -1,5 +1,5 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, LOCALE_ID, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, LOCALE_ID, provideAppInitializer, provideZonelessChangeDetection } from '@angular/core';
 import { IMAGE_CONFIG, registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
@@ -9,6 +9,7 @@ import { providePrimeNG } from 'primeng/config';
 import { appRoutes } from './app.routes';
 import { sessionInterceptor } from './app/core/auth/interceptor';
 import { PT_BR } from './app/core/ui/primeng-pt-br';
+import { ThemeService } from './app/layout/service/theme.service';
 
 registerLocaleData(localePt);
 
@@ -23,6 +24,8 @@ export const appConfig: ApplicationConfig = {
         { provide: IMAGE_CONFIG, useValue: { disableImageSizeWarning: true, disableImageLazyLoadWarning: true } },
         MessageService,
         ConfirmationService,
-        providePrimeNG({ theme: { preset: Aura, options: { darkModeSelector: '.app-dark' } }, translation: PT_BR })
+        providePrimeNG({ theme: { preset: Aura, options: { darkModeSelector: '.app-dark' } }, translation: PT_BR }),
+        // aplica o tema salvo neste navegador (cores/estilo) antes da primeira tela
+        provideAppInitializer(() => inject(ThemeService).init())
     ]
 };

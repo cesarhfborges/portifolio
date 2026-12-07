@@ -5,7 +5,6 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
-import { AppFloatingConfigurator } from '../../layout/component/app.floatingconfigurator';
 import { Auth } from '../../core/auth/auth';
 import { errorMessage } from '../../core/api/api';
 import { Branding } from '../../core/branding';
@@ -14,9 +13,8 @@ import { Turnstile } from '../../core/ui/turnstile';
 @Component({
     selector: 'app-login',
     standalone: true,
-    imports: [ButtonModule, InputTextModule, PasswordModule, FormsModule, MessageModule, AppFloatingConfigurator, Turnstile],
+    imports: [ButtonModule, InputTextModule, PasswordModule, FormsModule, MessageModule, Turnstile],
     template: `
-        <app-floating-configurator />
         <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-screen overflow-hidden bg-cover bg-center"
              [style.background-image]="background() ? 'url(' + background() + ')' : null">
             <div class="flex flex-col items-center justify-center">
