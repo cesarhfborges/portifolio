@@ -40,6 +40,27 @@
   letter-spacing: -0.1em;
 }
 
+.status-bar--maintenance {
+  border-top-color: rgb(245 158 11 / 0.6);
+}
+
+.status-item--maintenance {
+  padding: 0 0.75rem;
+  background: #f59e0b;
+  color: #1a1443;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.status-item--maintenance:hover {
+  background: #fbbf24;
+}
+
+.status-item--maintenance:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: -2px;
+}
+
 .status-item--button {
   cursor: pointer;
 }

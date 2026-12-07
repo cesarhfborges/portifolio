@@ -100,6 +100,9 @@
     <ng-template #footer>
         <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="crop.close(null)" />
         <p-button label="Enviar original" severity="secondary" [outlined]="true" (onClick)="useOriginal()" />
-        <p-button label="Recortar e enviar" icon="pi pi-check" [loading]="busy()" [disabled]="!src()" (onClick)="apply()" />
+        @if (tooSmall()) {
+            <span class="text-sm text-red-500 mr-auto self-center">Mínimo de {{ options()?.minSize }}×{{ options()?.minSize }} px: use uma área maior ou uma imagem maior.</span>
+        }
+        <p-button label="Recortar e enviar" icon="pi pi-check" [loading]="busy()" [disabled]="!src() || tooSmall()" (onClick)="apply()" />
     </ng-template>
 </p-dialog>

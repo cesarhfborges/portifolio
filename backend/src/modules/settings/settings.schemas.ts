@@ -59,6 +59,35 @@ export const themeSettings = z.object({
   defaultLocale: z.enum(['pt-BR', 'en']),
 });
 
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use uma cor hex (#rrggbb)');
+/** Só arquivos da biblioteca de mídia (nada de URL externa: o servidor lê o arquivo). */
+const uploadUrl = z.union([z.literal(''), z.string().trim().max(500).regex(/^\/uploads\/[\w./-]+$/, 'Escolha um arquivo da biblioteca de mídia')]);
+
+/** Identidade do site (logo, ícones, manifest) e aparência do painel. Editada por PUT /admin/branding. */
+export const brandingSettings = z.object({
+  /** nome completo (manifest, painel). Vazio = nome do site no SEO */
+  siteName: z.string().trim().max(60),
+  /** nome curto (tela inicial do celular, ≤ 12 caracteres recomendado) */
+  shortName: z.string().trim().max(30),
+  /** logo (navbar do site, login e topo do painel). Vazio = ícone do site */
+  logoUrl: uploadUrl,
+  /** imagem quadrada (≥ 512 px) de onde saem favicon, ícones e manifest. Vazio = ícone padrão */
+  iconUrl: uploadUrl,
+  /** cor da barra do navegador no celular */
+  themeColor: hexColor,
+  /** fundo da tela de abertura do app e do ícone "maskable" */
+  backgroundColor: hexColor,
+  /** muda a cada geração dos ícones (cache-busting: ?v=) — definido pelo servidor */
+  iconsVersion: z.string().max(40),
+  admin: z.object({
+    loginBackgroundUrl: uploadUrl,
+    loginTitle: z.string().trim().max(80),
+    loginSubtitle: z.string().trim().max(160),
+    footerText: z.string().trim().max(160),
+  }),
+});
+export type BrandingSettings = z.infer<typeof brandingSettings>;
+
 export const featureSettings = z.object({
   maintenanceMode: z.boolean(),
   maintenanceMessage: localizedText,
@@ -107,11 +136,14 @@ export const SETTINGS_SCHEMAS = {
   analytics: analyticsSettings,
   security: securitySettings,
   sitemap: sitemapSettings,
+  branding: brandingSettings,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS_SCHEMAS;
 export type SettingValue<K extends SettingKey> = z.infer<(typeof SETTINGS_SCHEMAS)[K]>;
 export const SETTING_KEYS = Object.keys(SETTINGS_SCHEMAS) as SettingKey[];
+/** Chaves salvas pelo PUT genérico /admin/settings/:key (branding tem rota própria: gera os ícones). */
+export const GENERIC_SETTING_KEYS = SETTING_KEYS.filter((k) => k !== 'branding');
 
 /** Valores usados quando a chave ainda não existe no banco (ou está incompleta). */
 export const SETTINGS_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
@@ -133,6 +165,16 @@ export const SETTINGS_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
   },
   contact: { formEnabled: true, notifyEmail: '' },
   analytics: { enabled: env.ANALYTICS_ENABLED, retentionDays: env.ANALYTICS_RETENTION_DAYS, respectDoNotTrack: true },
+  branding: {
+    siteName: '',
+    shortName: '',
+    logoUrl: '',
+    iconUrl: '',
+    themeColor: '#0d1224',
+    backgroundColor: '#0d1224',
+    iconsVersion: '',
+    admin: { loginBackgroundUrl: '', loginTitle: '', loginSubtitle: '', footerText: '' },
+  },
   sitemap: {
     enabled: true,
     includeAlternates: true,

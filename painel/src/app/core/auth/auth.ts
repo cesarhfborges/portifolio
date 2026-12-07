@@ -54,8 +54,8 @@ export class Auth {
         }
     }
 
-    async login(email: string, password: string): Promise<void> {
-        const { user } = await this.api.post('/api/auth/login', { email, password });
+    async login(email: string, password: string, turnstileToken?: string): Promise<void> {
+        const { user } = await this.api.post('/api/auth/login', { email, password, ...(turnstileToken ? { turnstileToken } : {}) });
 
         this.user.set(user);
         this.checked = true;

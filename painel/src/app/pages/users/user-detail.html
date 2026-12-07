@@ -1,101 +1,178 @@
 @if (user(); as u) {
 <div class="flex flex-col gap-8">
-    <div class="card mb-0!">
-        <div class="flex flex-wrap items-center gap-3">
-            <p-button icon="pi pi-arrow-left" [text]="true" [rounded]="true" severity="secondary" routerLink="/users" ariaLabel="Voltar para usuários" />
-            <div class="font-semibold text-xl">{{ u.name }}</div>
-            @if (u.isCurrentUser) {
-            <p-tag value="você" severity="info" />
-            } @if (u.lockedUntil) {
-            <p-tag severity="warn" [value]="'login bloqueado até ' + (u.lockedUntil | date: 'HH:mm')" />
-            <p-button label="Desbloquear" icon="pi pi-lock-open" size="small" [outlined]="true" (onClick)="unlock()" />
-            }
-        </div>
-    </div>
-
-    <!-- sessões -->
-    <div class="card mb-0!">
-        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
-            <div>
-                <div class="font-semibold text-xl">Sessões ativas ({{ sessions().length }})</div>
-                <small class="text-muted-color">Cada navegador ou dispositivo logado. Encerrar desloga na hora. A lista atualiza a cada 15 s.</small>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                @if (u.isCurrentUser) {
-                <p-button label="Encerrar as outras" icon="pi pi-sign-out" severity="secondary" [outlined]="true" [disabled]="sessions().length < 2" (onClick)="revokeAll(true)" />
-                }
-                <p-button label="Encerrar todas" icon="pi pi-times-circle" severity="danger" [outlined]="true" [disabled]="!sessions().length" (onClick)="revokeAll(false)" />
-            </div>
-        </div>
-        <ul class="list-none p-0 m-0">
-            @for (s of sessions(); track s.id) {
-            <li class="flex flex-wrap items-center gap-4 p-3 rounded-border border-b border-surface last:border-0" [class.bg-emphasis]="s.current">
-                <span class="flex items-center justify-center rounded-border bg-primary-50 dark:bg-primary-400/10 w-10 h-10">
-                    <i class="pi text-primary text-lg" [class]="isMobile(s) ? 'pi-mobile' : 'pi-desktop'"></i>
+    <!-- ===== Cabeçalho do perfil ===== -->
+    <div class="card mb-0! p-0! overflow-hidden">
+        <div class="h-20 bg-linear-to-r from-primary-100 via-primary-50 to-surface-0 dark:from-primary-900/40 dark:via-primary-950/20 dark:to-surface-900"></div>
+        <div class="px-6 pb-6 sm:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-5">
+                <span class="flex items-center justify-center w-20 h-20 -mt-10 rounded-full bg-primary text-primary-contrast text-2xl font-semibold ring-4 ring-surface-0 dark:ring-surface-900 shadow-md select-none shrink-0" aria-hidden="true">
+                    {{ initials() }}
                 </span>
                 <div class="flex-1 min-w-0">
-                    <div class="font-medium">
-                        {{ s.device }} @if (s.current) {
-                        <p-tag value="este dispositivo" severity="success" styleClass="ml-2" />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="text-2xl font-semibold leading-tight wrap-break-word">{{ u.name }}</div>
+                        @if (u.isCurrentUser) {
+                        <p-tag value="você" severity="info" [rounded]="true" />
+                        }
+                        @if (u.lockedUntil) {
+                        <p-tag severity="warn" icon="pi pi-lock" [rounded]="true" [value]="'bloqueado até ' + (u.lockedUntil | date: 'HH:mm')" />
                         }
                     </div>
-                    <div class="text-sm text-muted-color truncate" [pTooltip]="s.userAgent ?? ''" tooltipPosition="top">
-                        IP {{ s.ip ?? '—' }} · entrou {{ s.createdAt | date: 'dd/MM/yyyy HH:mm' }} · último acesso {{ s.lastSeenAt | date: 'dd/MM HH:mm' }} · expira {{ s.expiresAt | date: 'dd/MM HH:mm' }}
+                    <div class="flex items-center gap-2 text-muted-color mt-1 min-w-0">
+                        <i class="pi pi-envelope text-sm"></i><span class="truncate">{{ u.email }}</span>
                     </div>
                 </div>
-                <p-button [label]="s.current ? 'Sair deste dispositivo' : 'Encerrar'" icon="pi pi-power-off" size="small" severity="danger" [outlined]="true" (onClick)="revoke(s)" />
-            </li>
-            } @empty {
-            <li class="py-4 text-muted-color">Nenhuma sessão ativa.</li>
-            }
-        </ul>
+                <div class="flex flex-wrap gap-2">
+                    <p-button icon="pi pi-arrow-left" label="Usuários" [text]="true" severity="secondary" routerLink="/users" />
+                    @if (u.lockedUntil) {
+                    <p-button label="Desbloquear login" icon="pi pi-lock-open" severity="warn" [outlined]="true" (onClick)="unlock()" />
+                    }
+                    @if (!u.isCurrentUser) {
+                    <p-button label="Excluir" icon="pi pi-trash" severity="danger" [text]="true" (onClick)="remove()" />
+                    }
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                @for (s of stats(); track s.label) {
+                <div class="flex items-center gap-3 rounded-border border border-surface p-3">
+                    <span class="flex items-center justify-center w-9 h-9 rounded-border bg-primary-50 dark:bg-primary-400/10 shrink-0">
+                        <i class="pi text-primary" [class]="s.icon"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs text-muted-color">{{ s.label }}</div>
+                        <div class="font-medium truncate" [pTooltip]="s.hint" tooltipPosition="top">{{ s.value }}</div>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <form class="card mb-0! flex flex-col gap-5" (ngSubmit)="save()" #f="ngForm">
-            <div class="font-semibold text-xl">Dados de acesso</div>
-            <div class="flex flex-col gap-2">
-                <label for="u-name" class="font-medium">Nome</label>
-                <input pInputText id="u-name" name="name" required [(ngModel)]="form.name" />
-            </div>
-            <div class="flex flex-col gap-2">
-                <label for="u-email" class="font-medium">E-mail (login)</label>
-                <input pInputText id="u-email" type="email" name="email" required email [(ngModel)]="form.email" />
-            </div>
-            @if (!u.isCurrentUser) {
-            <div class="flex flex-col gap-2">
-                <label for="u-pass" class="font-medium">Nova senha (opcional)</label>
-                <p-password inputId="u-pass" name="password" autocomplete="new-password" [(ngModel)]="form.password" [toggleMask]="true" [fluid]="true" appendTo="body" />
-                <small class="text-muted-color">Definir uma nova senha encerra as sessões deste usuário.</small>
-            </div>
-            }
-            <div class="flex justify-between gap-2 mt-auto">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <!-- ===== Coluna esquerda: dados e senha ===== -->
+        <div class="xl:col-span-5 flex flex-col gap-8">
+            <form class="card mb-0! flex flex-col gap-5" (ngSubmit)="save()" #f="ngForm">
+                <div>
+                    <div class="font-semibold text-xl">Dados de acesso</div>
+                    <small class="text-muted-color">Nome exibido no painel e e-mail usado para entrar.</small>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="u-name" class="font-medium">Nome</label>
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-user" />
+                        <input pInputText id="u-name" name="name" required class="w-full" [(ngModel)]="form.name" />
+                    </p-iconfield>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="u-email" class="font-medium">E-mail (login)</label>
+                    <p-iconfield>
+                        <p-inputicon class="pi pi-at" />
+                        <input pInputText id="u-email" type="email" name="email" required email class="w-full" [(ngModel)]="form.email" />
+                    </p-iconfield>
+                </div>
                 @if (!u.isCurrentUser) {
-                <p-button label="Excluir usuário" icon="pi pi-trash" severity="danger" [text]="true" (onClick)="remove()" />
-                } @else {
-                <span></span>
+                <div class="flex flex-col gap-2">
+                    <label for="u-pass" class="font-medium">Definir nova senha <span class="text-muted-color font-normal">(opcional)</span></label>
+                    <p-password inputId="u-pass" name="password" autocomplete="new-password" [(ngModel)]="form.password" [toggleMask]="true" [fluid]="true" appendTo="body" />
+                    <small class="text-muted-color">Mínimo de 8 caracteres. Encerra todas as sessões deste usuário.</small>
+                </div>
                 }
-                <p-button type="submit" label="Salvar" icon="pi pi-check" [loading]="saving()" [disabled]="!!f.invalid || (!!form.password && form.password.length < 8)" />
-            </div>
-        </form>
+                <div class="flex justify-end">
+                    <p-button type="submit" label="Salvar alterações" icon="pi pi-check" [loading]="saving()" [disabled]="!!f.invalid || (!!form.password && form.password.length < 8)" />
+                </div>
+            </form>
 
-        @if (u.isCurrentUser) {
-        <form class="card mb-0! flex flex-col gap-5" (ngSubmit)="changeOwnPassword()" #p="ngForm">
-            <div class="font-semibold text-xl">Trocar minha senha</div>
-            <div class="flex flex-col gap-2">
-                <label for="pw-cur" class="font-medium">Senha atual</label>
-                <p-password inputId="pw-cur" name="current" required autocomplete="current-password" [(ngModel)]="passwordForm.currentPassword" [feedback]="false" [toggleMask]="true" [fluid]="true" />
+            @if (u.isCurrentUser) {
+            <form class="card mb-0! flex flex-col gap-5" (ngSubmit)="changeOwnPassword()" #p="ngForm">
+                <div>
+                    <div class="font-semibold text-xl">Senha</div>
+                    <small class="text-muted-color">Suas outras sessões são encerradas; este navegador continua logado.</small>
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="pw-cur" class="font-medium">Senha atual</label>
+                    <p-password inputId="pw-cur" name="current" required autocomplete="current-password" [(ngModel)]="passwordForm.currentPassword" [feedback]="false" [toggleMask]="true" [fluid]="true" />
+                </div>
+                <div class="flex flex-col gap-2">
+                    <label for="pw-new" class="font-medium">Nova senha</label>
+                    <p-password inputId="pw-new" name="new" required autocomplete="new-password" [(ngModel)]="passwordForm.newPassword" [toggleMask]="true" [fluid]="true" appendTo="body" />
+                    <small class="text-muted-color">Mínimo de 8 caracteres.</small>
+                </div>
+                <div class="flex justify-end">
+                    <p-button type="submit" label="Trocar senha" icon="pi pi-key" severity="secondary" [disabled]="!!p.invalid || passwordForm.newPassword.length < 8" />
+                </div>
+            </form>
+            }
+        </div>
+
+        <!-- ===== Coluna direita: sessões e atividade ===== -->
+        <div class="xl:col-span-7 flex flex-col gap-8">
+            <div class="card mb-0!">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div>
+                        <div class="font-semibold text-xl">Dispositivos conectados</div>
+                        <small class="text-muted-color">Encerrar desloga o dispositivo na hora. Atualiza sozinho.</small>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @if (u.isCurrentUser) {
+                        <p-button label="Sair dos outros" icon="pi pi-sign-out" size="small" severity="secondary" [outlined]="true" [disabled]="sessions().length < 2" (onClick)="revokeAll(true)" />
+                        }
+                        <p-button label="Encerrar todas" icon="pi pi-power-off" size="small" severity="danger" [text]="true" [disabled]="!sessions().length" (onClick)="revokeAll(false)" />
+                    </div>
+                </div>
+                <ul class="list-none p-0 m-0 flex flex-col gap-2">
+                    @for (s of sessions(); track s.id) {
+                    <li class="flex items-center gap-4 rounded-border border p-3"
+                        [class]="s.current ? 'border-primary bg-primary-50/50 dark:bg-primary-400/5' : 'border-surface'">
+                        <span class="flex items-center justify-center w-11 h-11 rounded-full shrink-0"
+                              [class]="s.current ? 'bg-primary text-primary-contrast' : 'bg-surface-100 dark:bg-surface-800 text-muted-color'">
+                            <i class="pi text-lg" [class]="isMobile(s) ? 'pi-mobile' : 'pi-desktop'"></i>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-medium">{{ s.device }}</span>
+                                @if (s.current) {
+                                <p-tag value="este dispositivo" severity="success" [rounded]="true" />
+                                }
+                            </div>
+                            <div class="text-sm text-muted-color truncate" [pTooltip]="sessionHint(s)" tooltipPosition="top">
+                                {{ s.ip ?? 'IP desconhecido' }} · {{ s.current ? 'ativo agora' : 'visto ' + rel(s.lastSeenAt) }}
+                            </div>
+                        </div>
+                        <p-button icon="pi pi-power-off" [rounded]="true" [text]="true" severity="danger"
+                                  [pTooltip]="s.current ? 'Sair deste dispositivo' : 'Encerrar sessão'" tooltipPosition="left"
+                                  [ariaLabel]="s.current ? 'Sair deste dispositivo' : 'Encerrar sessão de ' + s.device" (onClick)="revoke(s)" />
+                    </li>
+                    } @empty {
+                    <li class="py-6 text-center text-muted-color"><i class="pi pi-desktop mr-2"></i>Nenhum dispositivo conectado.</li>
+                    }
+                </ul>
             </div>
-            <div class="flex flex-col gap-2">
-                <label for="pw-new" class="font-medium">Nova senha</label>
-                <p-password inputId="pw-new" name="new" required autocomplete="new-password" [(ngModel)]="passwordForm.newPassword" [toggleMask]="true" [fluid]="true" appendTo="body" />
-                <small class="text-muted-color">Mínimo de 8 caracteres. As suas outras sessões são encerradas; este navegador continua logado.</small>
+
+            <div class="card mb-0!">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="font-semibold text-xl">Atividade recente</div>
+                    <p-button label="Auditoria" icon="pi pi-arrow-right" iconPos="right" [text]="true" size="small" routerLink="/audit" />
+                </div>
+                <ul class="list-none p-0 m-0">
+                    @for (a of activity(); track a.id) {
+                    <li class="flex items-start gap-3 py-2.5 border-b border-surface last:border-0">
+                        <span class="flex items-center justify-center w-8 h-8 rounded-full shrink-0" [class]="actionStyle(a.action).bg">
+                            <i class="pi text-sm" [class]="actionStyle(a.action).icon"></i>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="truncate">{{ describe(a) }}</div>
+                            <div class="text-xs text-muted-color" [pTooltip]="(a.createdAt | date: 'dd/MM/yyyy HH:mm:ss') ?? ''" tooltipPosition="top">
+                                {{ rel(a.createdAt) }}{{ a.ip ? ' · ' + a.ip : '' }}
+                            </div>
+                        </div>
+                    </li>
+                    } @empty {
+                    <li class="py-6 text-center text-muted-color">Nenhuma atividade registrada.</li>
+                    }
+                </ul>
             </div>
-            <div class="flex justify-end mt-auto">
-                <p-button type="submit" label="Trocar senha" icon="pi pi-key" [disabled]="!!p.invalid || passwordForm.newPassword.length < 8" />
-            </div>
-        </form>
-        }
+        </div>
     </div>
 </div>
 } @else {

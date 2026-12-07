@@ -2,8 +2,10 @@ node_modules
 dist
 uploads
 src/generated
-.env
-.env.local
 *.log
 Dockerfile
 .dockerignore
+# nenhum arquivo de ambiente entra na imagem
+.env
+.env.*
+*.env

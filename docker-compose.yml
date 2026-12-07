@@ -10,7 +10,7 @@
 #
 # Variáveis SERVICE_* são "variáveis mágicas" do Coolify: ao aparecerem aqui,
 # o Coolify gera os valores automaticamente e os mostra na aba Environment.
-# ADMIN_EMAIL, SMTP_* e TURNSTILE_* são opcionais e preenchidos no painel.
+# ADMIN_EMAIL é opcional. SMTP e Turnstile são configurados no painel /admin.
 # =============================================================================
 
 services:
@@ -72,8 +72,9 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
-    # Valores estáticos vêm de backend/.env.production (copiado na imagem).
-    # Tudo abaixo é injetado pelo Coolify e tem prioridade sobre o arquivo.
+    # Nenhum arquivo .env entra na imagem: a configuração é só esta lista,
+    # injetada pelo Coolify (demais valores têm padrão seguro em backend/src/config/env.ts).
+    # SMTP e Turnstile são configurados no painel e guardados (criptografados) no banco.
     environment:
       - NODE_ENV=production
       - PUBLIC_URL=${SERVICE_URL_NGINX}
@@ -82,17 +83,11 @@ services:
       - SESSION_SECRET=${SERVICE_PASSWORD_64_SESSION}
       - CSRF_SECRET=${SERVICE_PASSWORD_64_CSRF}
       - ANALYTICS_SALT=${SERVICE_PASSWORD_64_ANALYTICS}
+      - SETTINGS_ENCRYPTION_KEY=${SERVICE_PASSWORD_64_SETTINGS}
       - ADMIN_USERNAME=${SERVICE_USER_ADMIN}
       - ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-}
       - ADMIN_RESET_PASSWORD=${ADMIN_RESET_PASSWORD:-false}
-      - SMTP_HOST=${SMTP_HOST:-}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_USER=${SMTP_USER:-}
-      - SMTP_PASS=${SMTP_PASS:-}
-      - SMTP_FROM=${SMTP_FROM:-}
-      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
-      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
       - API_DOCS_ENABLED=${API_DOCS_ENABLED:-true}
     expose:
       - "3000"

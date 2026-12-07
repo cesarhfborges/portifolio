@@ -1,5 +1,5 @@
 import {computed, DestroyRef, inject, Injectable, signal} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {TranslateService} from '@ngx-translate/core';
 import {firstValueFrom, timeout} from 'rxjs';
@@ -7,6 +7,7 @@ import {differenceInYears, min, parseISO} from 'date-fns';
 import {
   Localized,
   LocaleCode,
+  MaintenanceState,
   PublicContent,
   PublicSection,
   PublicSocialLink,
@@ -18,7 +19,7 @@ import {Education} from '../../shared/models/education.interface';
 const BOOTSTRAP_URL = '/api/public/bootstrap';
 const LOAD_TIMEOUT_MS = 10_000;
 
-export type LoadStatus = 'loading' | 'ready' | 'error';
+export type LoadStatus = 'loading' | 'ready' | 'error' | 'maintenance';
 
 /** Dados pessoais no mesmo formato do antigo personal.data.ts (templates inalterados). */
 export interface PersonalView {
@@ -68,6 +69,8 @@ export class PortfolioStore {
   readonly status = signal<LoadStatus>('loading');
   readonly content = signal<PublicContent | null>(null);
   readonly lang = signal<LocaleCode>('pt-BR');
+  /** Modo manutenção: mensagem para visitantes ou faixa de prévia para quem está logado no painel. */
+  readonly maintenance = signal<MaintenanceState | null>(null);
 
   constructor() {
     this.translate.onLangChange
@@ -80,8 +83,17 @@ export class PortfolioStore {
     try {
       const content = await firstValueFrom(this.http.get<PublicContent>(BOOTSTRAP_URL).pipe(timeout(LOAD_TIMEOUT_MS)));
       this.content.set(content);
+      this.maintenance.set(content.maintenance?.active ? content.maintenance : null);
       this.status.set('ready');
     } catch (err) {
+      const maintenance = err instanceof HttpErrorResponse && err.status === 503
+        ? (err.error as {maintenance?: MaintenanceState} | null)?.maintenance
+        : undefined;
+      if (maintenance?.active) {
+        this.maintenance.set(maintenance);
+        this.status.set('maintenance');
+        return;
+      }
       console.error('[portfolio] falha ao carregar o conteúdo', err);
       this.status.set('error');
     }
@@ -107,6 +119,13 @@ export class PortfolioStore {
 
   readonly profile = computed(() => this.data().profile);
   readonly features = computed(() => this.data().settings.features ?? {});
+  readonly contactFormEnabled = computed(() => this.data().settings.contact?.formEnabled === true);
+  readonly contactTurnstile = computed(() => this.data().settings.turnstile ?? null);
+  /** Logo da navbar: o enviado no painel ou o ícone do site (gerado em /icons). */
+  readonly brandLogo = computed(() => {
+    const b = this.data().settings.branding;
+    return b?.logoUrl || b?.iconUrl || 'assets/icons/android-chrome-192x192.png';
+  });
   readonly sections = computed<PublicSection[]>(() => this.data().sections);
   readonly socialLinks = computed<PublicSocialLink[]>(() => this.data().socialLinks);
 

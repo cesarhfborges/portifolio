@@ -4,3 +4,7 @@ dist
 Dockerfile
 .dockerignore
 .mcp.json
+# nenhum arquivo de ambiente entra na imagem
+.env
+.env.*
+*.env

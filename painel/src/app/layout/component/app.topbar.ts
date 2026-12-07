@@ -5,6 +5,7 @@ import { StyleClassModule } from 'primeng/styleclass';
 import { AppConfigurator } from './app.configurator';
 import { LayoutService } from '@/app/layout/service/layout.service';
 import { Auth } from '@/app/core/auth/auth';
+import { Branding } from '@/app/core/branding';
 
 @Component({
     selector: 'app-topbar',
@@ -16,8 +17,12 @@ import { Auth } from '@/app/core/auth/auth';
                 <i class="pi pi-bars"></i>
             </button>
             <a class="layout-topbar-logo" routerLink="/">
-                <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-primary-contrast font-bold text-lg">P</span>
-                <span>Painel</span>
+                @if (branding.logo(); as logo) {
+                    <img [src]="logo" alt="" class="h-9 w-auto max-w-32 object-contain" />
+                } @else {
+                    <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary text-primary-contrast font-bold text-lg">{{ branding.name().charAt(0) }}</span>
+                }
+                <span class="truncate max-w-56">{{ branding.name() }}</span>
             </a>
         </div>
 
@@ -79,7 +84,12 @@ import { Auth } from '@/app/core/auth/auth';
 export class AppTopbar {
     readonly layoutService = inject(LayoutService);
     readonly auth = inject(Auth);
+    readonly branding = inject(Branding);
     readonly myAccount = computed(() => ['/users', this.auth.user()?.id ?? '']);
+
+    constructor() {
+        void this.branding.load();
+    }
 
     toggleDarkMode() {
         this.layoutService.layoutConfig.update((state) => ({ ...state, darkTheme: !state.darkTheme }));

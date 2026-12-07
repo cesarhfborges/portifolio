@@ -21,10 +21,12 @@ backend/uploads/
 backend/src/generated/
 backend/prisma/*.db
 
-# Env locais (os .env.production / .env.development do backend são versionados de propósito)
+# Arquivos de ambiente NUNCA vão para o git (só o modelo .env.example).
+# Dev: copie backend/.env.example para backend/.env. Produção: variáveis do Coolify.
 .env
-.env.local
-*.env.local
+.env.*
+*.env
+!.env.example
 
 # IDEs and editors
 .idea/

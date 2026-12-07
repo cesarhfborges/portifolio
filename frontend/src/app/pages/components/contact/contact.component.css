@@ -260,3 +260,64 @@
     transition: none;
   }
 }
+
+/* ---------- Formulário de contato ---------- */
+.cf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cf-label {
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.8125rem;
+}
+
+.cf-input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #1f223c;
+  background: #0b0f22;
+  padding: 0.625rem 0.75rem;
+  color: #fff;
+  font: inherit;
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.cf-input:focus {
+  border-color: rgb(22 242 179 / 0.6);
+  box-shadow: 0 0 0 3px rgb(22 242 179 / 0.12);
+}
+
+.cf-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.cf-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #ec4899, #8b5cf6);
+  padding: 0.7rem 1.75rem;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-transform: lowercase;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.cf-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.cf-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

@@ -1,0 +1,285 @@
+<!-- spinner sobre o card enquanto troca de período -->
+<ng-template #busyOverlay>
+    @if (busy()) {
+    <div class="absolute inset-0 z-10 flex items-center justify-center rounded-[inherit] bg-surface-0/55 dark:bg-surface-900/55 backdrop-blur-[1px] transition-opacity">
+        <i class="pi pi-spin pi-spinner text-2xl text-primary"></i>
+    </div>
+    }
+</ng-template>
+<!-- linhas fantasmas das listas enquanto carrega -->
+<ng-template #listSkeleton>
+    @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+    <li>
+        <div class="flex justify-between gap-3 mb-1.5"><p-skeleton width="45%" height=".8rem" /><p-skeleton width="3rem" height=".8rem" /></div>
+        <p-skeleton height=".5rem" borderRadius="999px" />
+    </li>
+    }
+</ng-template>
+
+<div class="flex flex-col gap-8">
+    <!-- ===== Cabeçalho ===== -->
+    <div class="flex flex-wrap items-end justify-between gap-4 enter">
+        <div>
+            <h1 class="text-2xl font-semibold m-0">Olá, {{ auth.user()?.name }}</h1>
+            <p class="text-muted-color mt-1 mb-0 flex items-center gap-2 min-h-6">
+                Acessos ao site @if (report(); as r) { de {{ r.range.from | date: 'dd/MM/yyyy' }} a {{ r.range.to | date: 'dd/MM/yyyy' }} } @else {
+                <p-skeleton width="11rem" height=".9rem" />
+                }
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            @if (report(); as r) {
+            <span class="inline-flex items-center gap-2 rounded-full border border-surface px-3 py-1.5 text-sm" pTooltip="Visitantes nos últimos 5 minutos · visualizações nos últimos 30" tooltipPosition="bottom">
+                <span class="relative flex h-2.5 w-2.5">
+                    @if (r.live.visitors) {
+                    <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
+                    }
+                    <span class="relative inline-flex h-2.5 w-2.5 rounded-full" [class]="r.live.visitors ? 'bg-green-500' : 'bg-surface-400'"></span>
+                </span>
+                <strong>{{ r.live.visitors }}</strong> agora · {{ r.live.pageviews30m }} em 30 min
+            </span>
+            } @else {
+            <p-skeleton width="10rem" height="2rem" borderRadius="999px" />
+            }
+            <p-selectbutton [options]="periods" optionLabel="label" optionValue="value" [ngModel]="days()" (ngModelChange)="setPeriod($event)" [allowEmpty]="false" ariaLabel="Período" />
+            <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary" [loading]="loading()" (onClick)="loadReport()" ariaLabel="Atualizar" pTooltip="Atualizar" tooltipPosition="bottom" />
+        </div>
+    </div>
+
+    @if (report()?.settings?.enabled === false) {
+    <p-message severity="warn" icon="pi pi-exclamation-triangle">
+        A coleta de métricas está desligada: os números abaixo não estão sendo atualizados.
+        <a routerLink="/settings" class="font-semibold underline ml-1">Ligar em Configurações</a>
+    </p-message>
+    } @if (empty()) {
+    <p-message severity="info" icon="pi pi-info-circle" text="Ainda não há acessos neste período. Os gráficos se preenchem conforme o site é visitado (visitas suas, logado no painel, não contam)." />
+    }
+
+    <!-- ===== Indicadores ===== -->
+    <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4">
+        @for (k of kpis(); track replayKey() + k.label; let i = $index) {
+        <div class="card mb-0! p-4! relative enter" [style.animation-delay.ms]="i * 50">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-muted-color text-sm font-medium" [pTooltip]="k.hint" tooltipPosition="top">{{ k.label }}</span>
+                <span class="flex items-center justify-center w-8 h-8 rounded-border bg-primary-50 dark:bg-primary-400/10"><i class="pi text-primary text-sm" [class]="k.icon"></i></span>
+            </div>
+            @if (k.value !== undefined && k.prev !== undefined) {
+            <div class="text-2xl font-semibold mt-2" [appCountUp]="k.value" [decimals]="k.decimals ? 2 : 0"></div>
+            @let d = delta(k.value, k.prev);
+            <div class="text-xs mt-1" [class]="d === null ? 'text-muted-color' : d > 0 ? 'text-green-600 dark:text-green-400' : d < 0 ? 'text-red-500' : 'text-muted-color'">
+                @if (d === null) { novo no período } @else {
+                <i class="pi text-[0.65rem]" [class]="d > 0 ? 'pi-arrow-up' : d < 0 ? 'pi-arrow-down' : 'pi-minus'"></i>
+                {{ d > 999 ? '+999%+' : (d > 0 ? '+' : '') + d + '%' }} <span class="text-muted-color">vs. período anterior</span>
+                }
+            </div>
+            } @else {
+            <p-skeleton width="5rem" height="1.75rem" styleClass="mt-2" />
+            <p-skeleton width="9rem" height=".75rem" styleClass="mt-2" />
+            }
+        </div>
+        }
+    </div>
+
+    <div class="card mb-0! relative flex flex-col enter" style="animation-delay: 150ms">
+        <ng-container *ngTemplateOutlet="busyOverlay" />
+        <div class="font-semibold text-xl mb-4">Acessos {{ days() > 120 ? 'por semana' : 'por dia' }}</div>
+        <div class="chart-box min-h-80">
+            @if (trafficChart(); as c) {
+            <canvas appChart="line" [data]="c.data" [options]="c.options" [replay]="replayKey()"></canvas>
+            } @else {
+            <p-skeleton height="100%" />
+            }
+        </div>
+    </div>
+
+    <!-- ===== Tráfego ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <!-- ===== Mapa ===== -->
+        <div class="card mb-0! xl:col-span-8 relative flex flex-col enter" style="animation-delay: 250ms">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="font-semibold text-xl">Acessos pelo mundo</div>
+                <small class="text-muted-color">Cada arco liga o país do visitante ao servidor · arraste para girar</small>
+            </div>
+            <div class="mt-4">
+                <app-traffic-globe [countries]="report()?.countries ?? []" />
+            </div>
+        </div>
+        <div class="card mb-0! xl:col-span-4 relative flex flex-col enter" style="animation-delay: 200ms">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl mb-4">Dispositivos</div>
+            <div class="chart-box min-h-80">
+                @if (report()) {
+                <canvas appChart="doughnut" [data]="devicesChart().data" [options]="devicesChart().options" [replay]="replayKey()"></canvas>
+                } @else {
+                <div class="h-full flex items-center justify-center"><p-skeleton shape="circle" size="14rem" /></div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Uso do site ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <div class="card mb-0! relative flex flex-col enter" style="animation-delay: 300ms">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl">Seções mais vistas</div>
+            <small class="text-muted-color">Quantos visitantes chegaram a ver cada seção</small>
+            <div class="chart-box mt-4 min-h-80">
+                @if (report()) {
+                <canvas appChart="bar" [data]="sectionsChart().data" [options]="sectionsChart().options" [replay]="replayKey()"></canvas>
+                } @else {
+                <p-skeleton height="100%" />
+                }
+            </div>
+        </div>
+        <div class="card mb-0! relative flex flex-col enter" style="animation-delay: 340ms">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl">O que mais clicam</div>
+            <small class="text-muted-color">Currículo, redes sociais, contato, menu e paleta de comandos</small>
+            <ul class="list-none p-0 m-0 mt-4 flex flex-col gap-3">
+                @if (report()) { @for (c of clicks(); track replayKey() + c.label; let i = $index) {
+                <li>
+                    <div class="flex justify-between gap-3 text-sm mb-1"><span class="truncate">{{ c.label }}</span><span class="font-medium">{{ c.count | number }}</span></div>
+                    <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden"><div class="h-full rounded-full bg-primary grow" [style.width.%]="c.pct" [style.animation-delay.ms]="i * 50"></div></div>
+                </li>
+                } @empty {
+                <li class="text-muted-color py-6 text-center">Nenhum clique no período.</li>
+                } } @else {
+                <ng-container *ngTemplateOutlet="listSkeleton" />
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== Quando acessam ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div class="card mb-0! xl:col-span-8 relative flex flex-col enter" style="animation-delay: 380ms">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl">Horário dos acessos</div>
+            <small class="text-muted-color">Visualizações por hora do dia (horário de Brasília)</small>
+            <div class="chart-box mt-4 min-h-64">
+                @if (report()) {
+                <canvas appChart="bar" [data]="hoursChart().data" [options]="hoursChart().options" [replay]="replayKey()"></canvas>
+                } @else {
+                <p-skeleton height="100%" />
+                }
+            </div>
+        </div>
+        <div class="card mb-0! xl:col-span-4 relative flex flex-col enter" style="animation-delay: 420ms">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl">Dia da semana</div>
+            <small class="text-muted-color">Visitantes por dia da semana</small>
+            <div class="chart-box mt-4 min-h-64">
+                @if (report()) {
+                <canvas appChart="bar" [data]="weekdayChart().data" [options]="weekdayChart().options" [replay]="replayKey()"></canvas>
+                } @else {
+                <p-skeleton height="100%" />
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== De onde vêm ===== -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+        @for (list of [{ title: 'Origem do tráfego', hint: 'Site de onde vieram ou utm_source do link', items: referrers() }, { title: 'Países', hint: 'Pela Cloudflare (só em produção)', items: countries() }]; track list.title; let li = $index) {
+        <div class="card mb-0! relative flex flex-col enter" [style.animation-delay.ms]="460 + li * 40">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl">{{ list.title }}</div>
+            <small class="text-muted-color">{{ list.hint }}</small>
+            <ul class="list-none p-0 m-0 mt-4 flex flex-col gap-3">
+                @if (report()) { @for (r of list.items; track replayKey() + r.label; let i = $index) {
+                <li>
+                    <div class="flex justify-between gap-3 text-sm mb-1"><span class="truncate">{{ r.label }}</span><span class="text-muted-color">{{ r.count | number }} · {{ r.pct }}%</span></div>
+                    <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden"><div class="h-full rounded-full bg-indigo-500 grow" [style.width.%]="r.pct" [style.animation-delay.ms]="i * 50"></div></div>
+                </li>
+                } @empty {
+                <li class="text-muted-color py-6 text-center">Sem dados no período.</li>
+                } } @else {
+                <ng-container *ngTemplateOutlet="listSkeleton" />
+                }
+            </ul>
+        </div>
+        } @for (d of [{ title: 'Idioma do site', hint: 'Idioma em que o site foi visto', chart: localesChart() }, { title: 'Navegadores', hint: '', chart: browsersChart() }, { title: 'Sistemas', hint: '', chart: osChart() }]; track d.title; let di =
+        $index) {
+        <div class="card mb-0! relative flex flex-col enter" [style.animation-delay.ms]="540 + di * 40">
+            <ng-container *ngTemplateOutlet="busyOverlay" />
+            <div class="font-semibold text-xl">{{ d.title }}</div>
+            @if (d.hint) {
+            <small class="text-muted-color">{{ d.hint }}</small>
+            }
+            <div class="chart-box mt-4 min-h-64">
+                @if (report()) {
+                <canvas appChart="doughnut" [data]="d.chart.data" [options]="d.chart.options" [replay]="replayKey()"></canvas>
+                } @else {
+                <div class="h-full flex items-center justify-center"><p-skeleton shape="circle" size="11rem" /></div>
+                }
+            </div>
+        </div>
+        }
+        <a routerLink="/messages" class="card mb-0! flex flex-col justify-between gap-4 no-underline hover:shadow-md transition-shadow enter" style="animation-delay: 660ms">
+            <div class="font-semibold text-xl text-color">Caixa de entrada</div>
+            <div class="flex items-end justify-between">
+                <div>
+                    @if (data(); as dd) {
+                    <div class="text-4xl font-semibold text-color" [appCountUp]="dd.unreadMessages"></div>
+                    } @else {
+                    <p-skeleton width="3rem" height="2.5rem" />
+                    }
+                    <div class="text-muted-color">mensagens não lidas</div>
+                </div>
+                <i class="pi pi-inbox text-4xl! text-primary"></i>
+            </div>
+            <div class="text-sm text-muted-color">
+                @if (!data()) {
+                <p-skeleton width="12rem" height=".8rem" />
+                } @else if (data()!.blockedIps) {
+                <i class="pi pi-shield text-orange-500 mr-1"></i>{{ data()!.blockedIps }} IP(s) bloqueado(s) pelo rate limit agora } @else { <i class="pi pi-shield text-green-500 mr-1"></i>Nenhum IP bloqueado agora }
+            </div>
+        </a>
+    </div>
+
+    <!-- ===== Conteúdo e atividade ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div class="card mb-0! xl:col-span-5 flex flex-col enter" style="animation-delay: 700ms">
+            <div class="font-semibold text-xl mb-4">Conteúdo do site</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 auto-rows-fr flex-1 gap-3">
+                @for (c of cards; track c.key) {
+                <a [routerLink]="c.link" class="flex items-center gap-3 rounded-border border border-surface p-3 no-underline hover:bg-emphasis transition-colors">
+                    <i class="pi text-primary" [class]="c.icon"></i>
+                    <span class="text-muted-color text-sm flex-1 truncate">{{ c.label }}</span>
+                    @if (data(); as dd) {
+                    <span class="font-semibold text-color" [appCountUp]="dd.counts[c.key]"></span>
+                    } @else {
+                    <p-skeleton width="1.5rem" height="1rem" />
+                    }
+                </a>
+                }
+            </div>
+        </div>
+        <div class="card mb-0! xl:col-span-7 enter" style="animation-delay: 740ms">
+            <div class="flex items-center justify-between mb-4">
+                <div class="font-semibold text-xl">Atividade recente no painel</div>
+                <a routerLink="/audit" class="text-primary font-medium">Ver tudo</a>
+            </div>
+            <ul class="list-none p-0 m-0">
+                @if (data(); as dd) { @for (a of dd.recentActivity; track a.id) {
+                <li class="flex flex-wrap items-center gap-3 py-2.5 border-b border-surface last:border-0">
+                    <p-tag [value]="a.action" severity="secondary" styleClass="font-mono" />
+                    <span>{{ a.entity }}</span>
+                    <span class="text-muted-color">por {{ a.user?.name ?? 'sistema' }}</span>
+                    <span class="ml-auto text-sm text-muted-color">{{ a.createdAt | date: 'dd/MM HH:mm' }}</span>
+                </li>
+                } @empty {
+                <li class="py-3 text-muted-color">Nada ainda.</li>
+                } } @else { @for (i of [1, 2, 3, 4, 5]; track i) {
+                <li class="flex items-center gap-3 py-3 border-b border-surface last:border-0">
+                    <p-skeleton width="4rem" height="1.4rem" />
+                    <p-skeleton width="40%" height=".9rem" />
+                    <p-skeleton width="4rem" height=".8rem" styleClass="ml-auto" />
+                </li>
+                } }
+            </ul>
+        </div>
+    </div>
+</div>

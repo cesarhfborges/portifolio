@@ -1,221 +1,96 @@
-# NgDevFolio - Modern Angular Portfolio Website
-[![Quality Gate Status](https://sonar.chfb.com.br/api/project_badges/measure?project=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86&metric=alert_status&token=sqb_4db2dab78bff29aaa7979aac9b6d8b9355805dcd)](https://sonar.chfb.com.br/dashboard?id=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86)
-[![Maintainability Rating](https://sonar.chfb.com.br/api/project_badges/measure?project=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86&metric=software_quality_maintainability_rating&token=sqb_4db2dab78bff29aaa7979aac9b6d8b9355805dcd)](https://sonar.chfb.com.br/dashboard?id=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86)
-[![Reliability Rating](https://sonar.chfb.com.br/api/project_badges/measure?project=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86&metric=software_quality_reliability_rating&token=sqb_4db2dab78bff29aaa7979aac9b6d8b9355805dcd)](https://sonar.chfb.com.br/dashboard?id=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86)
-[![Coverage](https://sonar.chfb.com.br/api/project_badges/measure?project=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86&metric=coverage&token=sqb_4db2dab78bff29aaa7979aac9b6d8b9355805dcd)](https://sonar.chfb.com.br/dashboard?id=cesarhfborges_portifolio_f21b5bb6-40c9-476d-9371-b9661598ab86)
-[![Build](https://github.com/cesarhfborges/portifolio/actions/workflows/build.yml/badge.svg?branch=master)](https://github.com/cesarhfborges/portifolio/actions/workflows/build.yml)
+# Portfólio — César Borges
 
-> This is an Angular adaptation of the excellent [Developer Portfolio](https://github.com/cesarhfborges) project originally created by [César Borges](https://github.com/said7388) in Next.js.
+Site pessoal em [chfb.com.br](https://chfb.com.br) com painel de administração próprio.
+Todo o conteúdo (perfil, experiências, formação, skills, projetos, textos em pt-BR/en, SEO,
+identidade visual) é editado pelo painel em `/admin` e servido por uma API.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cesarhfborges/portifolio/refs/heads/master/src/assets/Zqob8WWfwH.png" alt="Ng Dev Folio Screenshot"/>
+  <img src="docs/screenshots/site-home.webp" alt="Página inicial do portfólio" width="900"/>
 </p>
 
-A modern, responsive, and customizable portfolio website built with Angular 19. Perfect for developers looking to showcase their work, skills, and professional journey.
+## Arquitetura
 
-## 🌟 Features
+Cinco containers, orquestrados pelo [Coolify](https://coolify.io) em produção:
 
-- 📱 Fully Responsive Design
-- 🎨 Modern UI with Tailwind CSS
-- 📝 Dynamic Blog Integration with Dev.to API
-- 📧 Contact Form with EmailJS
-- 🚀 Optimized Performance
-- 🔍 SEO Friendly
-- 🌓 Dark Mode Support
-- 📊 Analytics Ready
+| Pasta | Container | O que é |
+|---|---|---|
+| `nginx/` | `nginx` | Entrada única: roteia `/`, `/admin`, `/api`, `/uploads`, ícones e manifest |
+| `frontend/` | `frontend` | Site público (Angular), servido por um servidor Node próprio que injeta o SEO |
+| `painel/` | `painel` | Painel `/admin` (Angular 21 + PrimeNG 21, template Sakai) |
+| `backend/` | `backend` | API Fastify + Prisma, documentada em Swagger (`/api/docs`) |
+| — | `database` | PostgreSQL |
 
-## 🛠️ Prerequisites
+O painel consome a API por tipos gerados do Swagger (`npm run api:generate` em `painel/`),
+então trocar o template do site é questão de remapear os endpoints.
 
-Before you begin, ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (v18 or higher)
-- [Angular CLI](https://angular.io/cli) (v19 or higher)
-- [Git](https://git-scm.com/)
+Detalhes e decisões em [`PLANO_IMPLEMENTACAO.md`](PLANO_IMPLEMENTACAO.md).
 
-## 🚀 Quick Start
+## Desenvolvimento local (Docker)
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/JaveedIshaq/ng-dev-folio
-   cd ng-dev-folio
-   ```
+Dev é um espelho da produção, com hot reload nos três apps.
 
-2. **Install dependencies**
-   ```bash
-   npm install --legacy-peer-deps
-   ```
-### Important Notes on Configuration
-
-#### Using --legacy-peer-deps
-We use `npm install --legacy-peer-deps` because Angular 19 has strict peer dependency requirements. This flag allows us to:
-- Install packages with peer dependency conflicts
-- Maintain compatibility with packages that haven't yet updated to support Angular 19
-- Work around the dependency conflict between @angular-builders/custom-webpack and Angular 19
-
-#### Custom Webpack Configuration
-The [custom-webpack.config.js](cci:7://file:///Users/javeedishaq/devwork/ng-dev-folio/custom-webpack.config.js:0:0-0:0) is essential because:
-1. Angular 19 doesn't natively support `.env` files for environment variables
-2. We use `dotenv-webpack` plugin to:
-  - Load environment variables from `.env` files
-  - Access these variables using `process.env` in our application
-  - Keep sensitive information like API keys secure
-  - Support different configurations for development and production
-
-This setup allows us to maintain secure and flexible environment configurations while working with Angular 19's architecture.
-
-3. **Set up environment variables**
-  - Create a `.env` file in the root directory
-  - Copy contents from `.env.template`
-  - Fill in your values:
-   ```env
-   EMAILJS_PUBLIC_KEY=your_public_key
-   EMAILJS_SERVICE_ID=your_service_id
-   EMAILJS_TEMPLATE_ID=your_template_id
-   ```
-
-4. **Start development server**
-   ```bash
-   ng serve
-   ```
-
-5. **View your portfolio**
-   Open [http://localhost:4200](http://localhost:4200) in your browser
-
-## 📝 Configuration
-
-### Personal Information
-Edit `src/app/core/data/personal-info.ts`:
-```typescript
-export const personalInfo = {
-  name: 'Your Name',
-  title: 'Your Title',
-  email: 'your.email@example.com',
-  // ... other personal details
-};
+```bash
+cp backend/.env.example backend/.env          # uma vez; o .env não vai para o git
+docker compose -f docker-compose.dev.yml up --build
 ```
 
-### Projects
-Edit `src/app/core/data/projects.ts`:
-```typescript
-export const projects = [
-  {
-    title: 'Project Name',
-    description: 'Project Description',
-    technologies: ['Angular', 'TypeScript', 'Tailwind'],
-    github: 'https://github.com/...',
-    demo: 'https://demo-link...'
-  },
-  // ... more projects
-];
-```
+| O quê | Endereço |
+|---|---|
+| Site | http://localhost:8080 |
+| Painel | http://localhost:8080/admin |
+| API (Swagger) | http://localhost:8080/api/docs |
+| Postgres | `localhost:5433` (usuário/senha/banco `portfolio`) |
 
-### Blog Integration
-1. Get your Dev.to username
-2. Update `src/utils/data/personal-data.ts`:
-   ```typescript
-   export const personalData = {
-     // ... other config
-     devUsername: 'your-devto-username'
-   };
-   ```
+**Login do painel em dev** (criado pelo `backend/.env.example`; só vale localmente):
 
-### Email Configuration
-1. Create an [EmailJS](https://www.emailjs.com/) account
-2. Create an email template
-3. Get your credentials
-4. Add them to your `.env` file
+- E-mail: `admin@teste.local`
+- Senha: `admin123456`
 
-## 🎨 Customization
+> Em produção o admin inicial vem do Coolify (`SERVICE_USER_ADMIN` / `SERVICE_PASSWORD_ADMIN`), nunca destes valores.
 
-### Styling
-- Main styles: `src/styles.css`
-- Tailwind config: `tailwind.config.js`
-- Component-specific styles: `src/app/components/*/*.css`
+## Painel `/admin`
 
-### Content
-- Components: `src/app/components/`
-- Data: `src/app/core/data/`
-- Assets: `src/assets/`
+<p align="center">
+  <img src="docs/screenshots/painel-dashboard.webp" alt="Início do painel" width="900"/>
+</p>
 
-## 📦 Building for Production
+- **Conteúdo:** perfil, seções da home, experiências, formação, skills, projetos (com ordenação
+  por arrastar), links sociais, textos da interface em pt-BR/en e biblioteca de mídia com recorte
+  (PNG mantém a transparência).
+- **Contato:** caixa de entrada das mensagens do formulário do site; aviso por e-mail opcional (SMTP).
+- **Site:** SEO e sitemap/robots, modo manutenção, cores, recursos (paleta de comandos, dicas).
+- **Identidade:** nome, logo e ícone do site — favicon, ícones de iPhone/Android e
+  `manifest.webmanifest` são gerados automaticamente; fundo e textos do login do painel.
+- **Segurança:** usuários e sessões por dispositivo, rate limit configurável, bloqueio de login,
+  Cloudflare Turnstile no login e no contato, auditoria de todas as alterações.
 
-1. **Build the project**
-   ```bash
-   ng build --configuration production
-   ```
+<p align="center">
+  <img src="docs/screenshots/painel-projetos.webp" alt="Lista de projetos no painel" width="440"/>
+  <img src="docs/screenshots/painel-configuracoes.webp" alt="Configurações do painel" width="440"/>
+</p>
 
-2. **Test the production build locally**
-   ```bash
-   npm install -g http-server
-   http-server dist/ngdevfolio
-   ```
+<p align="center">
+  <img src="docs/screenshots/painel-login.webp" alt="Login do painel" width="600"/>
+</p>
 
-## 🚀 Deployment
+## Configuração e segurança
 
-### Vercel
-1. Install Vercel CLI: `npm i -g vercel`
-2. Run: `vercel`
-3. Follow the prompts
+- **Ambiente:** nenhum arquivo `.env` é versionado nem entra nas imagens. Em dev, use
+  `backend/.env` (cópia do `.env.example`); em produção, só as variáveis do Coolify
+  (lista comentada em [`docker-compose.yml`](docker-compose.yml)).
+- **Segredos no banco:** senha do SMTP e chave secreta do Turnstile são configuradas no painel,
+  só de escrita, e guardadas cifradas (AES-256-GCM com `SETTINGS_ENCRYPTION_KEY`).
+- **Login:** sessão em cookie `httpOnly` + proteção CSRF; nenhum token fica acessível ao JavaScript.
+- **Emergência:** `TURNSTILE_DISABLED=true` no Coolify desliga a verificação do Turnstile caso uma
+  chave errada bloqueie o login.
 
-### Netlify
-1. Push to GitHub
-2. Connect repository in Netlify
-3. Configure build settings:
-  - Build command: `ng build --configuration production`
-  - Publish directory: `dist/ngdevfolio`
+## Produção (Coolify)
 
-## 🔧 Troubleshooting
+O Coolify faz o build de cada imagem a partir do `docker-compose.yml` e gera as senhas pelas
+variáveis mágicas `SERVICE_PASSWORD_*` / `SERVICE_PASSWORD_64_*`. Migrações do banco rodam
+sozinhas na subida da API, e o conteúdo inicial é importado quando o banco está vazio.
 
-### Common Issues
+## Stack
 
-1. **EmailJS not working**
-  - Check if environment variables are properly set
-  - Verify EmailJS template configuration
-
-2. **Blog posts not loading**
-  - Confirm Dev.to username is correct
-  - Check network requests for API errors
-
-3. **Styling issues**
-  - Run `npm run build:css` to rebuild Tailwind
-  - Clear browser cache
-
-## 📚 Additional Resources
-
-- [Angular Documentation](https://angular.io/docs)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [EmailJS Documentation](https://www.emailjs.com/docs/)
-- [Dev.to API Documentation](https://developers.forem.com/api)
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Original Portfolio Design by [César Borges](https://github.com/cesarhfborges) built with Next.js
-- Angular Team for the amazing framework
-- Tailwind CSS for the utility-first CSS framework
-- EmailJS for the email service
-- Dev.to for the blog integration capabilities
-
----
-
-## What's Next?
-
-- [ ] Add support for multiple blog platforms
-- [ ] Integrate with other services (e.g. Twitter, GitHub, etc.)
-- [ ] Add more customization options
-- [ ] Improve accessibility
-- [ ] Add a feedback system
-
-dev version: 1.0
-
-Made with ❤️ by Javeed Ishaq
+Angular · PrimeNG (Sakai) · Tailwind CSS · Fastify · Prisma · PostgreSQL · Zod · sharp ·
+Nodemailer · nginx · Docker · Coolify · Cloudflare Turnstile

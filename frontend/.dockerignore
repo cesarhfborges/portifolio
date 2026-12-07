@@ -5,3 +5,7 @@ coverage
 server/*.log
 Dockerfile
 .dockerignore
+# nenhum arquivo de ambiente entra na imagem
+.env
+.env.*
+*.env

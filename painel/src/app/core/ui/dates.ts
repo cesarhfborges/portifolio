@@ -13,3 +13,25 @@ export function toIsoDay(date: Date | null | undefined): string | null {
 
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['second', 60],
+    ['minute', 60],
+    ['hour', 24],
+    ['day', 30],
+    ['month', 12],
+    ['year', Infinity]
+];
+
+/** "agora", "há 5 minutos", "ontem", "em 3 horas"… */
+export function relativeTime(value: string | Date | null | undefined, now = Date.now()): string {
+    if (!value) return '—';
+    let diff = (new Date(value).getTime() - now) / 1000;
+    if (Math.abs(diff) < 45) return 'agora';
+    for (const [unit, size] of STEPS) {
+        if (Math.abs(diff) < size) return rtf.format(Math.round(diff), unit);
+        diff /= size;
+    }
+    return '—';
+}

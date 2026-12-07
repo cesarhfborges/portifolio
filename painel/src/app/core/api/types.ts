@@ -30,3 +30,9 @@ export interface LocalizedList {
     'pt-BR': string[];
     en?: string[];
 }
+
+export type SmtpConfig = ApiResponse<'/api/admin/integrations/smtp', 'get'>;
+export type TurnstileConfig = ApiResponse<'/api/admin/integrations/turnstile', 'get'>;
+export type PublicSite = ApiResponse<'/api/public/site', 'get'>;
+export type BrandingSettings = Settings['branding'];
+export type AnalyticsReport = ApiResponse<'/api/admin/analytics', 'get'>;

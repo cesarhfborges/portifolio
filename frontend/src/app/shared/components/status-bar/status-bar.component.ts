@@ -1,6 +1,8 @@
-import {ChangeDetectionStrategy, Component, Input, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input, computed, inject} from '@angular/core';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
 import {
-  faArrowUp, faBell, faCircleXmark, faCodeBranch, faTerminal, faTriangleExclamation,
+  faArrowUp, faBell, faCircleXmark, faCodeBranch, faTerminal,
+  faScrewdriverWrench, faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import {WorkspaceService} from '../../services/workspace.service';
 import {TranslationService} from '../../services/translation.service';
@@ -19,6 +21,10 @@ export class StatusBarComponent {
 
   readonly workspace = inject(WorkspaceService);
   readonly translation = inject(TranslationService);
+  private readonly store = inject(PortfolioStore);
+  /** manutenção ligada e o visitante é o admin logado (prévia) */
+  readonly maintenancePreview = computed(() => !!this.store.maintenance()?.preview);
+  readonly faScrewdriverWrench = faScrewdriverWrench;
 
   readonly faCodeBranch = faCodeBranch;
   readonly faCircleXmark = faCircleXmark;

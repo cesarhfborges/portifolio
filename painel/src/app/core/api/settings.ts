@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { Api, ApiBody } from './api';
 import type { Settings } from './types';
 
-export type SettingsKey = keyof Settings;
+/** branding tem rota própria (PUT /api/admin/branding), que também gera os ícones */
+export type SettingsKey = Exclude<keyof Settings, 'branding'>;
 
 /** Leitura/gravação das configurações do site, por chave. */
 @Injectable({ providedIn: 'root' })

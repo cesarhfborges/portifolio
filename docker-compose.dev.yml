@@ -2,6 +2,7 @@
 # DESENVOLVIMENTO — espelho da produção (nginx → frontend + painel + backend → database)
 # com HOT RELOAD: o código local é montado dentro dos containers.
 #
+#   cp backend/.env.example backend/.env                       (uma vez; o .env não vai para o git)
 #   docker compose -f docker-compose.dev.yml up --build     (ou a task do VS Code)
 #
 #   Site ............. http://localhost:8080          (via nginx, igual produção)

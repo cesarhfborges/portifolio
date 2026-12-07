@@ -24,6 +24,8 @@ export interface CropOptions {
     /** limites da imagem final (nunca amplia) */
     maxWidth: number;
     maxHeight: number;
+    /** menor lado aceito na imagem final (ex.: ícones ≥ 512 px); abaixo disso não deixa enviar */
+    minSize?: number;
 }
 
 interface CropRequest {
@@ -75,6 +77,28 @@ export const CROP_PRESETS = {
         aspects: [
             { label: '16:9', value: 16 / 9 },
             { label: '4:3', value: 4 / 3 },
+            { label: 'Livre', value: null }
+        ]
+    },
+    favicon: { title: 'Ícone do site (favicon e app)', aspect: 1, maxWidth: 1024, maxHeight: 1024, minSize: 512 },
+    brandLogo: {
+        title: 'Logo do site',
+        aspect: null,
+        maxWidth: 800,
+        maxHeight: 400,
+        aspects: [
+            { label: 'Livre', value: null },
+            { label: '1:1', value: 1 },
+            { label: '4:1', value: 4 }
+        ]
+    },
+    background: {
+        title: 'Imagem de fundo',
+        aspect: 16 / 9,
+        maxWidth: 2560,
+        maxHeight: 1440,
+        aspects: [
+            { label: '16:9', value: 16 / 9 },
             { label: 'Livre', value: null }
         ]
     },
@@ -214,6 +238,13 @@ export class ImageCropper implements OnDestroy {
         const r = this.rect();
         const w = Math.max(1, Math.min(this.outWidth() || this.maxOut(), this.maxOut()));
         return { w, h: Math.max(1, Math.round(w * (r.h / r.w))) };
+    });
+
+    /** recorte pequeno demais para o mínimo do preset (ex.: ícone < 512 px) */
+    readonly tooSmall = computed(() => {
+        const min = this.options()?.minSize;
+        const { w, h } = this.outSize();
+        return !!min && Math.min(w, h) < min;
     });
 
     readonly boxStyle = computed(() => {

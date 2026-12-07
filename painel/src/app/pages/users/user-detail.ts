@@ -1,23 +1,58 @@
-import { Component, effect, inject, input, OnDestroy, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, OnDestroy, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { Api } from '@/app/core/api/api';
-import type { RevokeResult, SessionRow, UserRow } from '@/app/core/api/types';
+import type { AuditEntry, RevokeResult, SessionRow, UserRow } from '@/app/core/api/types';
+import { relativeTime } from '@/app/core/ui/dates';
 import { Auth } from '@/app/core/auth/auth';
 import { Notify } from '@/app/core/ui/notify';
 
 const SESSIONS_REFRESH_MS = 15_000;
+const ACTIVITY_SIZE = 8;
+
+const ACTIONS: Record<string, { verb: string; icon: string; bg: string }> = {
+    LOGIN: { verb: 'Entrou no painel', icon: 'pi-sign-in', bg: 'bg-blue-100 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300' },
+    LOGOUT: { verb: 'Saiu do painel', icon: 'pi-sign-out', bg: 'bg-surface-100 text-surface-600 dark:bg-surface-800 dark:text-surface-300' },
+    LOGIN_FAILED: { verb: 'Tentativa de login falhou', icon: 'pi-exclamation-triangle', bg: 'bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300' },
+    CREATE: { verb: 'Criou', icon: 'pi-plus', bg: 'bg-green-100 text-green-700 dark:bg-green-400/15 dark:text-green-300' },
+    UPDATE: { verb: 'Alterou', icon: 'pi-pencil', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300' },
+    DELETE: { verb: 'Excluiu', icon: 'pi-trash', bg: 'bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300' },
+    REORDER: { verb: 'Reordenou', icon: 'pi-sort', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300' },
+    PASSWORD_CHANGE: { verb: 'Trocou a senha', icon: 'pi-key', bg: 'bg-purple-100 text-purple-700 dark:bg-purple-400/15 dark:text-purple-300' },
+    SESSION_REVOKE: { verb: 'Encerrou sessão', icon: 'pi-power-off', bg: 'bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300' },
+    IMPORT: { verb: 'Importou', icon: 'pi-download', bg: 'bg-green-100 text-green-700 dark:bg-green-400/15 dark:text-green-300' },
+    EXPORT: { verb: 'Exportou', icon: 'pi-upload', bg: 'bg-blue-100 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300' }
+};
+
+/** Nomes amigáveis das entidades do log. */
+const ENTITIES: Record<string, string> = {
+    User: 'usuário',
+    Session: 'sessão',
+    SiteSetting: 'configuração',
+    Profile: 'perfil',
+    Section: 'seção',
+    Experience: 'experiência',
+    Education: 'formação',
+    Skill: 'skill',
+    Project: 'projeto',
+    SocialLink: 'link social',
+    UiString: 'textos',
+    Media: 'mídia',
+    ContactMessage: 'mensagem'
+};
 
 @Component({
     selector: 'app-user-detail',
     standalone: true,
-    imports: [DatePipe, FormsModule, RouterLink, ButtonModule, InputTextModule, PasswordModule, TagModule, TooltipModule],
+    imports: [DatePipe, FormsModule, RouterLink, ButtonModule, IconFieldModule, InputIconModule, InputTextModule, PasswordModule, TagModule, TooltipModule],
     templateUrl: './user-detail.html'
 })
 export class UserDetailPage implements OnDestroy {
@@ -29,7 +64,27 @@ export class UserDetailPage implements OnDestroy {
     readonly id = input.required<string>();
     readonly user = signal<UserRow | null>(null);
     readonly sessions = signal<SessionRow[]>([]);
+    readonly activity = signal<AuditEntry[]>([]);
     readonly saving = signal(false);
+    /** relógio para os tempos relativos ("há 5 minutos") se atualizarem */
+    private readonly now = signal(Date.now());
+
+    readonly initials = computed(() => {
+        const parts = (this.user()?.name ?? '').trim().split(/\s+/).filter(Boolean);
+        return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase() || '?';
+    });
+
+    readonly stats = computed(() => {
+        const u = this.user();
+        this.now();
+        if (!u) return [];
+        return [
+            { label: 'Último login', icon: 'pi-clock', value: u.lastLoginAt ? relativeTime(u.lastLoginAt) : 'nunca', hint: u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString('pt-BR') : '' },
+            { label: 'Dispositivos', icon: 'pi-desktop', value: String(this.sessions().length || u.activeSessions), hint: 'Sessões ativas agora' },
+            { label: 'Falhas de login', icon: 'pi-shield', value: String(u.failedLogins), hint: 'Senhas erradas seguidas desde o último acesso' },
+            { label: 'Conta criada', icon: 'pi-calendar', value: new Date(u.createdAt).toLocaleDateString('pt-BR'), hint: relativeTime(u.createdAt) }
+        ];
+    });
     form = { name: '', email: '', password: '' };
     passwordForm = { currentPassword: '', newPassword: '' };
     private readonly timer: ReturnType<typeof setInterval>;
@@ -41,7 +96,10 @@ export class UserDetailPage implements OnDestroy {
             untracked(() => void this.load(id));
         });
         // lista de sessões sempre atual enquanto a tela está aberta
-        this.timer = setInterval(() => void this.loadSessions(), SESSIONS_REFRESH_MS);
+        this.timer = setInterval(() => {
+            this.now.set(Date.now());
+            void this.loadSessions();
+        }, SESSIONS_REFRESH_MS);
     }
 
     ngOnDestroy(): void {
@@ -54,10 +112,42 @@ export class UserDetailPage implements OnDestroy {
 
             this.user.set(user);
             this.form = { name: user.name, email: user.email, password: '' };
-            await this.loadSessions();
+            await Promise.all([this.loadSessions(), this.loadActivity()]);
         } catch (err) {
             this.notify.error(err);
         }
+    }
+
+    private async loadActivity(): Promise<void> {
+        try {
+            const res = await this.api.get('/api/admin/audit', { query: { page: 1, pageSize: ACTIVITY_SIZE, userId: this.id() } });
+            this.activity.set(res.items);
+        } catch {
+            this.activity.set([]);
+        }
+    }
+
+    rel(value: string): string {
+        this.now();
+        return relativeTime(value, this.now());
+    }
+
+    sessionHint(s: SessionRow): string {
+        const f = (v: string) => new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        return `Entrou ${f(s.createdAt)} · último acesso ${f(s.lastSeenAt)} · expira ${f(s.expiresAt)}${s.userAgent ? '\n' + s.userAgent : ''}`;
+    }
+
+    actionStyle(action: string): { icon: string; bg: string } {
+        return ACTIONS[action] ?? { icon: 'pi-circle', bg: 'bg-surface-100 text-surface-600 dark:bg-surface-800' };
+    }
+
+    describe(a: AuditEntry): string {
+        const meta = ACTIONS[a.action];
+        const verb = meta?.verb ?? a.action;
+        if (['LOGIN', 'LOGOUT', 'LOGIN_FAILED', 'PASSWORD_CHANGE'].includes(a.action)) return verb;
+        const entity = ENTITIES[a.entity] ?? a.entity;
+        const id = a.entity === 'SiteSetting' && a.entityId ? ` “${a.entityId}”` : '';
+        return `${verb} ${entity}${id}`;
     }
 
     async loadSessions(): Promise<void> {
@@ -85,7 +175,7 @@ export class UserDetailPage implements OnDestroy {
             this.form.password = '';
             if (user.isCurrentUser) await this.auth.refresh();
             this.notify.success(withPassword ? 'Usuário salvo. As sessões dele foram encerradas.' : 'Usuário salvo');
-            await this.loadSessions();
+            await Promise.all([this.loadSessions(), this.loadActivity()]);
         } catch (err) {
             this.notify.error(err);
         } finally {

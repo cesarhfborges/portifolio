@@ -4,7 +4,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { audit } from '../../lib/audit.js';
 import { localizedText, LOCALES } from '../../lib/localized.js';
 import { fromDay, isoDay, okResponse, orderBody, toDay } from '../../lib/schemas.js';
-import { SETTING_KEYS, SETTINGS_SCHEMAS, type SettingKey } from '../settings/settings.schemas.js';
+import { GENERIC_SETTING_KEYS, SETTINGS_SCHEMAS, type SettingKey } from '../settings/settings.schemas.js';
 
 const tags = ['admin'];
 
@@ -234,7 +234,7 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags,
         summary: 'Salva uma configuração (seo, theme, features, contact, analytics, security)',
-        params: z.object({ key: z.enum(SETTING_KEYS as [SettingKey, ...SettingKey[]]) }),
+        params: z.object({ key: z.enum(GENERIC_SETTING_KEYS as [SettingKey, ...SettingKey[]]) }),
         body: z.record(z.string(), z.unknown()),
         response: { 200: z.unknown() },
       },
@@ -335,7 +335,12 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags,
         summary: 'Log de auditoria',
-        querystring: page.extend({ entity: z.string().max(40).optional(), action: z.string().max(40).optional() }),
+        querystring: page.extend({
+          entity: z.string().max(40).optional(),
+          action: z.string().max(40).optional(),
+          /** só o que este usuário fez */
+          userId: z.uuid().optional(),
+        }),
         response: { 200: z.object({ items: z.array(auditOutput), total: z.number() }) },
       },
     },
@@ -343,6 +348,7 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       const where: Prisma.AuditLogWhereInput = {
         ...(req.query.entity ? { entity: req.query.entity } : {}),
         ...(req.query.action ? { action: req.query.action as Prisma.AuditLogWhereInput['action'] } : {}),
+        ...(req.query.userId ? { userId: req.query.userId } : {}),
       };
       const [items, total] = await Promise.all([
         app.prisma.auditLog.findMany({

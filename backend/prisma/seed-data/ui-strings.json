@@ -92,7 +92,20 @@
     "app.palette.hint_mobile": "Toque em >_ na barra de status para abrir a paleta de comandos.",
     "app.palette.try": "Experimentar",
     "app.palette.dismiss": "Não mostrar novamente",
-    "app.palette.close": "Fechar"
+    "app.palette.close": "Fechar",
+    "app.contact.form.title": "Enviar mensagem",
+    "app.contact.form.name": "nome",
+    "app.contact.form.email": "e-mail",
+    "app.contact.form.subject": "assunto (opcional)",
+    "app.contact.form.message": "mensagem",
+    "app.contact.form.send": "enviar mensagem",
+    "app.contact.form.sending": "enviando…",
+    "app.contact.form.sent": "Mensagem enviada! Respondo em breve.",
+    "app.contact.form.error": "Não foi possível enviar agora. Tente de novo ou use o e-mail ao lado.",
+    "app.contact.form.captcha": "Resolva a verificação anti-robô para enviar.",
+    "app.contact.form.invalid": "Preencha nome, um e-mail válido e uma mensagem com pelo menos 10 caracteres.",
+    "app.status.maintenance": "manutenção ativa",
+    "app.status.maintenance_hint": "Modo manutenção ligado: visitantes veem a página de manutenção e só você (logado no painel) vê o site. Clique para gerenciar."
   },
   "en": {
     "app.menu.about": "About",
@@ -187,6 +200,19 @@
     "app.palette.hint_mobile": "Tap >_ in the status bar to open the command palette.",
     "app.palette.try": "Try it",
     "app.palette.dismiss": "Don't show again",
-    "app.palette.close": "Close"
+    "app.palette.close": "Close",
+    "app.contact.form.title": "Send a message",
+    "app.contact.form.name": "name",
+    "app.contact.form.email": "email",
+    "app.contact.form.subject": "subject (optional)",
+    "app.contact.form.message": "message",
+    "app.contact.form.send": "send message",
+    "app.contact.form.sending": "sending…",
+    "app.contact.form.sent": "Message sent! I'll get back to you soon.",
+    "app.contact.form.error": "Couldn't send right now. Try again or use the email on the side.",
+    "app.contact.form.captcha": "Complete the anti-bot check to send.",
+    "app.contact.form.invalid": "Fill in your name, a valid email and a message of at least 10 characters.",
+    "app.status.maintenance": "maintenance on",
+    "app.status.maintenance_hint": "Maintenance mode is on: visitors see the maintenance page and only you (logged in) can see the site. Click to manage."
   }
 }
