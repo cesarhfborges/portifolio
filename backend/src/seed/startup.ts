@@ -10,4 +10,6 @@ export async function runStartupTasks(app: App): Promise<void> {
     if (!result.skipped) app.log.info({ counts: result.counts }, 'Banco vazio: conteúdo inicial importado');
   }
   await ensureAdmin(app.prisma, env, app.log);
+  // configurações (rate limit, sitemap, SEO...) em memória a partir do banco
+  await app.settings.reload();
 }

@@ -2,7 +2,6 @@ import fp from 'fastify-plugin';
 import helmet from '@fastify/helmet';
 import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
-import rateLimit from '@fastify/rate-limit';
 import { env } from '../config/env.js';
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -22,8 +21,8 @@ function originOf(value: string | undefined): string | null {
  *  - CORS com allowlist exata (sem curingas) e credentials;
  *  - checagem de Origin/Referer em todo método de escrita (bloqueia formulários
  *    e scripts de outros sites mesmo quando o navegador não faz preflight);
- *  - headers de segurança (helmet) e rate limit global.
- * CSRF e sessão por cookie entram na Fase 6, sobre esta base.
+ *  - headers de segurança (helmet).
+ * Rate limit (configurável no painel) fica em rate-limit.ts; sessão e CSRF em auth.ts.
  */
 export default fp(
   async (app) => {
@@ -43,17 +42,11 @@ export default fp(
       credentials: true,
       methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
       allowedHeaders: ['Content-Type', 'X-XSRF-TOKEN'],
+      exposedHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset', 'Retry-After'],
       maxAge: 600,
     });
 
     await app.register(cookie, { secret: env.SESSION_SECRET });
-
-    await app.register(rateLimit, {
-      global: true,
-      max: 300,
-      timeWindow: '1 minute',
-      allowList: (req) => req.url === '/api/health',
-    });
 
     app.addHook('onRequest', async (req, reply) => {
       if (!UNSAFE_METHODS.has(req.method)) return;

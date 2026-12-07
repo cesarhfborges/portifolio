@@ -29,7 +29,6 @@ const schema = z.object({
   SESSION_SECRET: secret('SESSION_SECRET'),
   CSRF_SECRET: secret('CSRF_SECRET'),
   ANALYTICS_SALT: secret('ANALYTICS_SALT'),
-  TOTP_ENCRYPTION_KEY: secret('TOTP_ENCRYPTION_KEY'),
 
   SESSION_COOKIE_NAME: z.string().default('__Host-sid'),
   SESSION_TTL_HOURS: z.coerce.number().positive().default(12),
@@ -63,6 +62,9 @@ const schema = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
   SEED_ON_EMPTY_DB: bool.default(true),
+
+  /** Swagger em /api/docs (dev e produção). */
+  API_DOCS_ENABLED: bool.default(true),
 });
 
 export type Env = z.infer<typeof schema>;

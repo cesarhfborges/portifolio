@@ -6,8 +6,14 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
  * revalida (edições do admin aparecem na hora), mas recebe 304 sem corpo quando
  * nada mudou.
  */
-export function sendCached(req: FastifyRequest, reply: FastifyReply, payload: unknown) {
-  const body = JSON.stringify(payload);
+export function sendCached(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  payload: unknown,
+  /** para texto puro (ex.: XML): o payload já é a string final */
+  contentType = 'application/json; charset=utf-8',
+) {
+  const body = typeof payload === 'string' && !contentType.startsWith('application/json') ? payload : JSON.stringify(payload);
   const etag = `"${createHash('sha1').update(body).digest('base64url')}"`;
 
   reply.header('ETag', etag).header('Cache-Control', 'no-cache').header('Vary', 'Accept-Encoding');
@@ -15,5 +21,5 @@ export function sendCached(req: FastifyRequest, reply: FastifyReply, payload: un
   if (req.headers['if-none-match'] === etag) {
     return reply.code(304).send();
   }
-  return reply.type('application/json; charset=utf-8').send(body);
+  return reply.type(contentType).send(body);
 }

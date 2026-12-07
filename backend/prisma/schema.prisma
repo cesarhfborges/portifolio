@@ -30,11 +30,6 @@ model User {
   email         String    @unique
   name          String
   passwordHash  String
-  /// segredo TOTP criptografado (AES-256-GCM); null = 2FA desativado
-  totpSecret    String?
-  totpEnabled   Boolean   @default(false)
-  /// hashes dos recovery codes ainda não usados
-  recoveryCodes String[]  @default([])
   failedLogins  Int       @default(0)
   lockedUntil   DateTime?
   lastLoginAt   DateTime?
@@ -52,8 +47,6 @@ model Session {
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// SHA-256 do token opaco do cookie (o token em si nunca é salvo)
   tokenHash        String    @unique
-  /// login com senha ok, aguardando o código TOTP
-  twoFactorPending Boolean   @default(false)
   ip               String?
   userAgent        String?
   createdAt        DateTime  @default(now())
@@ -74,8 +67,6 @@ enum AuditAction {
   LOGIN_FAILED
   LOGOUT
   PASSWORD_CHANGE
-  TWO_FACTOR_ENABLE
-  TWO_FACTOR_DISABLE
   SESSION_REVOKE
   IMPORT
   EXPORT
