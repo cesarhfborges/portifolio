@@ -13,6 +13,26 @@
 
 A modern, responsive, and customizable portfolio website built with Angular 19. Perfect for developers looking to showcase their work, skills, and professional journey.
 
+## 🧑‍💻 Desenvolvimento local (Docker)
+
+```bash
+cp backend/.env.example backend/.env          # uma vez; o .env não vai para o git
+docker compose -f docker-compose.dev.yml up --build
+```
+
+| O quê | Endereço |
+|---|---|
+| Site | http://localhost:8080 |
+| Painel | http://localhost:8080/admin |
+| API (Swagger) | http://localhost:8080/api/docs |
+
+**Login do painel em dev** (criado pelo `backend/.env.example`; só vale localmente):
+
+- E-mail: `admin@teste.local`
+- Senha: `admin123456`
+
+> Em produção o admin inicial vem do Coolify (`SERVICE_USER_ADMIN` / `SERVICE_PASSWORD_ADMIN`), nunca destes valores.
+
 ## 🌟 Features
 
 - 📱 Fully Responsive Design
