@@ -26,3 +26,17 @@
         animation: none;
     }
 }
+
+/* área do gráfico: cresce até a altura do card (que estica até o vizinho mais alto da linha);
+   o conteúdo fica absoluto para o Chart.js medir a área sem empurrar o card */
+.chart-box {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+.chart-box > canvas,
+.chart-box > p-skeleton,
+.chart-box > div {
+    position: absolute;
+    inset: 0;
+}

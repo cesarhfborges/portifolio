@@ -81,23 +81,35 @@
         }
     </div>
 
+    <div class="card mb-0! relative flex flex-col enter" style="animation-delay: 150ms">
+        <ng-container *ngTemplateOutlet="busyOverlay" />
+        <div class="font-semibold text-xl mb-4">Acessos {{ days() > 120 ? 'por semana' : 'por dia' }}</div>
+        <div class="chart-box min-h-80">
+            @if (trafficChart(); as c) {
+            <canvas appChart="line" [data]="c.data" [options]="c.options" [replay]="replayKey()"></canvas>
+            } @else {
+            <p-skeleton height="100%" />
+            }
+        </div>
+    </div>
+
     <!-- ===== Tráfego ===== -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
-        <div class="card mb-0! xl:col-span-8 relative enter" style="animation-delay: 150ms">
+        <!-- ===== Mapa ===== -->
+        <div class="card mb-0! xl:col-span-8 relative flex flex-col enter" style="animation-delay: 250ms">
             <ng-container *ngTemplateOutlet="busyOverlay" />
-            <div class="font-semibold text-xl mb-4">Acessos {{ days() > 120 ? 'por semana' : 'por dia' }}</div>
-            <div class="h-80 relative">
-                @if (trafficChart(); as c) {
-                <canvas appChart="line" [data]="c.data" [options]="c.options" [replay]="replayKey()"></canvas>
-                } @else {
-                <p-skeleton height="100%" />
-                }
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="font-semibold text-xl">Acessos pelo mundo</div>
+                <small class="text-muted-color">Cada arco liga o país do visitante ao servidor · arraste para girar</small>
+            </div>
+            <div class="mt-4">
+                <app-traffic-globe [countries]="report()?.countries ?? []" />
             </div>
         </div>
-        <div class="card mb-0! xl:col-span-4 relative enter" style="animation-delay: 200ms">
+        <div class="card mb-0! xl:col-span-4 relative flex flex-col enter" style="animation-delay: 200ms">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl mb-4">Dispositivos</div>
-            <div class="h-80 relative">
+            <div class="chart-box min-h-80">
                 @if (report()) {
                 <canvas appChart="doughnut" [data]="devicesChart().data" [options]="devicesChart().options" [replay]="replayKey()"></canvas>
                 } @else {
@@ -107,25 +119,13 @@
         </div>
     </div>
 
-    <!-- ===== Mapa ===== -->
-    <div class="card mb-0! relative enter" style="animation-delay: 250ms">
-        <ng-container *ngTemplateOutlet="busyOverlay" />
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-            <div class="font-semibold text-xl">Acessos pelo mundo</div>
-            <small class="text-muted-color">Cada arco liga o país do visitante ao servidor · arraste para girar</small>
-        </div>
-        <div class="mt-4">
-            <app-traffic-globe [countries]="report()?.countries ?? []" />
-        </div>
-    </div>
-
     <!-- ===== Uso do site ===== -->
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        <div class="card mb-0! relative enter" style="animation-delay: 300ms">
+        <div class="card mb-0! relative flex flex-col enter" style="animation-delay: 300ms">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl">Seções mais vistas</div>
             <small class="text-muted-color">Quantos visitantes chegaram a ver cada seção</small>
-            <div class="h-80 mt-4 relative">
+            <div class="chart-box mt-4 min-h-80">
                 @if (report()) {
                 <canvas appChart="bar" [data]="sectionsChart().data" [options]="sectionsChart().options" [replay]="replayKey()"></canvas>
                 } @else {
@@ -133,7 +133,7 @@
                 }
             </div>
         </div>
-        <div class="card mb-0! relative enter" style="animation-delay: 340ms">
+        <div class="card mb-0! relative flex flex-col enter" style="animation-delay: 340ms">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl">O que mais clicam</div>
             <small class="text-muted-color">Currículo, redes sociais, contato, menu e paleta de comandos</small>
@@ -154,11 +154,11 @@
 
     <!-- ===== Quando acessam ===== -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
-        <div class="card mb-0! xl:col-span-8 relative enter" style="animation-delay: 380ms">
+        <div class="card mb-0! xl:col-span-8 relative flex flex-col enter" style="animation-delay: 380ms">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl">Horário dos acessos</div>
             <small class="text-muted-color">Visualizações por hora do dia (horário de Brasília)</small>
-            <div class="h-64 mt-4 relative">
+            <div class="chart-box mt-4 min-h-64">
                 @if (report()) {
                 <canvas appChart="bar" [data]="hoursChart().data" [options]="hoursChart().options" [replay]="replayKey()"></canvas>
                 } @else {
@@ -166,11 +166,11 @@
                 }
             </div>
         </div>
-        <div class="card mb-0! xl:col-span-4 relative enter" style="animation-delay: 420ms">
+        <div class="card mb-0! xl:col-span-4 relative flex flex-col enter" style="animation-delay: 420ms">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl">Dia da semana</div>
             <small class="text-muted-color">Visitantes por dia da semana</small>
-            <div class="h-64 mt-4 relative">
+            <div class="chart-box mt-4 min-h-64">
                 @if (report()) {
                 <canvas appChart="bar" [data]="weekdayChart().data" [options]="weekdayChart().options" [replay]="replayKey()"></canvas>
                 } @else {
@@ -183,7 +183,7 @@
     <!-- ===== De onde vêm ===== -->
     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
         @for (list of [{ title: 'Origem do tráfego', hint: 'Site de onde vieram ou utm_source do link', items: referrers() }, { title: 'Países', hint: 'Pela Cloudflare (só em produção)', items: countries() }]; track list.title; let li = $index) {
-        <div class="card mb-0! relative enter" [style.animation-delay.ms]="460 + li * 40">
+        <div class="card mb-0! relative flex flex-col enter" [style.animation-delay.ms]="460 + li * 40">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl">{{ list.title }}</div>
             <small class="text-muted-color">{{ list.hint }}</small>
@@ -202,13 +202,13 @@
         </div>
         } @for (d of [{ title: 'Idioma do site', hint: 'Idioma em que o site foi visto', chart: localesChart() }, { title: 'Navegadores', hint: '', chart: browsersChart() }, { title: 'Sistemas', hint: '', chart: osChart() }]; track d.title; let di =
         $index) {
-        <div class="card mb-0! relative enter" [style.animation-delay.ms]="540 + di * 40">
+        <div class="card mb-0! relative flex flex-col enter" [style.animation-delay.ms]="540 + di * 40">
             <ng-container *ngTemplateOutlet="busyOverlay" />
             <div class="font-semibold text-xl">{{ d.title }}</div>
             @if (d.hint) {
             <small class="text-muted-color">{{ d.hint }}</small>
             }
-            <div class="h-64 mt-4 relative">
+            <div class="chart-box mt-4 min-h-64">
                 @if (report()) {
                 <canvas appChart="doughnut" [data]="d.chart.data" [options]="d.chart.options" [replay]="replayKey()"></canvas>
                 } @else {
@@ -241,9 +241,9 @@
 
     <!-- ===== Conteúdo e atividade ===== -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
-        <div class="card mb-0! xl:col-span-5 enter" style="animation-delay: 700ms">
+        <div class="card mb-0! xl:col-span-5 flex flex-col enter" style="animation-delay: 700ms">
             <div class="font-semibold text-xl mb-4">Conteúdo do site</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 auto-rows-fr flex-1 gap-3">
                 @for (c of cards; track c.key) {
                 <a [routerLink]="c.link" class="flex items-center gap-3 rounded-border border border-surface p-3 no-underline hover:bg-emphasis transition-colors">
                     <i class="pi text-primary" [class]="c.icon"></i>
