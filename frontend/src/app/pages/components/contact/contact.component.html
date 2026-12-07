@@ -37,6 +37,7 @@
           <button
             type="button"
             class="channel__action"
+            data-track="copy-email"
             [class.channel__action--done]="copied()"
             [attr.aria-label]="'app.contact.copy' | translate"
             [attr.title]="'app.contact.copy' | translate"
@@ -160,7 +161,7 @@
           } @else {
             <span></span>
           }
-          <button type="submit" class="cf-submit" [disabled]="formState() === 'sending'">
+          <button type="submit" class="cf-submit" data-track="form-send" [disabled]="formState() === 'sending'">
             <fa-icon [icon]="faPaperPlane"></fa-icon>
             {{ (formState() === 'sending' ? 'app.contact.form.sending' : 'app.contact.form.send') | translate }}
           </button>

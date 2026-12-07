@@ -360,6 +360,12 @@ model AnalyticsEvent {
   locale       String?
   /// mobile | tablet | desktop
   device       String?
+  /// navegador sem versão (Chrome, Safari…)
+  browser      String?
+  /// sistema operacional (Android, iOS, Windows…)
+  os           String?
+  /// país ISO-3166 (cabeçalho CF-IPCountry da Cloudflare)
+  country      String?
   /// hash diário de IP + user agent + salt (identifica visitante único no dia, sem cookie)
   visitorHash  String
   createdAt    DateTime           @default(now())

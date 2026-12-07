@@ -21,6 +21,7 @@
       <button
         type="button"
         class="status-item status-item--button status-item--palette inline-flex"
+        data-track="palette"
         [attr.title]="'app.palette.open' | translate"
         [attr.aria-label]="'app.palette.open' | translate"
         (click)="workspace.openPalette()"
@@ -44,6 +45,7 @@
       type="button"
       class="status-item status-item--button inline-flex"
       [attr.title]="'app.status.switch_lang' | translate"
+      data-track="lang"
       (click)="toggleLang()"
     >{{ translation.currentLang }}</button>
     <button

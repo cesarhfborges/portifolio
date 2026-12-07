@@ -7,6 +7,7 @@ import {faArrowUp, faCopy, faEnvelope, faFileLines, faLanguage} from '@fortaweso
 import {faGithub, faLinkedin} from '@fortawesome/free-brands-svg-icons';
 import {WorkspaceService} from '../../services/workspace.service';
 import {TranslationService} from '../../services/translation.service';
+import {AnalyticsService} from '../../../core/analytics/analytics.service';
 import {PortfolioStore} from '../../../core/state/portfolio.store';
 
 export interface PaletteCommand {
@@ -57,6 +58,7 @@ export class CommandPaletteComponent {
   private readonly translation = inject(TranslationService);
   private readonly translate = inject(TranslateService);
   private readonly store = inject(PortfolioStore);
+  private readonly analytics = inject(AnalyticsService);
 
   @ViewChild('input') private inputRef?: ElementRef<HTMLInputElement>;
   @ViewChild('list') private listRef?: ElementRef<HTMLElement>;
@@ -133,6 +135,7 @@ export class CommandPaletteComponent {
 
   execute(cmd: PaletteCommand): void {
     this.close();
+    this.analytics.track(`palette:${cmd.id}`);
     cmd.run();
   }
 

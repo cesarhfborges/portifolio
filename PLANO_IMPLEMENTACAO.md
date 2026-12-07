@@ -219,7 +219,7 @@ O seed é **idempotente** (upsert) e só roda automaticamente se o banco estiver
 - `ui-strings` (listar por chave com pt/en lado a lado, destacar faltantes, editar em lote), `locales`.
 - `media` (upload multipart, listar, editar alt, excluir com verificação de uso).
 - `messages` (listar/filtrar, marcar lida/arquivada/spam, excluir, exportar CSV).
-- `analytics/summary?range=7d|30d|90d`.
+- `analytics?days=1..730` — totais vs. período anterior, série diária, horas, seções, cliques, origem, países, dispositivos, navegadores, sistemas, idiomas e "ao vivo" (5 min). Dev: `npm run analytics:demo` gera dados fictícios (`-- --clear` apaga).
 - `audit-logs` (paginado, filtros).
 - `account` (trocar senha, ativar/desativar 2FA com QR code, gerar recovery codes), `sessions` (listar/revogar).
 - `backup/export` (JSON com todo o conteúdo + manifest de mídias) e `backup/import` (com dry-run).

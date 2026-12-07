@@ -53,7 +53,7 @@
             [class.lang-option--active]="isCurrentLang(lang.value)"
             [attr.aria-pressed]="isCurrentLang(lang.value)"
             [attr.title]="lang.label"
-            (click)="setLang(lang.value)"
+            [attr.data-track]="'lang-' + lang.value" (click)="setLang(lang.value)"
           >{{ lang.code | uppercase }}</button>
           @if (!last) {
             <span class="lang-sep" aria-hidden="true">|</span>
@@ -122,7 +122,7 @@
           [class.lang-option--active]="isCurrentLang(lang.value)"
           [attr.aria-pressed]="isCurrentLang(lang.value)"
           [attr.tabindex]="isMenuOpen ? null : -1"
-          (click)="setLang(lang.value)"
+          [attr.data-track]="'lang-' + lang.value" (click)="setLang(lang.value)"
         >{{ lang.label }}</button>
         @if (!last) {
           <span class="lang-sep" aria-hidden="true">|</span>

@@ -1,0 +1,202 @@
+<div class="flex flex-col gap-8">
+    <!-- ===== Cabeçalho ===== -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold m-0">Olá, {{ auth.user()?.name }}</h1>
+            <p class="text-muted-color mt-1 mb-0">
+                Acessos ao site
+                @if (report(); as r) {
+                    de {{ r.range.from | date: 'dd/MM/yyyy' }} a {{ r.range.to | date: 'dd/MM/yyyy' }}
+                }
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            @if (report(); as r) {
+                <span class="inline-flex items-center gap-2 rounded-full border border-surface px-3 py-1.5 text-sm" pTooltip="Visitantes nos últimos 5 minutos · visualizações nos últimos 30" tooltipPosition="bottom">
+                    <span class="relative flex h-2.5 w-2.5">
+                        @if (r.live.visitors) {
+                            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
+                        }
+                        <span class="relative inline-flex h-2.5 w-2.5 rounded-full" [class]="r.live.visitors ? 'bg-green-500' : 'bg-surface-400'"></span>
+                    </span>
+                    <strong>{{ r.live.visitors }}</strong> agora · {{ r.live.pageviews30m }} em 30 min
+                </span>
+            }
+            <p-selectbutton [options]="periods" optionLabel="label" optionValue="value" [ngModel]="days()" (ngModelChange)="setPeriod($event)" [allowEmpty]="false" ariaLabel="Período" />
+            <p-button icon="pi pi-refresh" [rounded]="true" [text]="true" severity="secondary" [loading]="loading()" (onClick)="loadReport()" ariaLabel="Atualizar" pTooltip="Atualizar" tooltipPosition="bottom" />
+        </div>
+    </div>
+
+    @if (report()?.settings?.enabled === false) {
+        <p-message severity="warn" icon="pi pi-exclamation-triangle">
+            A coleta de métricas está desligada: os números abaixo não estão sendo atualizados.
+            <a routerLink="/settings" class="font-semibold underline ml-1">Ligar em Configurações</a>
+        </p-message>
+    }
+    @if (empty()) {
+        <p-message severity="info" icon="pi pi-info-circle" text="Ainda não há acessos neste período. Os gráficos se preenchem conforme o site é visitado (visitas suas, logado no painel, não contam)." />
+    }
+
+    <!-- ===== Indicadores ===== -->
+    <div class="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-4">
+        @for (k of kpis(); track k.label) {
+            <div class="card mb-0! p-4!">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-muted-color text-sm font-medium" [pTooltip]="k.hint" tooltipPosition="top">{{ k.label }}</span>
+                    <span class="flex items-center justify-center w-8 h-8 rounded-border bg-primary-50 dark:bg-primary-400/10"><i class="pi text-primary text-sm" [class]="k.icon"></i></span>
+                </div>
+                <div class="text-2xl font-semibold mt-2">{{ k.decimals ? (k.value | number: '1.2-2') : (k.value | number) }}</div>
+                @let d = delta(k.value, k.prev);
+                <div class="text-xs mt-1" [class]="d === null ? 'text-muted-color' : d > 0 ? 'text-green-600 dark:text-green-400' : d < 0 ? 'text-red-500' : 'text-muted-color'">
+                    @if (d === null) { novo no período } @else {
+                        <i class="pi text-[0.65rem]" [class]="d > 0 ? 'pi-arrow-up' : d < 0 ? 'pi-arrow-down' : 'pi-minus'"></i>
+                        {{ d > 0 ? '+' : '' }}{{ d }}% <span class="text-muted-color">vs. período anterior</span>
+                    }
+                </div>
+            </div>
+        } @empty {
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+                <div class="card mb-0! p-4!"><p-skeleton height="4.5rem" /></div>
+            }
+        }
+    </div>
+
+    <!-- ===== Tráfego ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div class="card mb-0! xl:col-span-8">
+            <div class="font-semibold text-xl mb-4">Acessos {{ days() > 120 ? 'por semana' : 'por dia' }}</div>
+            <div class="h-80">
+                @if (trafficChart(); as c) {
+                    <p-chart type="line" [data]="c.data" [options]="c.options" height="100%" />
+                } @else {
+                    <p-skeleton height="100%" />
+                }
+            </div>
+        </div>
+        <div class="card mb-0! xl:col-span-4">
+            <div class="font-semibold text-xl mb-4">Dispositivos</div>
+            <div class="h-80"><p-chart type="doughnut" [data]="devicesChart().data" [options]="devicesChart().options" height="100%" /></div>
+        </div>
+    </div>
+
+    <!-- ===== Uso do site ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <div class="card mb-0!">
+            <div class="font-semibold text-xl">Seções mais vistas</div>
+            <small class="text-muted-color">Quantos visitantes chegaram a ver cada seção</small>
+            <div class="h-80 mt-4"><p-chart type="bar" [data]="sectionsChart().data" [options]="sectionsChart().options" height="100%" /></div>
+        </div>
+        <div class="card mb-0!">
+            <div class="font-semibold text-xl">O que mais clicam</div>
+            <small class="text-muted-color">Currículo, redes sociais, contato, menu e paleta de comandos</small>
+            <ul class="list-none p-0 m-0 mt-4 flex flex-col gap-3">
+                @for (c of clicks(); track c.label) {
+                    <li>
+                        <div class="flex justify-between gap-3 text-sm mb-1"><span class="truncate">{{ c.label }}</span><span class="font-medium">{{ c.count | number }}</span></div>
+                        <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden"><div class="h-full rounded-full bg-primary" [style.width.%]="c.pct"></div></div>
+                    </li>
+                } @empty {
+                    <li class="text-muted-color py-6 text-center">Nenhum clique no período.</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== Quando acessam ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div class="card mb-0! xl:col-span-8">
+            <div class="font-semibold text-xl">Horário dos acessos</div>
+            <small class="text-muted-color">Visualizações por hora do dia (horário de Brasília)</small>
+            <div class="h-64 mt-4"><p-chart type="bar" [data]="hoursChart().data" [options]="hoursChart().options" height="100%" /></div>
+        </div>
+        <div class="card mb-0! xl:col-span-4">
+            <div class="font-semibold text-xl">Dia da semana</div>
+            <small class="text-muted-color">Visitantes por dia da semana</small>
+            <div class="h-64 mt-4"><p-chart type="bar" [data]="weekdayChart().data" [options]="weekdayChart().options" height="100%" /></div>
+        </div>
+    </div>
+
+    <!-- ===== De onde vêm ===== -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+        @for (list of [{ title: 'Origem do tráfego', hint: 'Site de onde vieram ou utm_source do link', items: referrers() }, { title: 'Países', hint: 'Pela Cloudflare (só em produção)', items: countries() }]; track list.title) {
+            <div class="card mb-0!">
+                <div class="font-semibold text-xl">{{ list.title }}</div>
+                <small class="text-muted-color">{{ list.hint }}</small>
+                <ul class="list-none p-0 m-0 mt-4 flex flex-col gap-3">
+                    @for (r of list.items; track r.label) {
+                        <li>
+                            <div class="flex justify-between gap-3 text-sm mb-1"><span class="truncate">{{ r.label }}</span><span class="text-muted-color">{{ r.count | number }} · {{ r.pct }}%</span></div>
+                            <div class="h-2 rounded-full bg-surface-100 dark:bg-surface-800 overflow-hidden"><div class="h-full rounded-full bg-indigo-500" [style.width.%]="r.pct"></div></div>
+                        </li>
+                    } @empty {
+                        <li class="text-muted-color py-6 text-center">Sem dados no período.</li>
+                    }
+                </ul>
+            </div>
+        }
+        <div class="card mb-0!">
+            <div class="font-semibold text-xl">Idioma do site</div>
+            <small class="text-muted-color">Idioma em que o site foi visto</small>
+            <div class="h-64 mt-4"><p-chart type="doughnut" [data]="localesChart().data" [options]="localesChart().options" height="100%" /></div>
+        </div>
+        <div class="card mb-0!">
+            <div class="font-semibold text-xl">Navegadores</div>
+            <div class="h-64 mt-4"><p-chart type="doughnut" [data]="browsersChart().data" [options]="browsersChart().options" height="100%" /></div>
+        </div>
+        <div class="card mb-0!">
+            <div class="font-semibold text-xl">Sistemas</div>
+            <div class="h-64 mt-4"><p-chart type="doughnut" [data]="osChart().data" [options]="osChart().options" height="100%" /></div>
+        </div>
+        <a routerLink="/messages" class="card mb-0! flex flex-col justify-between gap-4 no-underline hover:shadow-md transition-shadow">
+            <div class="font-semibold text-xl text-color">Caixa de entrada</div>
+            <div class="flex items-end justify-between">
+                <div>
+                    <div class="text-4xl font-semibold text-color">{{ data()?.unreadMessages ?? '…' }}</div>
+                    <div class="text-muted-color">mensagens não lidas</div>
+                </div>
+                <i class="pi pi-inbox text-4xl! text-primary"></i>
+            </div>
+            <div class="text-sm text-muted-color">
+                @if (data()?.blockedIps) {
+                    <i class="pi pi-shield text-orange-500 mr-1"></i>{{ data()!.blockedIps }} IP(s) bloqueado(s) pelo rate limit agora
+                } @else {
+                    <i class="pi pi-shield text-green-500 mr-1"></i>Nenhum IP bloqueado agora
+                }
+            </div>
+        </a>
+    </div>
+
+    <!-- ===== Conteúdo e atividade ===== -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div class="card mb-0! xl:col-span-5">
+            <div class="font-semibold text-xl mb-4">Conteúdo do site</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-3">
+                @for (c of cards; track c.key) {
+                    <a [routerLink]="c.link" class="flex items-center gap-3 rounded-border border border-surface p-3 no-underline hover:bg-emphasis transition-colors">
+                        <i class="pi text-primary" [class]="c.icon"></i>
+                        <span class="text-muted-color text-sm flex-1 truncate">{{ c.label }}</span>
+                        <span class="font-semibold text-color">{{ data()?.counts?.[c.key] ?? '…' }}</span>
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="card mb-0! xl:col-span-7">
+            <div class="flex items-center justify-between mb-4">
+                <div class="font-semibold text-xl">Atividade recente no painel</div>
+                <a routerLink="/audit" class="text-primary font-medium">Ver tudo</a>
+            </div>
+            <ul class="list-none p-0 m-0">
+                @for (a of data()?.recentActivity ?? []; track a.id) {
+                    <li class="flex flex-wrap items-center gap-3 py-2.5 border-b border-surface last:border-0">
+                        <p-tag [value]="a.action" severity="secondary" styleClass="font-mono" />
+                        <span>{{ a.entity }}</span>
+                        <span class="text-muted-color">por {{ a.user?.name ?? 'sistema' }}</span>
+                        <span class="ml-auto text-sm text-muted-color">{{ a.createdAt | date: 'dd/MM HH:mm' }}</span>
+                    </li>
+                } @empty {
+                    <li class="py-3 text-muted-color">{{ data() ? 'Nada ainda.' : 'Carregando…' }}</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

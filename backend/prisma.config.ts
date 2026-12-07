@@ -1,8 +1,9 @@
 import { config } from 'dotenv';
 import { defineConfig } from 'prisma/config';
 
-// Mesmo carregamento do app: .env.<NODE_ENV> sem sobrescrever o que já veio do ambiente (Coolify).
-config({ path: `.env.${process.env['NODE_ENV'] ?? 'development'}`, quiet: true });
+// Mesmo carregamento do app: só em dev lê backend/.env (sem sobrescrever o ambiente).
+// Em produção a URL vem apenas do Environment do Coolify.
+if (process.env['NODE_ENV'] !== 'production') config({ path: '.env', quiet: true });
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',

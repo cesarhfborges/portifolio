@@ -435,6 +435,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registra um evento de analytics (visualização, seção vista, clique)
+         * @description Sem cookies. Ignorado (204 sem gravar) com analytics desligado, Do Not Track/GPC (se configurado), robôs e para quem está logado no painel.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        type: "PAGEVIEW" | "SECTION_VIEW" | "CLICK";
+                        /** Format: starts_with */
+                        path: string;
+                        target?: string;
+                        referrer?: string;
+                        locale?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -4280,6 +4329,118 @@ export interface paths {
                 };
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relatório de acessos do período (com comparação ao período anterior) */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            range: {
+                                from: string;
+                                to: string;
+                                days: number;
+                            };
+                            totals: {
+                                pageviews: number;
+                                visitors: number;
+                                pagesPerVisit: number;
+                                clicks: number;
+                                sectionViews: number;
+                                messages: number;
+                            };
+                            previous: {
+                                pageviews: number;
+                                visitors: number;
+                                pagesPerVisit: number;
+                                clicks: number;
+                                sectionViews: number;
+                                messages: number;
+                            };
+                            series: {
+                                date: string;
+                                pageviews: number;
+                                visitors: number;
+                                clicks: number;
+                            }[];
+                            hours: number[];
+                            sections: {
+                                key: string;
+                                count: number;
+                            }[];
+                            clicks: {
+                                key: string;
+                                count: number;
+                            }[];
+                            referrers: {
+                                key: string;
+                                count: number;
+                            }[];
+                            paths: {
+                                key: string;
+                                count: number;
+                            }[];
+                            devices: {
+                                key: string;
+                                count: number;
+                            }[];
+                            browsers: {
+                                key: string;
+                                count: number;
+                            }[];
+                            os: {
+                                key: string;
+                                count: number;
+                            }[];
+                            countries: {
+                                key: string;
+                                count: number;
+                            }[];
+                            locales: {
+                                key: string;
+                                count: number;
+                            }[];
+                            live: {
+                                visitors: number;
+                                pageviews30m: number;
+                            };
+                            settings: {
+                                enabled: boolean;
+                                retentionDays: number;
+                                respectDoNotTrack: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;

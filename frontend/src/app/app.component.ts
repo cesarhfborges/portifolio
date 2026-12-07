@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, effect, inject} from '@angular/core';
+import {AnalyticsService} from './core/analytics/analytics.service';
 import {PortfolioStore} from './core/state/portfolio.store';
 
 @Component({
@@ -9,6 +10,14 @@ import {PortfolioStore} from './core/state/portfolio.store';
 })
 export class AppComponent {
   readonly store = inject(PortfolioStore);
+  private readonly analytics = inject(AnalyticsService);
+
+  constructor() {
+    // analytics só com o site no ar (nem tela de erro nem manutenção)
+    effect(() => {
+      if (this.store.status() === 'ready') this.analytics.start();
+    });
+  }
 
   /** Recursos ligados/desligados no painel (padrão: ligados). */
   readonly paletteEnabled = computed(() =>
