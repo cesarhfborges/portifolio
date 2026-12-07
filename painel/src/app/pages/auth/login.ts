@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -7,12 +7,14 @@ import { PasswordModule } from 'primeng/password';
 import { MessageModule } from 'primeng/message';
 import { AppFloatingConfigurator } from '../../layout/component/app.floatingconfigurator';
 import { Auth } from '../../core/auth/auth';
-import { errorMessage } from '../../core/api/api';
+import { Api, errorMessage } from '../../core/api/api';
+import type { PublicSite } from '../../core/api/types';
+import { Turnstile } from '../../core/ui/turnstile';
 
 @Component({
     selector: 'app-login',
     standalone: true,
-    imports: [ButtonModule, InputTextModule, PasswordModule, FormsModule, MessageModule, AppFloatingConfigurator],
+    imports: [ButtonModule, InputTextModule, PasswordModule, FormsModule, MessageModule, AppFloatingConfigurator, Turnstile],
     template: `
         <app-floating-configurator />
         <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-screen overflow-hidden">
@@ -32,11 +34,17 @@ import { errorMessage } from '../../core/api/api';
                             <label for="password" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Senha</label>
                             <p-password inputId="password" name="password" autocomplete="current-password" [(ngModel)]="password" placeholder="Senha" [toggleMask]="true" styleClass="mb-6" [fluid]="true" [feedback]="false" required />
 
+                            @if (site()?.turnstile?.login; as ts) {
+                                <div class="mb-6 flex justify-center">
+                                    <app-turnstile [siteKey]="ts.siteKey" [action]="ts.action" (token)="captcha.set($event)" (failed)="error.set($event)" />
+                                </div>
+                            }
+
                             @if (error()) {
                                 <p-message severity="error" styleClass="mb-6" [text]="error()!" />
                             }
 
-                            <p-button type="submit" label="Entrar" styleClass="w-full" [loading]="busy()" [disabled]="!email || !password" />
+                            <p-button type="submit" label="Entrar" styleClass="w-full" [loading]="busy()" [disabled]="!email || !password || (!!site()?.turnstile?.login && !captcha())" />
                         </div>
                     </form>
                 </div>
@@ -44,8 +52,9 @@ import { errorMessage } from '../../core/api/api';
         </div>
     `
 })
-export class Login {
+export class Login implements OnInit {
     private readonly auth = inject(Auth);
+    private readonly api = inject(Api);
     private readonly router = inject(Router);
 
     /** destino guardado pelo guard (?next=/...) */
@@ -55,6 +64,18 @@ export class Login {
     password = '';
     readonly busy = signal(false);
     readonly error = signal<string | null>(null);
+    /** configuração pública (Turnstile do login, quando ligado no painel) */
+    readonly site = signal<PublicSite | null>(null);
+    readonly captcha = signal<string | null>(null);
+    private readonly turnstile = viewChild(Turnstile);
+
+    async ngOnInit(): Promise<void> {
+        try {
+            this.site.set(await this.api.get('/api/public/site'));
+        } catch {
+            // sem a configuração pública o login segue; a API recusa se o Turnstile for obrigatório
+        }
+    }
 
     async submit(): Promise<void> {
         if (!this.email || !this.password || this.busy()) return;
@@ -62,7 +83,7 @@ export class Login {
         this.error.set(null);
 
         try {
-            await this.auth.login(this.email.trim(), this.password);
+            await this.auth.login(this.email.trim(), this.password, this.captcha() ?? undefined);
             const next = this.next();
 
             await this.router.navigateByUrl(next?.startsWith('/') && !next.startsWith('//') ? next : '/');
@@ -71,6 +92,7 @@ export class Login {
             this.password = '';
         } finally {
             this.busy.set(false);
+            this.turnstile()?.reset(); // token é de uso único
         }
     }
 }

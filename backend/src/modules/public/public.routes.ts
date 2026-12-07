@@ -3,6 +3,8 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { DEFAULT_LOCALE, LOCALES } from '../../lib/localized.js';
 import { sendCached } from '../../lib/http-cache.js';
+import { TURNSTILE_ACTIONS } from '../integrations/integrations.schemas.js';
+import { turnstilePublic } from '../integrations/integrations.routes.js';
 import { getPublicContent, getSeo, getUiStrings } from './public.service.js';
 
 const localeParam = z.enum(LOCALES);
@@ -44,7 +46,28 @@ export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
       const content = await getPublicContent(app.prisma);
       if (!content.profile) return reply.serviceUnavailable('Conteúdo ainda não configurado');
       reply.header('Cache-Control', 'private, no-cache');
-      return sendCached(req, reply, { ...content, maintenance }, undefined, false);
+      const turnstile = app.integrations.turnstileRequired('contact')
+        ? { siteKey: app.integrations.turnstile().siteKey, action: TURNSTILE_ACTIONS.contact }
+        : null;
+      return sendCached(req, reply, { ...content, settings: { ...content.settings, turnstile }, maintenance }, undefined, false);
+    },
+  );
+
+  app.get(
+    '/site',
+    {
+      schema: {
+        tags: ['public'],
+        summary: 'Configuração pública para o painel antes do login (Turnstile do login)',
+        response: { 200: z.object({ turnstile: z.object({ login: turnstilePublic }) }) },
+      },
+    },
+    async (_req, reply) => {
+      reply.header('Cache-Control', 'no-cache');
+      const t = app.integrations.turnstile();
+      return {
+        turnstile: { login: app.integrations.turnstileRequired('login') ? { siteKey: t.siteKey, action: TURNSTILE_ACTIONS.login } : null },
+      };
     },
   );
 

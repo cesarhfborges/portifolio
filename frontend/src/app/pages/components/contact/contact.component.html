@@ -122,4 +122,59 @@
       </div>
     </div>
   </div>
+  <!-- ===== Formulário de contato (liga/desliga no painel; Turnstile opcional) ===== -->
+  @if (store.contactFormEnabled()) {
+    <form class="terminal terminal--visible contact-form mt-10 lg:mt-14" novalidate (submit)="send($event)">
+      <div class="flex items-center gap-4 border-b border-white/5 px-4 py-3">
+        <div class="flex gap-1.5" aria-hidden="true">
+          <span class="h-3 w-3 rounded-full bg-red-400"></span>
+          <span class="h-3 w-3 rounded-full bg-orange-400"></span>
+          <span class="h-3 w-3 rounded-full bg-green-200"></span>
+        </div>
+        <span class="font-mono text-xs text-white/50">{{ 'app.contact.form.title' | translate }} — ~/contato/nova-mensagem</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 p-5 font-mono text-sm md:grid-cols-2 md:p-6">
+        <label class="cf-field">
+          <span class="cf-label"><span class="t-prompt">$</span> {{ 'app.contact.form.name' | translate }}</span>
+          <input class="cf-input" name="name" autocomplete="name" maxlength="100" required (input)="field('name', $event)" />
+        </label>
+        <label class="cf-field">
+          <span class="cf-label"><span class="t-prompt">$</span> {{ 'app.contact.form.email' | translate }}</span>
+          <input class="cf-input" name="email" type="email" autocomplete="email" maxlength="200" required (input)="field('email', $event)" />
+        </label>
+        <label class="cf-field md:col-span-2">
+          <span class="cf-label"><span class="t-prompt">$</span> {{ 'app.contact.form.subject' | translate }}</span>
+          <input class="cf-input" name="subject" maxlength="150" (input)="field('subject', $event)" />
+        </label>
+        <label class="cf-field md:col-span-2">
+          <span class="cf-label"><span class="t-prompt">$</span> {{ 'app.contact.form.message' | translate }}</span>
+          <textarea class="cf-input min-h-36 resize-y" name="message" maxlength="5000" required (input)="field('message', $event)"></textarea>
+        </label>
+        <!-- honeypot: invisível para pessoas; robôs preenchem -->
+        <input class="cf-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" (input)="field('website', $event)" />
+
+        <div class="flex flex-col gap-4 md:col-span-2 md:flex-row md:items-center md:justify-between">
+          @if (store.contactTurnstile(); as ts) {
+            <app-turnstile [siteKey]="ts.siteKey" [action]="ts.action" [language]="turnstileLang" (token)="captcha.set($event)" (failed)="formState.set('error')" />
+          } @else {
+            <span></span>
+          }
+          <button type="submit" class="cf-submit" [disabled]="formState() === 'sending'">
+            <fa-icon [icon]="faPaperPlane"></fa-icon>
+            {{ (formState() === 'sending' ? 'app.contact.form.sending' : 'app.contact.form.send') | translate }}
+          </button>
+        </div>
+
+        <p class="md:col-span-2 min-h-6" aria-live="polite" [class]="messageClass()">
+          @switch (formState()) {
+            @case ('sent') { ✔ {{ 'app.contact.form.sent' | translate }} }
+            @case ('invalid') { ! {{ 'app.contact.form.invalid' | translate }} }
+            @case ('captcha') { ! {{ 'app.contact.form.captcha' | translate }} }
+            @case ('error') { ✖ {{ 'app.contact.form.error' | translate }} }
+          }
+        </p>
+      </div>
+    </form>
+  }
 </section>

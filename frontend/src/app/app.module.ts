@@ -24,6 +24,7 @@ import {SkillsComponent} from './pages/components/skills/skills.component';
 import {ProjectsComponent} from './pages/components/projects/projects.component';
 import {EducationComponent} from './pages/components/education/education.component';
 import {ContactComponent} from './pages/components/contact/contact.component';
+import {TurnstileComponent} from './shared/components/turnstile/turnstile.component';
 import {ProjectCardComponent} from './shared/components/project-card/project-card.component';
 import {provideTranslateLoader, provideTranslateService, TranslateModule} from '@ngx-translate/core';
 import {provideHttpClient, withXhr} from '@angular/common/http';
@@ -64,6 +65,7 @@ registerLocaleData(localeEn, 'en');
     TipToastComponent
   ],
   imports: [
+    TurnstileComponent,
     BrowserModule,
     CommonModule,
     BrowserAnimationsModule,

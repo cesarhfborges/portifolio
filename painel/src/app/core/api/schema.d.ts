@@ -4,13 +4,17 @@
  */
 
 export interface paths {
-    '/api/health': {
+    "/api/health": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
+        /**
+         * Saúde da API e do banco
+         * @description Usado pelo healthcheck do Docker/Coolify. 200 = tudo no ar; 503 = API no ar, banco indisponível.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -26,11 +30,11 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {string} */
-                            status: 'ok' | 'degraded';
+                            status: "ok" | "degraded";
                             /** @enum {string} */
-                            database: 'up' | 'down';
+                            database: "up" | "down";
                             uptime: number;
                         };
                     };
@@ -41,11 +45,11 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {string} */
-                            status: 'ok' | 'degraded';
+                            status: "ok" | "degraded";
                             /** @enum {string} */
-                            database: 'up' | 'down';
+                            database: "up" | "down";
                             uptime: number;
                         };
                     };
@@ -60,14 +64,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/public/bootstrap': {
+    "/api/public/bootstrap": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Todo o conteúdo visível do site */
+        /**
+         * Todo o conteúdo visível do site
+         * @description Com o modo manutenção ligado, responde 503 com `maintenance` (mensagem pt/en) para visitantes; quem está logado no painel recebe o conteúdo normal com `maintenance.preview = true`.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -94,7 +101,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/public/i18n/{locale}': {
+    "/api/public/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Configuração pública para o painel antes do login (Turnstile do login) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            turnstile: {
+                                login: {
+                                    siteKey: string;
+                                    action: string;
+                                } | null;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/maintenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Modo manutenção está ativo para esta requisição? */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/i18n/{locale}": {
         parameters: {
             query?: never;
             header?: never;
@@ -107,7 +191,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    locale: 'pt-BR' | 'en';
+                    locale: "pt-BR" | "en";
                 };
                 cookie?: never;
             };
@@ -130,7 +214,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/public/seo': {
+    "/api/public/seo": {
         parameters: {
             query?: never;
             header?: never;
@@ -140,7 +224,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    locale?: 'pt-BR' | 'en';
+                    locale?: "pt-BR" | "en";
                 };
                 header?: never;
                 path?: never;
@@ -165,7 +249,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/public/contact': {
+    "/api/public/contact": {
         parameters: {
             query?: never;
             header?: never;
@@ -184,15 +268,16 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name: string;
                         /** Format: email */
                         email: string;
                         subject?: string;
                         message: string;
                         /** @enum {string} */
-                        locale?: 'pt-BR' | 'en';
+                        locale?: "pt-BR" | "en";
                         website?: string;
+                        turnstileToken?: string;
                     };
                 };
             };
@@ -203,7 +288,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -215,7 +300,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -234,7 +319,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/public/sitemap.xml': {
+    "/api/public/sitemap.xml": {
         parameters: {
             query?: never;
             header?: never;
@@ -268,7 +353,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/public/robots.txt': {
+    "/api/public/robots.txt": {
         parameters: {
             query?: never;
             header?: never;
@@ -302,7 +387,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/auth/login': {
+    "/api/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -321,10 +406,11 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         /** Format: email */
                         email: string;
                         password: string;
+                        turnstileToken?: string;
                     };
                 };
             };
@@ -335,7 +421,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             user: {
                                 /** Format: uuid */
                                 id: string;
@@ -352,7 +438,24 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
+                            statusCode: number;
+                            error: string;
+                            message: string;
+                            issues?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -369,7 +472,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -388,7 +491,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/auth/session': {
+    "/api/auth/session": {
         parameters: {
             query?: never;
             header?: never;
@@ -411,7 +514,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             user: {
                                 /** Format: uuid */
                                 id: string;
@@ -432,7 +535,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/auth/logout': {
+    "/api/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -457,7 +560,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -471,7 +574,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/auth/me': {
+    "/api/auth/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -494,7 +597,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             user: {
                                 /** Format: uuid */
                                 id: string;
@@ -522,7 +625,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name: string;
                         /** Format: email */
                         email: string;
@@ -536,7 +639,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             user: {
                                 /** Format: uuid */
                                 id: string;
@@ -551,7 +654,7 @@ export interface paths {
         };
         trace?: never;
     };
-    '/api/auth/password': {
+    "/api/auth/password": {
         parameters: {
             query?: never;
             header?: never;
@@ -569,7 +672,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         currentPassword: string;
                         newPassword: string;
                     };
@@ -582,7 +685,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -594,7 +697,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -614,7 +717,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/users': {
+    "/api/admin/users": {
         parameters: {
             query?: never;
             header?: never;
@@ -637,7 +740,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             /** Format: email */
@@ -666,7 +769,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name: string;
                         /** Format: email */
                         email: string;
@@ -681,7 +784,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             /** Format: email */
@@ -703,7 +806,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -722,7 +825,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/users/{id}': {
+    "/api/admin/users/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -747,7 +850,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             /** Format: email */
@@ -785,7 +888,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -797,7 +900,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -824,7 +927,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name?: string;
                         /** Format: email */
                         email?: string;
@@ -840,7 +943,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             /** Format: email */
@@ -862,7 +965,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -877,7 +980,7 @@ export interface paths {
         };
         trace?: never;
     };
-    '/api/admin/users/{id}/sessions': {
+    "/api/admin/users/{id}/sessions": {
         parameters: {
             query?: never;
             header?: never;
@@ -902,7 +1005,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             device: string;
@@ -942,7 +1045,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             revoked: number;
                             loggedOut: boolean;
                         };
@@ -955,7 +1058,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/users/{id}/sessions/{sessionId}': {
+    "/api/admin/users/{id}/sessions/{sessionId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -984,7 +1087,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             revoked: number;
                             loggedOut: boolean;
                         };
@@ -997,7 +1100,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/experiences': {
+    "/api/admin/experiences": {
         parameters: {
             query?: never;
             header?: never;
@@ -1020,14 +1123,14 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             company: string;
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             } | null;
                             /** Format: date */
@@ -1060,14 +1163,14 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         company: string;
                         title: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         description: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         } | null;
                         /** Format: date */
@@ -1087,14 +1190,14 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             company: string;
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             } | null;
                             /** Format: date */
@@ -1122,7 +1225,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/experiences/{id}': {
+    "/api/admin/experiences/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1147,14 +1250,14 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             company: string;
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             } | null;
                             /** Format: date */
@@ -1188,14 +1291,14 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         company?: string;
                         title?: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         description?: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         } | null;
                         /** Format: date */
@@ -1215,14 +1318,14 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             company: string;
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             } | null;
                             /** Format: date */
@@ -1263,7 +1366,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -1276,7 +1379,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/experiences/order': {
+    "/api/admin/experiences/order": {
         parameters: {
             query?: never;
             header?: never;
@@ -1294,7 +1397,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         ids: string[];
                     };
                 };
@@ -1306,7 +1409,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -1321,7 +1424,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/educations': {
+    "/api/admin/educations": {
         parameters: {
             query?: never;
             header?: never;
@@ -1344,15 +1447,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             institution: string;
                             period: string;
                             topics: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             };
                             certificateUrl: string | null;
@@ -1380,15 +1483,15 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         title: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         institution: string;
                         period: string;
                         topics: {
-                            'pt-BR': string[];
+                            "pt-BR": string[];
                             en?: string[];
                         };
                         certificateUrl: string | null;
@@ -1403,15 +1506,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             institution: string;
                             period: string;
                             topics: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             };
                             certificateUrl: string | null;
@@ -1434,7 +1537,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/educations/{id}': {
+    "/api/admin/educations/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1459,15 +1562,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             institution: string;
                             period: string;
                             topics: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             };
                             certificateUrl: string | null;
@@ -1496,15 +1599,15 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         title?: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         institution?: string;
                         period?: string;
                         topics?: {
-                            'pt-BR': string[];
+                            "pt-BR": string[];
                             en?: string[];
                         };
                         certificateUrl?: string | null;
@@ -1519,15 +1622,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             title: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             institution: string;
                             period: string;
                             topics: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             };
                             certificateUrl: string | null;
@@ -1563,7 +1666,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -1576,7 +1679,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/educations/order': {
+    "/api/admin/educations/order": {
         parameters: {
             query?: never;
             header?: never;
@@ -1594,7 +1697,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         ids: string[];
                     };
                 };
@@ -1606,7 +1709,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -1621,7 +1724,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/skills': {
+    "/api/admin/skills": {
         parameters: {
             query?: never;
             header?: never;
@@ -1644,7 +1747,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             name: string;
                             slug: string;
                             category: string | null;
@@ -1674,7 +1777,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name: string;
                         slug: string;
                         category: string | null;
@@ -1691,7 +1794,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             name: string;
                             slug: string;
                             category: string | null;
@@ -1716,7 +1819,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/skills/{id}': {
+    "/api/admin/skills/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1741,7 +1844,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             name: string;
                             slug: string;
                             category: string | null;
@@ -1772,7 +1875,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name?: string;
                         slug?: string;
                         category?: string | null;
@@ -1789,7 +1892,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             name: string;
                             slug: string;
                             category: string | null;
@@ -1827,7 +1930,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -1840,7 +1943,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/skills/order': {
+    "/api/admin/skills/order": {
         parameters: {
             query?: never;
             header?: never;
@@ -1858,7 +1961,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         ids: string[];
                     };
                 };
@@ -1870,7 +1973,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -1885,7 +1988,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/projects': {
+    "/api/admin/projects": {
         parameters: {
             query?: never;
             header?: never;
@@ -1908,22 +2011,22 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             slug: string;
                             name: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             role: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             features: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             } | null;
                             tools: string[];
@@ -1955,22 +2058,22 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         slug: string;
                         name: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         description: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         role: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         features: {
-                            'pt-BR': string[];
+                            "pt-BR": string[];
                             en?: string[];
                         } | null;
                         tools: string[];
@@ -1989,22 +2092,22 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             slug: string;
                             name: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             role: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             features: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             } | null;
                             tools: string[];
@@ -2031,7 +2134,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/projects/{id}': {
+    "/api/admin/projects/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2056,22 +2159,22 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             slug: string;
                             name: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             role: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             features: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             } | null;
                             tools: string[];
@@ -2104,22 +2207,22 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         slug?: string;
                         name?: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         description?: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         role?: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         features?: {
-                            'pt-BR': string[];
+                            "pt-BR": string[];
                             en?: string[];
                         } | null;
                         tools?: string[];
@@ -2138,22 +2241,22 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             slug: string;
                             name: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             description: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             role: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             features: {
-                                'pt-BR': string[];
+                                "pt-BR": string[];
                                 en?: string[];
                             } | null;
                             tools: string[];
@@ -2193,7 +2296,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2206,7 +2309,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/projects/order': {
+    "/api/admin/projects/order": {
         parameters: {
             query?: never;
             header?: never;
@@ -2224,7 +2327,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         ids: string[];
                     };
                 };
@@ -2236,7 +2339,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2251,7 +2354,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/social-links': {
+    "/api/admin/social-links": {
         parameters: {
             query?: never;
             header?: never;
@@ -2274,9 +2377,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {string} */
-                            network: 'GITHUB' | 'LINKEDIN' | 'STACKOVERFLOW' | 'TELEGRAM' | 'WHATSAPP' | 'EMAIL' | 'TWITTER' | 'INSTAGRAM' | 'YOUTUBE' | 'WEBSITE' | 'OTHER';
+                            network: "GITHUB" | "LINKEDIN" | "STACKOVERFLOW" | "TELEGRAM" | "WHATSAPP" | "EMAIL" | "TWITTER" | "INSTAGRAM" | "YOUTUBE" | "WEBSITE" | "OTHER";
                             url: string;
                             handle: string | null;
                             label: string | null;
@@ -2306,9 +2409,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         /** @enum {string} */
-                        network: 'GITHUB' | 'LINKEDIN' | 'STACKOVERFLOW' | 'TELEGRAM' | 'WHATSAPP' | 'EMAIL' | 'TWITTER' | 'INSTAGRAM' | 'YOUTUBE' | 'WEBSITE' | 'OTHER';
+                        network: "GITHUB" | "LINKEDIN" | "STACKOVERFLOW" | "TELEGRAM" | "WHATSAPP" | "EMAIL" | "TWITTER" | "INSTAGRAM" | "YOUTUBE" | "WEBSITE" | "OTHER";
                         url: string;
                         handle: string | null;
                         label: string | null;
@@ -2325,9 +2428,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {string} */
-                            network: 'GITHUB' | 'LINKEDIN' | 'STACKOVERFLOW' | 'TELEGRAM' | 'WHATSAPP' | 'EMAIL' | 'TWITTER' | 'INSTAGRAM' | 'YOUTUBE' | 'WEBSITE' | 'OTHER';
+                            network: "GITHUB" | "LINKEDIN" | "STACKOVERFLOW" | "TELEGRAM" | "WHATSAPP" | "EMAIL" | "TWITTER" | "INSTAGRAM" | "YOUTUBE" | "WEBSITE" | "OTHER";
                             url: string;
                             handle: string | null;
                             label: string | null;
@@ -2352,7 +2455,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/social-links/{id}': {
+    "/api/admin/social-links/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2377,9 +2480,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {string} */
-                            network: 'GITHUB' | 'LINKEDIN' | 'STACKOVERFLOW' | 'TELEGRAM' | 'WHATSAPP' | 'EMAIL' | 'TWITTER' | 'INSTAGRAM' | 'YOUTUBE' | 'WEBSITE' | 'OTHER';
+                            network: "GITHUB" | "LINKEDIN" | "STACKOVERFLOW" | "TELEGRAM" | "WHATSAPP" | "EMAIL" | "TWITTER" | "INSTAGRAM" | "YOUTUBE" | "WEBSITE" | "OTHER";
                             url: string;
                             handle: string | null;
                             label: string | null;
@@ -2410,9 +2513,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         /** @enum {string} */
-                        network?: 'GITHUB' | 'LINKEDIN' | 'STACKOVERFLOW' | 'TELEGRAM' | 'WHATSAPP' | 'EMAIL' | 'TWITTER' | 'INSTAGRAM' | 'YOUTUBE' | 'WEBSITE' | 'OTHER';
+                        network?: "GITHUB" | "LINKEDIN" | "STACKOVERFLOW" | "TELEGRAM" | "WHATSAPP" | "EMAIL" | "TWITTER" | "INSTAGRAM" | "YOUTUBE" | "WEBSITE" | "OTHER";
                         url?: string;
                         handle?: string | null;
                         label?: string | null;
@@ -2429,9 +2532,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {string} */
-                            network: 'GITHUB' | 'LINKEDIN' | 'STACKOVERFLOW' | 'TELEGRAM' | 'WHATSAPP' | 'EMAIL' | 'TWITTER' | 'INSTAGRAM' | 'YOUTUBE' | 'WEBSITE' | 'OTHER';
+                            network: "GITHUB" | "LINKEDIN" | "STACKOVERFLOW" | "TELEGRAM" | "WHATSAPP" | "EMAIL" | "TWITTER" | "INSTAGRAM" | "YOUTUBE" | "WEBSITE" | "OTHER";
                             url: string;
                             handle: string | null;
                             label: string | null;
@@ -2469,7 +2572,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2482,7 +2585,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/social-links/order': {
+    "/api/admin/social-links/order": {
         parameters: {
             query?: never;
             header?: never;
@@ -2500,7 +2603,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         ids: string[];
                     };
                 };
@@ -2512,7 +2615,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2527,7 +2630,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/profile': {
+    "/api/admin/profile": {
         parameters: {
             query?: never;
             header?: never;
@@ -2550,7 +2653,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             name: string;
                             avatarUrl: string | null;
                             birthDate: string | null;
@@ -2558,11 +2661,11 @@ export interface paths {
                             email: string;
                             phone: string | null;
                             location: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             resumeUrl: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             } | null;
                             hireable: boolean;
@@ -2590,7 +2693,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         name: string;
                         avatarUrl: string | null;
                         birthDate: string | null;
@@ -2598,11 +2701,11 @@ export interface paths {
                         email: string;
                         phone: string | null;
                         location: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                         resumeUrl: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         } | null;
                         hireable: boolean;
@@ -2623,7 +2726,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             name: string;
                             avatarUrl: string | null;
                             birthDate: string | null;
@@ -2631,11 +2734,11 @@ export interface paths {
                             email: string;
                             phone: string | null;
                             location: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             };
                             resumeUrl: {
-                                'pt-BR': string;
+                                "pt-BR": string;
                                 en?: string;
                             } | null;
                             hireable: boolean;
@@ -2660,7 +2763,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/sections': {
+    "/api/admin/sections": {
         parameters: {
             query?: never;
             header?: never;
@@ -2683,7 +2786,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             key: string;
                             fileKey: string;
                             labelKey: string;
@@ -2705,7 +2808,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/sections/order': {
+    "/api/admin/sections/order": {
         parameters: {
             query?: never;
             header?: never;
@@ -2723,7 +2826,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         ids: string[];
                     };
                 };
@@ -2735,7 +2838,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2750,7 +2853,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/sections/{key}': {
+    "/api/admin/sections/{key}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2770,7 +2873,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         fileKey?: string;
                         labelKey?: string;
                         badge?: string;
@@ -2787,7 +2890,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             key: string;
                             fileKey: string;
                             labelKey: string;
@@ -2808,7 +2911,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/ui-strings': {
+    "/api/admin/ui-strings": {
         parameters: {
             query?: never;
             header?: never;
@@ -2831,7 +2934,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             key: string;
                             values: {
                                 [key: string]: string;
@@ -2853,10 +2956,10 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         key: string;
                         values: {
-                            'pt-BR': string;
+                            "pt-BR": string;
                             en?: string;
                         };
                     };
@@ -2869,7 +2972,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2896,7 +2999,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -2909,7 +3012,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/settings': {
+    "/api/admin/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -2932,18 +3035,18 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             seo: {
                                 title: {
-                                    'pt-BR': string;
+                                    "pt-BR": string;
                                     en?: string;
                                 };
                                 description: {
-                                    'pt-BR': string;
+                                    "pt-BR": string;
                                     en?: string;
                                 };
                                 siteName: {
-                                    'pt-BR': string;
+                                    "pt-BR": string;
                                     en?: string;
                                 };
                                 keywords: string[];
@@ -2955,12 +3058,12 @@ export interface paths {
                                 primaryColor: string;
                                 accentColor: string;
                                 /** @enum {string} */
-                                defaultLocale: 'pt-BR' | 'en';
+                                defaultLocale: "pt-BR" | "en";
                             };
                             features: {
                                 maintenanceMode: boolean;
                                 maintenanceMessage: {
-                                    'pt-BR': string;
+                                    "pt-BR": string;
                                     en?: string;
                                 };
                                 commandPalette: boolean;
@@ -2968,7 +3071,7 @@ export interface paths {
                             };
                             contact: {
                                 formEnabled: boolean;
-                                notifyEmail: string | '';
+                                notifyEmail: string | "";
                             };
                             analytics: {
                                 enabled: boolean;
@@ -3011,12 +3114,12 @@ export interface paths {
                                 enabled: boolean;
                                 includeAlternates: boolean;
                                 /** @enum {string} */
-                                changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+                                changefreq: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
                                 priority: number;
                                 extraUrls: {
                                     path: string;
                                     /** @enum {string} */
-                                    changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+                                    changefreq: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
                                     priority: number;
                                 }[];
                                 robots: {
@@ -3038,7 +3141,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/settings/{key}': {
+    "/api/admin/settings/{key}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3052,13 +3155,13 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: 'seo' | 'theme' | 'features' | 'contact' | 'analytics' | 'security' | 'sitemap';
+                    key: "seo" | "theme" | "features" | "contact" | "analytics" | "security" | "sitemap";
                 };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         [key: string]: unknown;
                     };
                 };
@@ -3070,7 +3173,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': unknown;
+                        "application/json": unknown;
                     };
                 };
             };
@@ -3082,7 +3185,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/security/rate-limit': {
+    "/api/admin/security/rate-limit": {
         parameters: {
             query?: never;
             header?: never;
@@ -3105,7 +3208,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             bucket: string;
                             ip: string;
                             count: number;
@@ -3139,7 +3242,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             cleared: number;
                         };
                     };
@@ -3151,7 +3254,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/messages': {
+    "/api/admin/messages": {
         parameters: {
             query?: never;
             header?: never;
@@ -3164,7 +3267,7 @@ export interface paths {
                 query?: {
                     page?: number;
                     pageSize?: number;
-                    status?: 'NEW' | 'READ' | 'ARCHIVED' | 'SPAM';
+                    status?: "NEW" | "READ" | "ARCHIVED" | "SPAM";
                 };
                 header?: never;
                 path?: never;
@@ -3178,7 +3281,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             items: {
                                 /** Format: uuid */
                                 id: string;
@@ -3188,7 +3291,7 @@ export interface paths {
                                 message: string;
                                 locale: string | null;
                                 /** @enum {string} */
-                                status: 'NEW' | 'READ' | 'ARCHIVED' | 'SPAM';
+                                status: "NEW" | "READ" | "ARCHIVED" | "SPAM";
                                 /** Format: date-time */
                                 createdAt: string;
                                 readAt: string | null;
@@ -3208,7 +3311,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/messages/{id}': {
+    "/api/admin/messages/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3236,7 +3339,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -3258,9 +3361,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         /** @enum {string} */
-                        status: 'NEW' | 'READ' | 'ARCHIVED' | 'SPAM';
+                        status: "NEW" | "READ" | "ARCHIVED" | "SPAM";
                     };
                 };
             };
@@ -3271,7 +3374,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             name: string;
@@ -3280,7 +3383,7 @@ export interface paths {
                             message: string;
                             locale: string | null;
                             /** @enum {string} */
-                            status: 'NEW' | 'READ' | 'ARCHIVED' | 'SPAM';
+                            status: "NEW" | "READ" | "ARCHIVED" | "SPAM";
                             /** Format: date-time */
                             createdAt: string;
                             readAt: string | null;
@@ -3291,7 +3394,7 @@ export interface paths {
         };
         trace?: never;
     };
-    '/api/admin/audit': {
+    "/api/admin/audit": {
         parameters: {
             query?: never;
             header?: never;
@@ -3319,7 +3422,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             items: {
                                 /** Format: uuid */
                                 id: string;
@@ -3351,7 +3454,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/dashboard': {
+    "/api/admin/dashboard": {
         parameters: {
             query?: never;
             header?: never;
@@ -3374,7 +3477,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             counts: {
                                 [key: string]: number;
                             };
@@ -3410,7 +3513,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/sitemap/preview': {
+    "/api/admin/sitemap/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -3433,7 +3536,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             enabled: boolean;
                             sitemapUrl: string;
                             robotsUrl: string;
@@ -3454,7 +3557,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/media': {
+    "/api/admin/media": {
         parameters: {
             query?: never;
             header?: never;
@@ -3477,7 +3580,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             url: string;
@@ -3512,7 +3615,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             url: string;
@@ -3534,7 +3637,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             url: string;
@@ -3556,7 +3659,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -3573,7 +3676,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -3590,7 +3693,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -3609,7 +3712,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    '/api/admin/media/{id}': {
+    "/api/admin/media/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -3639,7 +3742,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** @enum {boolean} */
                             ok: true;
                         };
@@ -3651,7 +3754,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             statusCode: number;
                             error: string;
                             message: string;
@@ -3678,7 +3781,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    'application/json': {
+                    "application/json": {
                         alt: string;
                     };
                 };
@@ -3690,7 +3793,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        'application/json': {
+                        "application/json": {
                             /** Format: uuid */
                             id: string;
                             url: string;
@@ -3708,6 +3811,332 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/admin/integrations/smtp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Configuração do SMTP (a senha nunca é devolvida) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            host: string;
+                            port: number;
+                            /** @enum {string} */
+                            security: "tls" | "starttls" | "none";
+                            user: string;
+                            from: string;
+                            hasPassword: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        /** Salva o SMTP. Senha vazia mantém a atual; clearPassword apaga. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        host: string;
+                        port: number;
+                        /** @enum {string} */
+                        security: "tls" | "starttls" | "none";
+                        user: string;
+                        from: string;
+                        password?: string;
+                        clearPassword?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            host: string;
+                            port: number;
+                            /** @enum {string} */
+                            security: "tls" | "starttls" | "none";
+                            user: string;
+                            from: string;
+                            hasPassword: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            statusCode: number;
+                            error: string;
+                            message: string;
+                            issues?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/integrations/smtp/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Envia um e-mail de teste com os dados do formulário (sem salvar) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        host: string;
+                        port: number;
+                        /** @enum {string} */
+                        security: "tls" | "starttls" | "none";
+                        user: string;
+                        from: string;
+                        password?: string;
+                        clearPassword?: boolean;
+                        /** Format: email */
+                        to: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            statusCode: number;
+                            error: string;
+                            message: string;
+                            issues?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/integrations/turnstile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Configuração do Turnstile (o segredo nunca é devolvido) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            siteKey: string;
+                            protectLogin: boolean;
+                            protectContact: boolean;
+                            extraHostnames: string[];
+                            hasSecret: boolean;
+                            hostnames: string[];
+                            disabledByEnv: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        /** Salva o Turnstile. Segredo vazio mantém o atual. Ligar no login exige testToken. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                        siteKey: string;
+                        protectLogin: boolean;
+                        protectContact: boolean;
+                        extraHostnames: string[];
+                        secret?: string;
+                        testToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            enabled: boolean;
+                            siteKey: string;
+                            protectLogin: boolean;
+                            protectContact: boolean;
+                            extraHostnames: string[];
+                            hasSecret: boolean;
+                            hostnames: string[];
+                            disabledByEnv: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            statusCode: number;
+                            error: string;
+                            message: string;
+                            issues?: {
+                                path: string;
+                                message: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/integrations/turnstile/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verifica um token de teste com as chaves informadas (sem salvar) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        token: string;
+                        secret?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            reason?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }

@@ -105,3 +105,16 @@ export async function seedContent(prisma: PrismaClient, opts: { force?: boolean;
 
   return { skipped: false, counts };
 }
+
+/**
+ * Textos de interface novos (adicionados ao código depois do primeiro deploy) entram no banco
+ * a cada inicialização. Só CRIA chaves que faltam: nunca sobrescreve o que foi editado no painel.
+ */
+export async function ensureUiStrings(prisma: PrismaClient, data: SeedData = loadSeedData()): Promise<number> {
+  const locales = await prisma.locale.findMany({ select: { code: true } });
+  const known = new Set(locales.map((l) => l.code));
+  const strings = Object.entries(data['ui-strings'])
+    .filter(([localeCode]) => known.has(localeCode))
+    .flatMap(([localeCode, map]) => Object.entries(map).map(([key, value]) => ({ key, localeCode, value })));
+  return (await prisma.uiString.createMany({ data: strings, skipDuplicates: true })).count;
+}

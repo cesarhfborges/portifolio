@@ -6,6 +6,8 @@ import prismaPlugin from './plugins/prisma.js';
 import securityPlugin from './plugins/security.js';
 import errorsPlugin from './plugins/errors.js';
 import settingsPlugin from './plugins/settings.js';
+import integrationsPlugin from './plugins/integrations.js';
+import { integrationsRoutes } from './modules/integrations/integrations.routes.js';
 import authPlugin from './plugins/auth.js';
 import rateLimitPlugin from './plugins/rate-limit.js';
 import docsPlugin from './plugins/docs.js';
@@ -42,6 +44,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(securityPlugin);
   await app.register(prismaPlugin);
   await app.register(settingsPlugin);
+  await app.register(integrationsPlugin);
   await app.register(authPlugin);
   await app.register(rateLimitPlugin);
   await app.register(docsPlugin); // antes das rotas, para documentá-las
@@ -70,6 +73,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
           await admin.register(siteRoutes);
           await admin.register(sitemapAdminRoutes);
           await admin.register(mediaRoutes, { prefix: '/media' });
+          await admin.register(integrationsRoutes, { prefix: '/integrations' });
         },
         { prefix: '/admin' },
       );

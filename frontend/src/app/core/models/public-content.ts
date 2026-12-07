@@ -106,6 +106,12 @@ export interface MaintenanceState {
   message?: Localized;
 }
 
+/** Turnstile do formulário de contato (null = desligado). */
+export interface PublicTurnstile {
+  siteKey: string;
+  action: string;
+}
+
 export interface PublicContent {
   maintenance?: MaintenanceState;
   profile: PublicProfile;
@@ -120,5 +126,6 @@ export interface PublicContent {
     features: SiteFeatures;
     theme: Record<string, unknown>;
     contact: { formEnabled: boolean };
+    turnstile?: PublicTurnstile | null;
   };
 }

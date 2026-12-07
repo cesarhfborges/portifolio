@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncZod, ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { TURNSTILE_ACTIONS } from '../integrations/integrations.schemas.js';
 import { env } from '../../config/env.js';
 import { hashPassword, needsRehash, verifyPassword } from '../../lib/password.js';
 import { audit } from '../../lib/audit.js';
@@ -22,12 +23,24 @@ export const authRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: ['auth'],
         summary: 'Login (abre a sessão em cookie httpOnly e envia o cookie XSRF-TOKEN)',
-        body: z.object({ email: z.email().max(200), password: z.string().min(1).max(200) }),
-        response: { 200: meSchema, 401: errorResponse, 423: errorResponse },
+        body: z.object({
+          email: z.email().max(200),
+          password: z.string().min(1).max(200),
+          /** token do Cloudflare Turnstile, quando a proteção do login está ligada */
+          turnstileToken: z.string().max(4096).optional(),
+        }),
+        response: { 200: meSchema, 401: errorResponse, 403: errorResponse, 423: errorResponse },
       },
     },
     async (req, reply) => {
       const email = req.body.email.trim().toLowerCase();
+      if (app.integrations.turnstileRequired('login')) {
+        const check = await app.integrations.verifyTurnstile(req.body.turnstileToken, TURNSTILE_ACTIONS.login, req.ip);
+        if (!check.ok) {
+          await audit(req, { action: 'LOGIN_FAILED', entity: 'User', userId: null, diff: { email, reason: 'turnstile', detail: check.reason } });
+          return reply.code(403).send({ statusCode: 403, error: 'Forbidden', message: 'Verificação anti-robô falhou. Tente de novo.' });
+        }
+      }
       const { maxAttempts, lockMinutes } = app.settings.get('security').loginLockout;
       const user = await app.prisma.user.findUnique({ where: { email } });
 

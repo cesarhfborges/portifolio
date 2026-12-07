@@ -119,6 +119,8 @@ export class PortfolioStore {
 
   readonly profile = computed(() => this.data().profile);
   readonly features = computed(() => this.data().settings.features ?? {});
+  readonly contactFormEnabled = computed(() => this.data().settings.contact?.formEnabled === true);
+  readonly contactTurnstile = computed(() => this.data().settings.turnstile ?? null);
   readonly sections = computed<PublicSection[]>(() => this.data().sections);
   readonly socialLinks = computed<PublicSocialLink[]>(() => this.data().socialLinks);
 

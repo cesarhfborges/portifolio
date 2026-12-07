@@ -56,6 +56,8 @@ const schema = z.object({
   ANALYTICS_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
 
   CONTACT_RATE_LIMIT_PER_HOUR: z.coerce.number().int().positive().default(5),
+  /** Saída de emergência: desliga a verificação do Turnstile (ex.: chave errada trancou o login). */
+  TURNSTILE_DISABLED: bool.default(false),
 
   SEED_ON_EMPTY_DB: bool.default(true),
 

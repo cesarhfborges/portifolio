@@ -11,11 +11,12 @@ import type { Settings } from '@/app/core/api/types';
 import { SettingsApi, SettingsKey } from '@/app/core/api/settings';
 import { Notify } from '@/app/core/ui/notify';
 import { LocalizedInput } from '@/app/core/ui/fields';
+import { SmtpSettings, TurnstileSettings } from './integrations';
 
 @Component({
     selector: 'app-settings',
     standalone: true,
-    imports: [FormsModule, ButtonModule, ColorPickerModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, ToggleSwitchModule, LocalizedInput],
+    imports: [FormsModule, ButtonModule, ColorPickerModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, ToggleSwitchModule, LocalizedInput, SmtpSettings, TurnstileSettings],
     template: `
         @if (s(); as st) {
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
@@ -68,7 +69,7 @@ import { LocalizedInput } from '@/app/core/ui/fields';
                     <div class="flex flex-col gap-2">
                         <label for="ne" class="font-medium">E-mail para avisos de nova mensagem</label>
                         <input pInputText id="ne" type="email" [(ngModel)]="st.contact.notifyEmail" />
-                        <small class="text-muted-color">O envio de e-mail depende do SMTP, ainda não configurado.</small>
+                        <small class="text-muted-color">Só é usado se o e-mail (SMTP) abaixo estiver ativo.</small>
                     </div>
                     <div class="flex justify-end mt-auto"><p-button label="Salvar contato" icon="pi pi-check" (onClick)="save('contact')" /></div>
                 </div>
@@ -89,6 +90,9 @@ import { LocalizedInput } from '@/app/core/ui/fields';
                     </div>
                     <div class="flex justify-end mt-auto"><p-button label="Salvar métricas" icon="pi pi-check" (onClick)="save('analytics')" /></div>
                 </div>
+
+                <app-smtp-settings />
+                <app-turnstile-settings />
             </div>
         } @else {
             <div class="card"><i class="pi pi-spin pi-spinner mr-2"></i>Carregando…</div>

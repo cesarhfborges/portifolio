@@ -137,7 +137,8 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 | Senha / 2FA | `argon2` (argon2id), `otplib`, `qrcode` |
 | Upload / imagens | `@fastify/multipart`, `file-type` (magic bytes), `sharp` (variantes WebP, remove EXIF), `svgo` + `isomorphic-dompurify` (sanitizar SVG) |
 | HTML de conteúdo | `sanitize-html` (allowlist: `strong`, `em`, `a`, `br`, `p`, `ul`, `li`, `code`) |
-| E-mail | `nodemailer` (opcional — configurado no painel e guardado no banco) |
+| E-mail | `nodemailer` (opcional — configurado no painel; senha cifrada no banco com AES-256-GCM, só de escrita) |
+| Anti-robô | Cloudflare Turnstile (opcional — chave do site e segredo cifrado no painel; contato e login; `TURNSTILE_DISABLED=true` é a saída de emergência) |
 | Jobs | `node-cron` (in-process) |
 | Logs | `pino` (nativo do Fastify), `pino-pretty` em dev |
 | Dev | `tsx` (watch), `typescript`, `eslint` (testes unitários adiados) |
