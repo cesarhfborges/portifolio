@@ -1,6 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import {skillsData} from '../../../../utils/data/skills.data';
-import skillsImage from '../../../../utils/helpers/skill-image';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 
 @Component({
   selector: 'app-skills',
@@ -10,8 +9,11 @@ import skillsImage from '../../../../utils/helpers/skill-image';
   styleUrl: './skills.component.css'
 })
 export class SkillsComponent {
-  skills = skillsData;
-  getSkillImage = skillsImage;
+  private readonly store = inject(PortfolioStore);
+
+  get skills() {
+    return this.store.skills();
+  }
 
   private animationFrameId: number | null = null;
 

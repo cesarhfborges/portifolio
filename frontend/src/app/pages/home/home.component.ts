@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {WorkspaceService} from '../../shared/services/workspace.service';
+import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
 
 @Component({
   selector: 'app-home',
@@ -7,5 +8,5 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
   templateUrl: './home.component.html'
 })
 export class HomeComponent {
-
+  readonly sections = inject(WorkspaceService).pageSections;
 }

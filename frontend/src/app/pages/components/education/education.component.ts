@@ -1,6 +1,6 @@
-import {Component, computed, signal, ChangeDetectionStrategy} from '@angular/core';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
+import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
 import {faChevronDown, faChevronRight, faFolder, faFolderOpen} from '@fortawesome/free-solid-svg-icons';
-import {educationsData} from '../../../../utils/data/educations.data';
 import {Education} from '../../../shared/models/education.interface';
 
 export interface EducationFile extends Education {
@@ -50,19 +50,27 @@ export class EducationComponent {
   readonly faChevronDown = faChevronDown;
   readonly faChevronRight = faChevronRight;
 
-  /** Cursos agrupados em pastas por ano, do mais recente para o mais antigo. */
-  readonly folders: YearFolder[] = this.buildFolders(educationsData);
+  private readonly store = inject(PortfolioStore);
 
-  readonly total = educationsData.length;
+  /** Cursos agrupados em pastas por ano, do mais recente para o mais antigo (recalcula ao trocar de idioma). */
+  private readonly foldersView = computed<YearFolder[]>(() => this.buildFolders(this.store.educations()));
+
+  get folders(): YearFolder[] {
+    return this.foldersView();
+  }
+
+  get total(): number {
+    return this.store.educations().length;
+  }
 
   /** Curso aberto no editor — começa pelo mais recente. */
-  readonly selectedId = signal<number>(this.folders[0]?.files[0]?.id ?? 0);
+  readonly selectedId = signal<string>(this.foldersView()[0]?.files[0]?.id ?? '');
 
   /** Pastas expandidas — começa só com a mais recente. */
-  readonly expanded = signal<Set<string>>(new Set(this.folders.slice(0, 1).map(f => f.year)));
+  readonly expanded = signal<Set<string>>(new Set(this.foldersView().slice(0, 1).map(f => f.year)));
 
   readonly selected = computed<EducationFile | undefined>(() =>
-    this.folders.flatMap(f => f.files).find(f => f.id === this.selectedId())
+    this.foldersView().flatMap(f => f.files).find(f => f.id === this.selectedId())
   );
 
   isExpanded(year: string): boolean {

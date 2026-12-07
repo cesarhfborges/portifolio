@@ -1,5 +1,10 @@
 import {computed, Injectable, NgZone, OnDestroy, inject, signal} from '@angular/core';
-import {HERO_FILE, WORKSPACE_FILES, WorkspaceFile} from '../data/workspace.data';
+import {DEFAULT_HERO_FILE, WorkspaceFile} from '../models/workspace-file.interface';
+import {PortfolioStore} from '../../core/state/portfolio.store';
+import {PublicSection} from '../../core/models/public-content';
+
+const toFile = (s: PublicSection): WorkspaceFile =>
+  ({id: s.key, file: s.fileKey, label: s.labelKey, badge: s.badge, color: s.color, language: s.language});
 
 /** Altura aproximada de uma "linha" para o indicador "Ln X" da barra de status. */
 const LINE_HEIGHT_PX = 24;
@@ -15,15 +20,23 @@ export class WorkspaceService implements OnDestroy {
   /** Distância entre a base do header e o título da seção ao navegar por âncora. */
   static readonly ANCHOR_GAP = 24;
 
-  readonly files = WORKSPACE_FILES;
-  readonly activeId = signal<string>(HERO_FILE.id);
+  private readonly store = inject(PortfolioStore);
+
+  /** Seções visíveis na ordem do admin (o hero é o "arquivo" do topo, fora das abas). */
+  private readonly sections = this.store.status() === 'ready' ? this.store.sections() : [];
+  readonly heroFile: WorkspaceFile = this.sections.filter(s => s.key === 'hero').map(toFile)[0] ?? DEFAULT_HERO_FILE;
+  readonly files: WorkspaceFile[] = this.sections.filter(s => s.key !== 'hero').map(toFile);
+  /** Seções renderizadas na página, na ordem (inclui o hero). */
+  readonly pageSections: string[] = this.sections.map(s => s.key);
+
+  readonly activeId = signal<string>(this.heroFile.id);
   readonly line = signal(1);
   readonly scrolled = signal(false);
   /** Paleta de comandos aberta (atalho Ctrl+K / Ctrl+Shift+P ou botão na barra de status). */
   readonly paletteOpen = signal(false);
 
   readonly activeFile = computed<WorkspaceFile>(
-    () => this.files.find(f => f.id === this.activeId()) ?? HERO_FILE
+    () => this.files.find(f => f.id === this.activeId()) ?? this.heroFile
   );
 
   private readonly zone = inject(NgZone);
@@ -51,6 +64,11 @@ export class WorkspaceService implements OnDestroy {
     window.removeEventListener('resize', this.listener);
     document.removeEventListener('click', this.clickListener);
     window.removeEventListener('hashchange', this.hashListener);
+  }
+
+  /** Número da seção ("01.", "02."...) conforme a ordem das abas. */
+  indexOf(id: string): number {
+    return this.files.findIndex(f => f.id === id) + 1;
   }
 
   openPalette(): void {
@@ -108,7 +126,7 @@ export class WorkspaceService implements OnDestroy {
     this.line.set(Math.floor(y / LINE_HEIGHT_PX) + 1);
 
     // seção cujo topo passou mais recentemente da linha do header (não depende da ordem)
-    let current = HERO_FILE.id;
+    let current = this.heroFile.id;
     let closestTop = -Infinity;
     for (const file of this.files) {
       const el = document.getElementById(file.id);

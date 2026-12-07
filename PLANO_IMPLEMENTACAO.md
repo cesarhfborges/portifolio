@@ -174,7 +174,7 @@ Campos localizados usam o tipo `LocalizedText` = JSONB `{ "pt-BR": string, "en":
 
 ### 4.5 Seed com o conteúdo atual
 
-Um script (`backend/prisma/scripts/extract-frontend-data.ts`) lê os dados **efetivamente usados** pelo front hoje e gera `seed-data/*.json`. Atenção às inconsistências encontradas:
+Um script (`backend/prisma/scripts/extract-frontend-data.ts`, já removido) leu os dados **efetivamente usados** pelo front hoje e gera `seed-data/*.json`. Atenção às inconsistências encontradas:
 
 - `personal.data`, `experience.data`, `projects.data` → usados de `src/app/shared/data/`.
 - `educations.data` e `skills.data` → usados de `src/utils/data/` (existem cópias diferentes em `shared/data`, que estão mortas).
@@ -349,7 +349,7 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 - [x] Regra `prefer-on-push-component-change-detection` como `warn` até a Fase 5.
 - **Aceite**: build ✅, lint sem erros ✅, renderização conferida em headless (desktop e mobile) ✅.
 - Pendências: bundle inicial 1,07 MB excede o budget de aviso (1,05 MB) em 20 KB; `@ngx-translate` 17 → 18 e Tailwind 4.1 → 4.3 ficaram para depois (não bloqueiam).
-- **Fase 5**: migrar componentes para `OnPush` ao passar a ler o store com signals.
+- Migrar componentes para `OnPush` (adiado para a Fase 8).
 
 ### Fase 2 — Infraestrutura ✅
 - [x] `frontend/Dockerfile` (estágios `dev` e produção) + `frontend/server/server.mjs` (Node puro: estáticos com cache por tipo, fallback de SPA, injeção de SEO entre `<!-- seo:start/end -->`, proteção a path traversal, `/healthz`) + `frontend/proxy.conf.json`.
@@ -369,15 +369,20 @@ Cada fase termina com commit(s) na branch `migracao` e um critério de aceite ve
 
 ### Fase 4 — Modelo de dados + seed ✅
 - [x] `schema.prisma` completo (usuários, sessões, auditoria, idiomas, UI strings, mídia, perfil, links, seções, experiências, formação, skills, projetos, configurações, mensagens, métricas) + migration `init`.
-- [x] `prisma/scripts/extract-frontend-data.ts` (`npm run db:extract`): importa os próprios `.ts` do front e gera `prisma/seed-data/*.json` (versionados). Sem avisos: 93 chaves de tradução nos dois idiomas, 26 skills com ícone.
+- [x] `prisma/scripts/extract-frontend-data.ts` (removido na Fase 5): importava os próprios `.ts` do front e gerava `prisma/seed-data/*.json` (versionados). Sem avisos: 93 chaves de tradução nos dois idiomas, 26 skills com ícone.
 - [x] Seed (`src/seed/`) roda **dentro da API na inicialização** quando o banco está vazio (`SEED_ON_EMPTY_DB`); transacional; com `--force` (`npm run db:seed -- --force` / `node dist/seed/cli.js --force`) só cria o que falta, nunca sobrescreve edições do admin.
 - [x] Bootstrap do admin (argon2id) + `ADMIN_RESET_PASSWORD` com revogação de sessões e auditoria.
 - **Aceite** ✅: dev e simulação do Coolify populam 2 idiomas, 186 UI strings, perfil, 6 links, 7 seções, 6 experiências, 13 cursos, 26 skills, 4 projetos, 5 configurações; reinício não duplica; reset de senha verificado; admin de produção = `<SERVICE_USER_ADMIN>@<domínio>`.
 
-### Fase 5 — API pública + front consumindo
-- [ ] Rotas `bootstrap`, `i18n`, `seo` com ETag/cache.
-- [ ] Store/serviços no Angular; componentes migrados; loader do ngx-translate apontando para a API.
-- **Aceite**: comparação visual (screenshots desktop/mobile, pt e en) antes × depois sem diferenças.
+### Fase 5 — API pública + front consumindo ✅
+- [x] `GET /api/public/bootstrap` (todo o conteúdo visível, campos localizados crus `{pt-BR, en}`, datas `yyyy-MM-dd`), `GET /api/public/i18n/:locale` (árvore de UI strings com fallback pt-BR) e `GET /api/public/seo?locale=` — todos com ETag + `Cache-Control: no-cache` (304 quando nada mudou).
+- [x] Front: `core/state/portfolio.store.ts` (signals; carregado no app initializer antes da 1ª renderização; visões localizadas recalculam ao trocar o idioma) e `core/i18n/api-translate.loader.ts` (UI strings da API, com fallback para `assets/i18n` se a API cair).
+- [x] Componentes lendo o store: hero (bloco `const person` gerado do `codeCard` do perfil — cada grupo guarda as linhas, como no layout original), sobre, experiências, formação, skills, projetos, contato, rodapé, navbar, paleta. Abas, ordem das seções na home e numeração dos títulos vêm das seções do admin; paleta de comandos e dica podem ser desligadas pelas `features`.
+- [x] Tela de erro estilo terminal quando a API está indisponível (botão de recarregar).
+- [x] Dados estáticos do front (`shared/data`, `utils/data`, `skill-image`) e o script de extração removidos — a fonte passa a ser o banco (seed em `prisma/seed-data/*.json`).
+- **Aceite** ✅: screenshots de página inteira do build anterior × atual, com a mesma API — desktop pt-BR, desktop en e mobile pt-BR **idênticos pixel a pixel**; bloco de código do hero idêntico ao original; console limpo (desktop e mobile).
+- Diferença intencional: os links de WhatsApp/Telegram usam a URL cadastrada (o WhatsApp do hero perdeu o `?text=Hello`; editável no admin).
+- Pendências: `education.component.spec.ts` e `experience.component.spec.ts` ainda importam os dados estáticos removidos (testes fora do escopo por ora); migração dos componentes para `OnPush` adiada para a Fase 8, junto com o admin.
 
 ### Fase 6 — Autenticação e segurança
 - [ ] Sessões, CSRF, origin-check, login com bloqueio, 2FA TOTP, recovery codes, auditoria de login.

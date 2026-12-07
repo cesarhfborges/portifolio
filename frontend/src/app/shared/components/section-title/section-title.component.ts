@@ -2,6 +2,7 @@ import {
   AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnChanges, OnDestroy, signal,
   SimpleChanges
 } from '@angular/core';
+import {WorkspaceService} from '../../services/workspace.service';
 
 /**
  * Título de seção com cara de editor: "02. Experiências▌".
@@ -17,6 +18,10 @@ import {
 export class SectionTitleComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({required: true}) label = '';
   @Input() index = 1;
+  /** id da seção: quando informado, o número segue a ordem das seções definida no admin. */
+  @Input() section?: string;
+
+  private readonly workspace = inject(WorkspaceService);
 
   readonly typed = signal('');
   private hasTyped = false;
@@ -25,7 +30,8 @@ export class SectionTitleComponent implements AfterViewInit, OnChanges, OnDestro
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   get number(): string {
-    return String(this.index).padStart(2, '0') + '.';
+    const index = this.section ? this.workspace.indexOf(this.section) : this.index;
+    return String(index).padStart(2, '0') + '.';
   }
 
   ngOnChanges(changes: SimpleChanges): void {

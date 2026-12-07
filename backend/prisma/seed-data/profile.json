@@ -17,64 +17,86 @@
     "groups": [
       {
         "key": "coding",
-        "items": [
-          "JavaScript",
-          "TypeScript",
-          "PHP",
-          "Java",
-          "Python"
+        "lines": [
+          [
+            "JavaScript",
+            "TypeScript",
+            "PHP"
+          ],
+          [
+            "Java",
+            "Python"
+          ]
         ]
       },
       {
         "key": "frameworks",
-        "items": [
-          "Angular",
-          "React",
-          "React Native",
-          "Vue",
-          "Laravel",
-          "Spring Boot",
-          "Quarkus",
-          "Node",
-          "Express",
-          "Next.js",
-          "NestJS"
+        "lines": [
+          [
+            "Angular",
+            "React",
+            "React Native",
+            "Vue"
+          ],
+          [
+            "Laravel",
+            "Spring Boot",
+            "Quarkus"
+          ],
+          [
+            "Node",
+            "Express",
+            "Next.js",
+            "NestJS"
+          ]
         ]
       },
       {
         "key": "databases",
-        "items": [
-          "MySQL",
-          "MariaDB",
-          "MongoDB",
-          "PostgreSQL",
-          "Firebase",
-          "SQLServer",
-          "Oracle",
-          "SQLite"
+        "lines": [
+          [
+            "MySQL",
+            "MariaDB",
+            "MongoDB",
+            "PostgreSQL"
+          ],
+          [
+            "Firebase",
+            "SQLServer",
+            "Oracle",
+            "SQLite"
+          ]
         ]
       },
       {
         "key": "cache",
-        "items": [
-          "Redis",
-          "Memcached"
+        "lines": [
+          [
+            "Redis",
+            "Memcached"
+          ]
         ]
       },
       {
         "key": "tools",
-        "items": [
-          "Postman",
-          "Insomnia",
-          "SoapUI",
-          "Mockoon",
-          "JMeter",
-          "Power BI",
-          "DBeaver",
-          "Appwrite",
-          "Supabase",
-          "PocketBase",
-          "Socket.IO"
+        "lines": [
+          [
+            "Postman",
+            "Insomnia",
+            "SoapUI",
+            "Mockoon"
+          ],
+          [
+            "JMeter",
+            "Power BI",
+            "DBeaver",
+            "Appwrite"
+          ],
+          [
+            "Supabase",
+            "PocketBase",
+            "Socket.IO"
+          ]
         ]
       }
     ],

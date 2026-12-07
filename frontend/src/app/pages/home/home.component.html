@@ -1,7 +1,12 @@
-<app-hero-section></app-hero-section>
-<app-about></app-about>
-<app-experience></app-experience>
-<app-education></app-education>
-<app-skills></app-skills>
-<app-projects></app-projects>
-<app-contact></app-contact>
+<!-- seções na ordem e com a visibilidade definidas no admin -->
+@for (key of sections; track key) {
+  @switch (key) {
+    @case ('hero') { <app-hero-section></app-hero-section> }
+    @case ('about') { <app-about></app-about> }
+    @case ('experience') { <app-experience></app-experience> }
+    @case ('education') { <app-education></app-education> }
+    @case ('skills') { <app-skills></app-skills> }
+    @case ('projects') { <app-projects></app-projects> }
+    @case ('contact') { <app-contact></app-contact> }
+  }
+}

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { projects } from "../../../shared/data/projects.data";
+import {PortfolioStore} from '../../../core/state/portfolio.store';
+import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
 
 @Component({
   selector: 'app-projects',
@@ -9,5 +9,10 @@ import { projects } from "../../../shared/data/projects.data";
   styleUrl: './projects.component.css'
 })
 export class ProjectsComponent {
-  projects = projects.slice(0, 4);
+  private readonly store = inject(PortfolioStore);
+  private readonly featured = computed(() => this.store.projects().slice(0, 4));
+
+  get projects() {
+    return this.featured();
+  }
 }

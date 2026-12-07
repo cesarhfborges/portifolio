@@ -7,7 +7,7 @@ import {faArrowUp, faCopy, faEnvelope, faFileLines, faLanguage} from '@fortaweso
 import {faGithub, faLinkedin} from '@fortawesome/free-brands-svg-icons';
 import {WorkspaceService} from '../../services/workspace.service';
 import {TranslationService} from '../../services/translation.service';
-import {personalData} from '../../data/personal.data';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
 
 export interface PaletteCommand {
   id: string;
@@ -56,6 +56,7 @@ export class CommandPaletteComponent {
   readonly workspace = inject(WorkspaceService);
   private readonly translation = inject(TranslationService);
   private readonly translate = inject(TranslateService);
+  private readonly store = inject(PortfolioStore);
 
   @ViewChild('input') private inputRef?: ElementRef<HTMLInputElement>;
   @ViewChild('list') private listRef?: ElementRef<HTMLElement>;
@@ -177,7 +178,7 @@ export class CommandPaletteComponent {
       }));
 
     const openUrl = (url: string) => () => window.open(url, '_blank', 'noopener');
-    const {email, resume, github, linkedIn} = personalData;
+    const {email, resume, github, linkedIn} = this.store.personal();
 
     return [
       ...files,
@@ -206,11 +207,11 @@ export class CommandPaletteComponent {
 
   private async copyEmail(): Promise<void> {
     try {
-      await navigator.clipboard.writeText(personalData.email);
+      await navigator.clipboard.writeText(this.store.personal().email);
       this.feedback.set(this.t('app.palette.copied'));
       setTimeout(() => this.feedback.set(null), 2000);
     } catch {
-      window.location.href = `mailto:${personalData.email}`;
+      window.location.href = `mailto:${this.store.personal().email}`;
     }
   }
 }

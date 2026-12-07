@@ -3,10 +3,10 @@ import type {HLJSApi} from 'highlight.js';
 import {faFileDownload} from '@fortawesome/free-solid-svg-icons';
 import {faGithub, faLinkedin, faTelegram, faWhatsapp} from '@fortawesome/free-brands-svg-icons';
 import {faEnvelope} from '@fortawesome/free-regular-svg-icons';
-import {personalData} from '../../../shared/data/personal.data';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
+import {CodeCard} from '../../../core/models/public-content';
 import {TranslateService} from '@ngx-translate/core';
 import animations from '../../../shared/animations/animations';
-import {differenceInYears} from 'date-fns';
 
 /** Carrega o highlight.js sob demanda (fora do bundle inicial). */
 async function loadHighlighter(): Promise<HLJSApi> {
@@ -16,6 +16,40 @@ async function loadHighlighter(): Promise<HLJSApi> {
   ]);
   hljs.registerLanguage('typescript', typescript);
   return hljs;
+}
+
+const quote = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+/**
+ * Monta o bloco "const person: Coder = {...}" a partir do perfil cadastrado.
+ * Cada grupo vem com as linhas já definidas (quebras escolhidas no admin);
+ * grupo de uma linha só fica inline, como "cache: ['Redis', 'Memcached']".
+ */
+export function buildPersonCode(name: string, age: number | null, card: CodeCard): string {
+  const out = ['const person: Coder = {', `  name: ${quote(name)},`];
+  if (age !== null) out.push(`  age: ${age},`);
+  for (const group of card.groups) {
+    const lines = group.lines.filter(l => l.length);
+    if (lines.length <= 1) {
+      out.push(`  ${group.key}: [${(lines[0] ?? []).map(quote).join(', ')}],`);
+      continue;
+    }
+    out.push(`  ${group.key}: [`);
+    lines.forEach((line, i) => out.push(`    ${line.map(quote).join(', ')}${i < lines.length - 1 ? ',' : ''}`));
+    out.push('  ],');
+  }
+  for (const trait of card.traits) out.push(`  ${trait}: true,`);
+  out.push(
+    '  hireable: function () {',
+    '    return (',
+    '      this.hardWorker &&',
+    '      this.problemSolver &&',
+    '      this.coding.length >= 5',
+    '    );',
+    '  },',
+    '};',
+  );
+  return out.join('\n');
 }
 
 /** Caracteres digitados por "tecla" e intervalo entre teclas (ms). */
@@ -33,7 +67,11 @@ const TERMINAL_COMMAND = 'person.hireable()';
 })
 export class HeroSectionComponent implements OnInit, OnDestroy {
 
-  personalData = personalData;
+  private readonly store = inject(PortfolioStore);
+
+  get personalData() {
+    return this.store.personal();
+  }
   faGithub = faGithub;
   faLinkedin = faLinkedin;
   faDownload = faFileDownload;
@@ -46,7 +84,7 @@ export class HeroSectionComponent implements OnInit, OnDestroy {
   private destroyed = false;
 
   /** Código completo — calculado uma vez (a idade muda no máximo por dia). */
-  readonly fullCode = this.codeString;
+  readonly fullCode = buildPersonCode(this.store.profile().name, this.store.age(), this.store.profile().codeCard);
   readonly lineNumbers = this.fullCode.split('\n').map((_, i) => i + 1);
 
   private readonly hljs = signal<HLJSApi | null>(null);
@@ -115,47 +153,11 @@ export class HeroSectionComponent implements OnInit, OnDestroy {
   }
 
   get whatsappLink(): string {
-    return `https://wa.me/${personalData.phone}?text=Hello`;
+    return this.personalData.whatsappUrl;
   }
 
   get telegramLink(): string {
-    return `https://t.me/${personalData.telegram}`;
-  }
-
-  get codeString(): string {
-    return `const person: Coder = {
-  name: 'César Borges',
-  age: ${differenceInYears(new Date(), new Date('1990-07-22'))},
-  coding: [
-    'JavaScript', 'TypeScript', 'PHP',
-    'Java', 'Python'
-  ],
-  frameworks: [
-    'Angular', 'React', 'React Native', 'Vue',
-    'Laravel', 'Spring Boot', 'Quarkus',
-    'Node', 'Express', 'Next.js', 'NestJS'
-  ],
-  databases: [
-    'MySQL', 'MariaDB', 'MongoDB', 'PostgreSQL',
-    'Firebase', 'SQLServer', 'Oracle', 'SQLite'
-  ],
-  cache: ['Redis', 'Memcached'],
-  tools: [
-    'Postman', 'Insomnia', 'SoapUI', 'Mockoon',
-    'JMeter', 'Power BI', 'DBeaver', 'Appwrite',
-    'Supabase', 'PocketBase', 'Socket.IO'
-  ],
-  hardWorker: true,
-  quickLearner: true,
-  problemSolver: true,
-  hireable: function () {
-    return (
-      this.hardWorker &&
-      this.problemSolver &&
-      this.coding.length >= 5
-    );
-  },
-};`;
+    return this.personalData.telegramUrl;
   }
 
   getInstantTranslation() {

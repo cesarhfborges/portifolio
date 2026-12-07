@@ -1,4 +1,4 @@
-import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Input, inject} from '@angular/core';
 import {
   faArrowUp, faBell, faCircleXmark, faCodeBranch, faTerminal, faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
@@ -14,6 +14,9 @@ import {TranslationService} from '../../services/translation.service';
   styleUrl: './status-bar.component.css',
 })
 export class StatusBarComponent {
+  /** Botão da paleta de comandos (desligável no admin). */
+  @Input() paletteEnabled = true;
+
   readonly workspace = inject(WorkspaceService);
   readonly translation = inject(TranslationService);
 

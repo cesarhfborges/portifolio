@@ -16,8 +16,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
-    "db:seed": "tsx src/seed/cli.ts",
-    "db:extract": "tsx prisma/scripts/extract-frontend-data.ts"
+    "db:seed": "tsx src/seed/cli.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

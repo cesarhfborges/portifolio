@@ -174,7 +174,7 @@ model Profile {
   resumeUrl     Json?
   hireable      Boolean   @default(true)
   /// Bloco "const person: Coder = {...}" do hero:
-  /// { groups: [{ key, items[] }], traits: string[] }
+  /// { groups: [{ key, lines: string[][] }], traits: string[] } (uma linha = inline)
   codeCard      Json
   updatedAt     DateTime  @updatedAt
 }

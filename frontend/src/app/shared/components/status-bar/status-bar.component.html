@@ -8,16 +8,18 @@
       <fa-icon [icon]="faCircleXmark"></fa-icon> 0
       <fa-icon class="ml-1" [icon]="faTriangleExclamation"></fa-icon> 0
     </span>
-    <button
-      type="button"
-      class="status-item status-item--button status-item--palette inline-flex"
-      [attr.title]="'app.palette.open' | translate"
-      [attr.aria-label]="'app.palette.open' | translate"
-      (click)="workspace.openPalette()"
-    >
-      <fa-icon [icon]="faTerminal"></fa-icon>
-      <span class="hidden md:inline">Ctrl+K</span>
-    </button>
+    @if (paletteEnabled) {
+      <button
+        type="button"
+        class="status-item status-item--button status-item--palette inline-flex"
+        [attr.title]="'app.palette.open' | translate"
+        [attr.aria-label]="'app.palette.open' | translate"
+        (click)="workspace.openPalette()"
+      >
+        <fa-icon [icon]="faTerminal"></fa-icon>
+        <span class="hidden md:inline">Ctrl+K</span>
+      </button>
+    }
   </div>
 
   <div class="flex min-w-0 items-stretch">

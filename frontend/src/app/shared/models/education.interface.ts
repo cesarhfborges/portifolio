@@ -1,5 +1,5 @@
 export interface Education {
-  id: number;
+  id: string;
   duration: string;
   title: string;
   institution: string;

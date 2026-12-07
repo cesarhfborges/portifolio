@@ -24,9 +24,9 @@ import {ProjectsComponent} from './pages/components/projects/projects.component'
 import {EducationComponent} from './pages/components/education/education.component';
 import {ContactComponent} from './pages/components/contact/contact.component';
 import {ProjectCardComponent} from './shared/components/project-card/project-card.component';
-import {provideTranslateService, TranslateModule} from '@ngx-translate/core';
+import {provideTranslateLoader, provideTranslateService, TranslateModule} from '@ngx-translate/core';
 import {provideHttpClient, withXhr} from '@angular/common/http';
-import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
+import {ApiTranslateLoader} from './core/i18n/api-translate.loader';
 import {initializeAppConfig} from '../utils/functions/initialize';
 import localePt from '@angular/common/locales/pt';
 import localeEn from '@angular/common/locales/en';
@@ -94,10 +94,7 @@ registerLocaleData(localeEn, 'en');
       player: () => player,
     }),
     provideTranslateService({
-      loader: provideTranslateHttpLoader({
-        prefix: './assets/i18n/',
-        suffix: '.json'
-      }),
+      loader: provideTranslateLoader(ApiTranslateLoader),
     }),
     provideHighlightOptions({
       fullLibraryLoader: () => import('highlight.js'),

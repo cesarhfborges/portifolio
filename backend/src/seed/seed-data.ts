@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { localizedList, localizedText } from '../lib/localized.js';
 
 /**
- * Lê e valida backend/prisma/seed-data/*.json (gerados por
- * prisma/scripts/extract-frontend-data.ts). O diretório é relativo ao cwd:
+ * Lê e valida backend/prisma/seed-data/*.json (fonte do conteúdo inicial; gerados uma vez a
+ * partir do front estático na migração). O diretório é relativo ao cwd:
  * /app no container, backend/ na máquina.
  */
 const SEED_DIR = resolve(process.cwd(), 'prisma/seed-data');
@@ -31,7 +31,7 @@ const schemas = {
     resumeUrl: localizedText.nullable(),
     hireable: z.boolean(),
     codeCard: z.object({
-      groups: z.array(z.object({ key: z.string(), items: z.array(z.string()) })),
+      groups: z.array(z.object({ key: z.string(), lines: z.array(z.array(z.string())).min(1) })),
       traits: z.array(z.string()),
     }),
   }),

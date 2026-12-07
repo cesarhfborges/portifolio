@@ -6,6 +6,7 @@ import prismaPlugin from './plugins/prisma.js';
 import securityPlugin from './plugins/security.js';
 import errorsPlugin from './plugins/errors.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { publicRoutes } from './modules/public/public.routes.js';
 
 /** Redes privadas: o backend só recebe tráfego do nginx dentro da rede Docker. */
 const PRIVATE_NETWORKS = ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
@@ -33,6 +34,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
   await app.register(
     async (api) => {
       await api.register(healthRoutes);
+      await api.register(publicRoutes, { prefix: '/public' });
     },
     { prefix: '/api' },
   );

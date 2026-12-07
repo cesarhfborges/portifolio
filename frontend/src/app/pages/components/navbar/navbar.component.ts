@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import {Language, TranslationService} from '../../../shared/services/translation.service';
 import {WorkspaceService} from '../../../shared/services/workspace.service';
-import {WorkspaceFile} from '../../../shared/data/workspace.data';
+import {WorkspaceFile} from '../../../shared/models/workspace-file.interface';
 
 @Component({
   selector: 'app-navbar',

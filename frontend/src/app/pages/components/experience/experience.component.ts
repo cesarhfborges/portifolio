@@ -1,6 +1,6 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {PortfolioStore} from '../../../core/state/portfolio.store';
+import {ChangeDetectionStrategy, Component, inject, OnInit} from '@angular/core';
 import {faBriefcase} from '@fortawesome/free-solid-svg-icons';
-import {experiences} from "../../../shared/data/experience.data";
 import {formatDistance} from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -12,7 +12,11 @@ import { ptBR } from 'date-fns/locale';
   styleUrl: './experience.component.css'
 })
 export class ExperienceComponent implements OnInit {
-  experiences = experiences;
+  private readonly store = inject(PortfolioStore);
+
+  get experiences() {
+    return this.store.experiences();
+  }
   workIcon = faBriefcase;
   lottieFile: any;
 

@@ -1,5 +1,5 @@
 export interface Experience {
-  id: number;
+  id: string;
   duration: {
     from: Date;
     to?: Date;

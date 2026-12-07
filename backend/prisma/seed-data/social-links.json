@@ -40,21 +40,21 @@
     "visible": true
   },
   {
-    "network": "TELEGRAM",
-    "url": "https://t.me/cesar_henriq",
-    "handle": "cesar_henriq",
-    "showInHero": true,
-    "showInContact": false,
-    "label": null,
-    "order": 4,
-    "visible": true
-  },
-  {
     "network": "STACKOVERFLOW",
     "url": "https://stackoverflow.com/users/11687031/c%c3%a9sar-henrique-ferreira-borges",
     "handle": null,
     "showInHero": false,
     "showInContact": true,
+    "label": null,
+    "order": 4,
+    "visible": true
+  },
+  {
+    "network": "TELEGRAM",
+    "url": "https://t.me/cesar_henriq",
+    "handle": "cesar_henriq",
+    "showInHero": true,
+    "showInContact": false,
     "label": null,
     "order": 5,
     "visible": true

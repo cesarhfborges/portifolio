@@ -1,0 +1,19 @@
+import { createHash } from 'node:crypto';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+
+/**
+ * Envia JSON com ETag forte e `Cache-Control: no-cache`: o navegador/proxy sempre
+ * revalida (edições do admin aparecem na hora), mas recebe 304 sem corpo quando
+ * nada mudou.
+ */
+export function sendCached(req: FastifyRequest, reply: FastifyReply, payload: unknown) {
+  const body = JSON.stringify(payload);
+  const etag = `"${createHash('sha1').update(body).digest('base64url')}"`;
+
+  reply.header('ETag', etag).header('Cache-Control', 'no-cache').header('Vary', 'Accept-Encoding');
+
+  if (req.headers['if-none-match'] === etag) {
+    return reply.code(304).send();
+  }
+  return reply.type('application/json; charset=utf-8').send(body);
+}

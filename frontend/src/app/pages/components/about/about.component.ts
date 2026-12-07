@@ -1,9 +1,5 @@
+import {PortfolioStore} from '../../../core/state/portfolio.store';
 import {AfterViewInit, Component, ElementRef, inject, OnDestroy, signal, ChangeDetectionStrategy} from '@angular/core';
-import {differenceInYears, min} from 'date-fns';
-import {personalData} from '../../../shared/data/personal.data';
-import {experiences} from '../../../shared/data/experience.data';
-import {skillsData} from '../../../../utils/data/skills.data';
-import {educationsData} from '../../../../utils/data/educations.data';
 
 interface Stat {
   value: number;
@@ -21,20 +17,26 @@ const COUNT_DURATION_MS = 1400;
   styleUrl: './about.component.css',
 })
 export class AboutComponent implements AfterViewInit, OnDestroy {
-  readonly personalData = personalData;
+  private readonly store = inject(PortfolioStore);
+
+  get personalData() {
+    return this.store.personal();
+  }
 
   /** Anos desde a primeira experiência — nunca fica desatualizado como um número fixo no texto. */
-  readonly years = differenceInYears(new Date(), min(experiences.map(e => e.duration.from)));
+  readonly years = this.store.careerYears();
 
   /** Emprego atual = experiência sem data de fim. */
-  readonly current = experiences.find(e => !e.duration.to);
+  get current() {
+    return this.store.currentExperience();
+  }
 
   /** Números calculados a partir dos dados do próprio portfólio. */
   readonly stats: Stat[] = [
     {value: this.years, suffix: '+', label: 'app.about.stat_years'},
-    {value: experiences.length, suffix: '', label: 'app.about.stat_companies'},
-    {value: new Set(skillsData).size, suffix: '+', label: 'app.about.stat_techs'},
-    {value: educationsData.length, suffix: '', label: 'app.about.stat_courses'},
+    {value: this.store.experiences().length, suffix: '', label: 'app.about.stat_companies'},
+    {value: new Set(this.store.skills().map(s => s.name)).size, suffix: '+', label: 'app.about.stat_techs'},
+    {value: this.store.educations().length, suffix: '', label: 'app.about.stat_courses'},
   ];
 
   /** Valor exibido em cada contador (anima de 0 até o valor real). */
