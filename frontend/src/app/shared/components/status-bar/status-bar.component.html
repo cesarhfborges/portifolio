@@ -1,6 +1,15 @@
-<footer class="status-bar" role="status">
+<footer class="status-bar" role="status" [class.status-bar--maintenance]="maintenancePreview()">
   <div class="flex min-w-0 items-stretch">
-    <span class="status-item status-item--remote" aria-hidden="true">&gt;&lt;</span>
+    @if (maintenancePreview()) {
+      <!-- modo manutenção: só quem está logado no painel vê o site (como o modo de depuração do VS Code) -->
+      <a class="status-item status-item--maintenance" href="/admin/settings"
+         [attr.title]="'app.status.maintenance_hint' | translate">
+        <fa-icon [icon]="faScrewdriverWrench"></fa-icon>
+        <span>{{ 'app.status.maintenance' | translate }}</span>
+      </a>
+    } @else {
+      <span class="status-item status-item--remote" aria-hidden="true">&gt;&lt;</span>
+    }
     <span class="status-item" [attr.title]="'app.status.branch' | translate">
       <fa-icon [icon]="faCodeBranch"></fa-icon> master
     </span>

@@ -1,11 +1,4 @@
 @if (store.status() === 'ready') {
-  @if (store.maintenance()?.preview) {
-    <!-- só quem está logado no painel vê o site durante a manutenção -->
-    <div class="fixed left-1/2 top-2 z-[60] -translate-x-1/2 rounded-full border border-amber-400/70 bg-[#0d1224]/95 px-4 py-1.5 font-mono text-xs text-amber-300 shadow-lg"
-         role="status">
-      ⚠ {{ store.lang() === 'en' ? 'Maintenance mode is on — only you (logged in) can see the site' : 'Modo manutenção ligado — só você (logado no painel) vê o site' }}
-    </div>
-  }
   <!-- fora do <main>: o header ocupa a largura real da página sem precisar de 100vw
        (100vw inclui a barra de rolagem e gerava scroll horizontal) -->
   <app-navbar></app-navbar>
