@@ -157,6 +157,12 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
       return;
     }
+    // /admin pertence ao container do painel (o nginx encaminha). Se chegar aqui é configuração
+    // errada de proxy: 404 explícito em vez de abrir a home (que mascarava o problema).
+    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end('Painel indisponível');
+      return;
+    }
     if (pathname === '/' || pathname === '/index.html') {
       await sendIndex(req, res, url);
       return;

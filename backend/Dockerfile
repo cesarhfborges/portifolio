@@ -36,7 +36,7 @@ FROM base AS runtime
 ENV NODE_ENV=production
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
-COPY package.json prisma.config.ts .env.production .env.development docker-entrypoint.sh ./
+COPY package.json prisma.config.ts docker-entrypoint.sh ./
 COPY prisma ./prisma
 RUN mkdir -p /app/uploads && chown -R node:node /app/uploads
 

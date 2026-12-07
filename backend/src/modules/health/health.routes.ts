@@ -11,7 +11,15 @@ const healthResponse = z.object({
 export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
     '/health',
-    { schema: { response: { 200: healthResponse, 503: healthResponse } }, logLevel: 'warn' },
+    {
+      schema: {
+        tags: ['health'],
+        summary: 'Saúde da API e do banco',
+        description: 'Usado pelo healthcheck do Docker/Coolify. 200 = tudo no ar; 503 = API no ar, banco indisponível.',
+        response: { 200: healthResponse, 503: healthResponse },
+      },
+      logLevel: 'warn',
+    },
     async (_req, reply) => {
       let database: 'up' | 'down' = 'up';
       try {

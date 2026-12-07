@@ -99,8 +99,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 │           └── pages/            # telas do painel
 └── backend/
     ├── Dockerfile
-    ├── .env.production           # valores estáticos + doc; segredos vêm do Coolify via compose
-    ├── .env.development          # espelho para dev, com credenciais fictícias
+    ├── .env.example              # modelo para dev (cp → .env, ignorado pelo git); produção só usa o Coolify
     ├── package.json, tsconfig.json, prisma.config.ts, eslint.config.mjs
     ├── prisma/
     │   ├── schema.prisma
@@ -138,7 +137,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 | Senha / 2FA | `argon2` (argon2id), `otplib`, `qrcode` |
 | Upload / imagens | `@fastify/multipart`, `file-type` (magic bytes), `sharp` (variantes WebP, remove EXIF), `svgo` + `isomorphic-dompurify` (sanitizar SVG) |
 | HTML de conteúdo | `sanitize-html` (allowlist: `strong`, `em`, `a`, `br`, `p`, `ul`, `li`, `code`) |
-| E-mail | `nodemailer` (opcional — só ativa se `SMTP_HOST` existir) |
+| E-mail | `nodemailer` (opcional — configurado no painel e guardado no banco) |
 | Jobs | `node-cron` (in-process) |
 | Logs | `pino` (nativo do Fastify), `pino-pretty` em dev |
 | Dev | `tsx` (watch), `typescript`, `eslint` (testes unitários adiados) |
@@ -146,7 +145,7 @@ Transformar o portfólio Angular (hoje 100% estático, com conteúdo em arquivos
 
 ### 4.2 Configuração / ambientes
 
-- `src/config/env.ts` carrega `backend/.env.${NODE_ENV}` com `dotenv` **sem override**: variáveis injetadas pelo Coolify (via `environment:` do compose) **sempre vencem** o arquivo. O arquivo `.env.production` só guarda valores estáticos, não-secretos.
+- Nenhum arquivo de ambiente é versionado nem entra nas imagens. Em dev, `src/config/env.ts` lê `backend/.env` (cópia de `.env.example`) **sem override**; em produção não lê arquivo nenhum — só o `environment:` do compose, injetado pelo Coolify. Valores não informados têm padrão seguro no próprio `env.ts`.
 - Tudo validado por Zod na inicialização; se faltar algo obrigatório, o processo encerra com mensagem clara.
 - Em produção são **obrigatórios**: `DATABASE_URL`, `PUBLIC_URL`, `SESSION_SECRET` (≥ 32 chars), `CSRF_SECRET`, `ANALYTICS_SALT`, `ADMIN_PASSWORD` (apenas na primeira inicialização).
 
@@ -301,8 +300,9 @@ Já criado na raiz. Variáveis mágicas do Coolify usadas:
 | `SERVICE_URL_NGINX` | URL pública completa (`https://...`) → `PUBLIC_URL` e `CORS_ORIGINS` |
 | `SERVICE_USER_POSTGRES` / `SERVICE_PASSWORD_POSTGRES` | credenciais do banco |
 | `SERVICE_USER_ADMIN` / `SERVICE_PASSWORD_ADMIN` | usuário e senha iniciais do admin |
-| `SERVICE_PASSWORD_64_SESSION` / `_CSRF` / `_ANALYTICS` / `_TOTP` | segredos fortes gerados automaticamente |
-| `ADMIN_EMAIL`, `SMTP_*`, `TURNSTILE_*` | opcionais, preenchidos manualmente no painel do Coolify |
+| `SERVICE_PASSWORD_64_SESSION` / `_CSRF` / `_ANALYTICS` | segredos fortes gerados automaticamente |
+| `SERVICE_PASSWORD_64_SETTINGS` | chave que criptografa segredos guardados no banco (senha SMTP, segredo do Turnstile) |
+| `ADMIN_EMAIL` | opcional. SMTP e Turnstile são configurados no painel `/admin`, não no Coolify |
 
 > ⚠️ A semântica de `SERVICE_FQDN_*` (só host vs. URL com esquema) mudou entre versões do Coolify v4. O plano usa `SERVICE_URL_*` onde precisa de `https://`. Validar na primeira implantação (Fase 9).
 

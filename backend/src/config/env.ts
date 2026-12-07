@@ -3,9 +3,10 @@ import { z } from 'zod';
 
 const NODE_ENV = process.env['NODE_ENV'] ?? 'development';
 
-// Carrega .env.<NODE_ENV> SEM override: o que já está no ambiente (injetado pelo
-// Coolify via docker-compose) sempre vence o arquivo.
-loadDotenv({ path: `.env.${NODE_ENV}`, quiet: true });
+// Produção: só o ambiente injetado pelo Coolify (nenhum arquivo é lido nem existe na imagem).
+// Desenvolvimento: lê backend/.env (cópia de .env.example), SEM override — o que o
+// docker-compose.dev.yml injeta vence o arquivo.
+if (NODE_ENV !== 'production') loadDotenv({ path: '.env', quiet: true });
 
 const bool = z.stringbool();
 const csv = z
@@ -29,6 +30,8 @@ const schema = z.object({
   SESSION_SECRET: secret('SESSION_SECRET'),
   CSRF_SECRET: secret('CSRF_SECRET'),
   ANALYTICS_SALT: secret('ANALYTICS_SALT'),
+  /** Criptografa segredos guardados no banco (senha do SMTP, chave secreta do Turnstile). */
+  SETTINGS_ENCRYPTION_KEY: secret('SETTINGS_ENCRYPTION_KEY'),
 
   SESSION_COOKIE_NAME: z.string().default('__Host-sid'),
   SESSION_TTL_HOURS: z.coerce.number().positive().default(12),
@@ -53,13 +56,6 @@ const schema = z.object({
   ANALYTICS_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
 
   CONTACT_RATE_LIMIT_PER_HOUR: z.coerce.number().int().positive().default(5),
-  SMTP_HOST: z.string().optional(),
-  SMTP_PORT: z.coerce.number().int().positive().default(587),
-  SMTP_USER: z.string().optional(),
-  SMTP_PASS: z.string().optional(),
-  SMTP_FROM: z.string().optional(),
-  TURNSTILE_SITE_KEY: z.string().optional(),
-  TURNSTILE_SECRET_KEY: z.string().optional(),
 
   SEED_ON_EMPTY_DB: bool.default(true),
 
@@ -69,7 +65,7 @@ const schema = z.object({
 
 export type Env = z.infer<typeof schema>;
 
-/** Variáveis vazias (ex.: `${SMTP_HOST:-}` no compose) contam como ausentes. */
+/** Variáveis vazias (ex.: `${ADMIN_EMAIL:-}` no compose) contam como ausentes. */
 function withoutEmpty(source: NodeJS.ProcessEnv): Record<string, string> {
   return Object.fromEntries(
     Object.entries(source).filter((entry): entry is [string, string] => !!entry[1] && entry[1].trim() !== ''),
