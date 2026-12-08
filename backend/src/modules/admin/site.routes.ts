@@ -33,6 +33,13 @@ const profileInput = z.object({
   resumeUrl: localizedText.nullable(),
   hireable: z.boolean(),
   codeCard,
+  /** currículo em PDF */
+  fullName: z.string().trim().max(150).nullable(),
+  /** foto do currículo (vazio = foto do perfil) */
+  resumePhotoUrl: z.string().trim().max(500).nullable(),
+  gender: localizedText.nullable(),
+  resumeSummary: localizedText.nullable(),
+  resumeExtra: localizedText.nullable(),
 });
 const profileOutput = profileInput.extend({ updatedAt: z.iso.datetime() });
 
@@ -47,6 +54,11 @@ function profileDto(p: Prisma.ProfileGetPayload<object>) {
     resumeUrl: (p.resumeUrl ?? null) as z.infer<typeof localizedText> | null,
     hireable: p.hireable,
     codeCard: p.codeCard as z.infer<typeof codeCard>,
+    fullName: p.fullName,
+    resumePhotoUrl: p.resumePhotoUrl,
+    gender: (p.gender ?? null) as z.infer<typeof localizedText> | null,
+    resumeSummary: (p.resumeSummary ?? null) as z.infer<typeof localizedText> | null,
+    resumeExtra: (p.resumeExtra ?? null) as z.infer<typeof localizedText> | null,
     updatedAt: p.updatedAt.toISOString(),
   };
 }
@@ -137,6 +149,11 @@ export const siteRoutes: FastifyPluginAsyncZod = async (app) => {
       resumeUrl: b.resumeUrl ?? Prisma.DbNull,
       hireable: b.hireable,
       codeCard: b.codeCard,
+      fullName: b.fullName || null,
+      resumePhotoUrl: b.resumePhotoUrl || null,
+      gender: b.gender?.['pt-BR'] ? b.gender : Prisma.DbNull,
+      resumeSummary: b.resumeSummary?.['pt-BR'] ? b.resumeSummary : Prisma.DbNull,
+      resumeExtra: b.resumeExtra?.['pt-BR'] ? b.resumeExtra : Prisma.DbNull,
     };
     const before = await app.prisma.profile.findUnique({ where: { id: 1 } });
     const row = await app.prisma.profile.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });

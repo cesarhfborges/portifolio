@@ -116,6 +116,13 @@
       "try": "Experimentar",
       "dismiss": "Não mostrar novamente",
       "close": "Fechar"
+    },
+    "resumeDownload": {
+      "title": "Currículo",
+      "collecting": "Coletando dados",
+      "generating": "Gerando PDF",
+      "error": "Não foi possível gerar o currículo. Tente novamente em instantes.",
+      "close": "fechar"
     }
   }
 }

@@ -19,6 +19,7 @@ export const appRoutes: Routes = [
             { path: 'sections', title: 'Seções — Painel', loadComponent: () => import('./app/pages/sections/sections').then((m) => m.SectionsPage) },
             { path: 'content/:resource', title: 'Conteúdo — Painel', loadComponent: () => import('./app/pages/content/content-list').then((m) => m.ContentList) },
             { path: 'content/:resource/:id', title: 'Editar — Painel', loadComponent: () => import('./app/pages/content/content-form').then((m) => m.ContentForm) },
+            { path: 'resume', title: 'Currículo — Painel', loadComponent: () => import('./app/pages/resume/resume').then((m) => m.ResumePage) },
             { path: 'ui-strings', title: 'Textos — Painel', loadComponent: () => import('./app/pages/ui-strings/ui-strings').then((m) => m.UiStringsPage) },
             { path: 'media', title: 'Mídia — Painel', loadComponent: () => import('./app/pages/media/media').then((m) => m.MediaPage) },
             { path: 'messages', title: 'Mensagens — Painel', loadComponent: () => import('./app/pages/messages/messages').then((m) => m.MessagesPage) },

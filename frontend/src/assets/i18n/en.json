@@ -116,6 +116,13 @@
       "try": "Try it",
       "dismiss": "Don't show again",
       "close": "Close"
+    },
+    "resumeDownload": {
+      "title": "Résumé",
+      "collecting": "Collecting data",
+      "generating": "Generating PDF",
+      "error": "Could not generate the résumé. Please try again shortly.",
+      "close": "close"
     }
   }
 }

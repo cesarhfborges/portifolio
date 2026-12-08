@@ -27,7 +27,7 @@ type Row = Record<string, unknown> & { id: string; visible?: boolean };
                     <ng-template #start>
                         <div>
                             <div class="font-semibold text-xl">{{ cfg.title }}</div>
-                            <small class="text-muted-color">Arraste pela alça para mudar a ordem no site.</small>
+                            <small class="text-muted-color">{{ cfg.description ? cfg.description + ' ' : '' }}Arraste pela alça para mudar a ordem no site.</small>
                         </div>
                     </ng-template>
                     <ng-template #end>
@@ -113,7 +113,10 @@ export class ContentList {
         this.loading.set(true);
 
         try {
-            this.rows.set(await this.api.raw<Row[]>('get', this.config()!.path));
+            const cfg = this.config()!;
+            const rows = await this.api.raw<Row[]>('get', cfg.path);
+
+            this.rows.set(cfg.filter ? rows.filter(cfg.filter) : rows);
             this.dirtyOrder.set(false);
         } catch (err) {
             this.notify.error(err);

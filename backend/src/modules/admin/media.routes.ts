@@ -68,6 +68,7 @@ export const mediaRoutes: FastifyPluginAsyncZod = async (app) => {
       map.set(url, [...(map.get(url) ?? []), label]);
     };
     add(profile?.avatarUrl, 'Perfil: foto');
+    add(profile?.resumePhotoUrl, 'Perfil: foto do currículo');
     for (const v of Object.values((profile?.resumeUrl ?? {}) as Record<string, string>)) add(v, 'Perfil: currículo');
     experiences.forEach((e) => add(e.logoUrl, `Experiência: ${e.company}`));
     skills.forEach((s) => add(s.iconUrl, `Skill: ${s.name}`));

@@ -49,6 +49,16 @@ const CROPPABLE = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 /** Presets de corte por uso (tamanho final esperado no site). */
 export const CROP_PRESETS = {
     avatar: { title: 'Foto do perfil', aspect: 1, maxWidth: 800, maxHeight: 800 },
+    resumePhoto: {
+        title: 'Foto do currículo',
+        aspect: 3 / 4,
+        maxWidth: 600,
+        maxHeight: 800,
+        aspects: [
+            { label: '3:4', value: 3 / 4 },
+            { label: '1:1', value: 1 }
+        ]
+    },
     logo: {
         title: 'Logo',
         aspect: 1,

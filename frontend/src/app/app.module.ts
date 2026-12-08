@@ -1,3 +1,5 @@
+import {ResumeProgressComponent} from './shared/components/resume-progress/resume-progress.component';
+import {AcademicComponent} from './pages/components/academic/academic.component';
 import {IMAGE_CONFIG} from '@angular/common';
 import {
   DEFAULT_CURRENCY_CODE,
@@ -56,6 +58,8 @@ registerLocaleData(localeEn, 'en');
     SkillsComponent,
     ProjectsComponent,
     EducationComponent,
+    AcademicComponent,
+    ResumeProgressComponent,
     ContactComponent,
     ProjectCardComponent,
     ScrollToTopComponent,

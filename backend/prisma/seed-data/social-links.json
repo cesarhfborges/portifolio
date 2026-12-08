@@ -7,7 +7,8 @@
     "showInContact": true,
     "label": null,
     "order": 0,
-    "visible": true
+    "visible": true,
+    "showInResume": true
   },
   {
     "network": "LINKEDIN",
@@ -17,7 +18,8 @@
     "showInContact": true,
     "label": null,
     "order": 1,
-    "visible": true
+    "visible": true,
+    "showInResume": true
   },
   {
     "network": "EMAIL",
@@ -27,7 +29,8 @@
     "showInContact": false,
     "label": null,
     "order": 2,
-    "visible": true
+    "visible": true,
+    "showInResume": false
   },
   {
     "network": "WHATSAPP",
@@ -37,7 +40,8 @@
     "showInContact": false,
     "label": null,
     "order": 3,
-    "visible": true
+    "visible": true,
+    "showInResume": false
   },
   {
     "network": "STACKOVERFLOW",
@@ -47,7 +51,8 @@
     "showInContact": true,
     "label": null,
     "order": 4,
-    "visible": true
+    "visible": true,
+    "showInResume": false
   },
   {
     "network": "TELEGRAM",
@@ -57,6 +62,7 @@
     "showInContact": false,
     "label": null,
     "order": 5,
-    "visible": true
+    "visible": true,
+    "showInResume": false
   }
 ]

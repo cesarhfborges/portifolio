@@ -161,8 +161,18 @@ model Profile {
   phone         String?
   /// LocalizedText
   location      Json
-  /// LocalizedText com a URL do currículo por idioma
+  /// LocalizedText com a URL do currículo por idioma (modo "link externo")
   resumeUrl     Json?
+  /// nome completo (currículo); vazio = name
+  fullName      String?
+  /// foto do currículo (biblioteca de mídia, recorte 3:4); vazio = foto do perfil
+  resumePhotoUrl String?
+  /// LocalizedText (currículo)
+  gender        Json?
+  /// LocalizedText: parágrafo de apresentação do currículo (texto puro)
+  resumeSummary Json?
+  /// LocalizedText: "Outros conhecimentos e informações" do currículo
+  resumeExtra   Json?
   hireable      Boolean   @default(true)
   /// Bloco "const person: Coder = {...}" do hero:
   /// { groups: [{ key, lines: string[][] }], traits: string[] } (uma linha = inline)
@@ -193,6 +203,8 @@ model SocialLink {
   label         String?
   showInHero    Boolean       @default(true)
   showInContact Boolean       @default(true)
+  /// aparece em "Informações pessoais" do currículo
+  showInResume  Boolean       @default(false)
   order         Int           @default(0)
   visible       Boolean       @default(true)
   createdAt     DateTime      @default(now())
@@ -232,12 +244,27 @@ model Experience {
   logoMediaId String?   @db.Uuid
   logoMedia   Media?    @relation(fields: [logoMediaId], references: [id], onDelete: SetNull)
   tags        String[]  @default([])
+  /// { "pt-BR": string[], "en": string[] } — tópicos do currículo ("Linguagens: ...", "DB: ...")
+  highlights  Json?
+  showInResume Boolean  @default(true)
   order       Int       @default(0)
   visible     Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   @@index([order])
+}
+
+/// Tipo da formação (define a seção do currículo)
+enum EducationKind {
+  /// Formação acadêmica
+  ACADEMIC
+  /// Formação técnica (cursos)
+  COURSE
+  /// Certificações
+  CERTIFICATION
+  /// Outras capacitações
+  OTHER
 }
 
 model Education {
@@ -250,6 +277,8 @@ model Education {
   /// { "pt-BR": string[], "en": string[] }
   topics         Json
   certificateUrl String?
+  kind           EducationKind @default(COURSE)
+  showInResume   Boolean  @default(true)
   order          Int      @default(0)
   visible        Boolean  @default(true)
   createdAt      DateTime @default(now())

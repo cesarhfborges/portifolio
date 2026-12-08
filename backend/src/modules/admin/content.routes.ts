@@ -26,15 +26,24 @@ export const experienceInput = z.object({
   location: optText(120),
   logoUrl: urlOrPath,
   tags,
+  /** tópicos do currículo em PDF ("Linguagens: ...", "DB: ...") */
+  highlights: localizedList.nullable(),
+  showInResume: z.boolean(),
   visible: z.boolean(),
 });
 
+export const EDUCATION_KINDS = ['ACADEMIC', 'COURSE', 'CERTIFICATION', 'OTHER'] as const;
+
 export const educationInput = z.object({
+  /** ACADEMIC = formação acadêmica (seção própria no site); demais = cursos/certificações */
+  kind: z.enum(EDUCATION_KINDS),
   title: localizedText,
   institution: text(),
-  period: text(40),
+  /** ano ou período (ex.: 2023, 2015–2019); pode ficar vazio */
+  period: z.string().trim().max(40),
   topics: localizedList,
   certificateUrl: urlOrPath,
+  showInResume: z.boolean(),
   visible: z.boolean(),
 });
 
@@ -73,6 +82,7 @@ export const socialLinkInput = z.object({
   label: optText(80),
   showInHero: z.boolean(),
   showInContact: z.boolean(),
+  showInResume: z.boolean(),
   visible: z.boolean(),
 });
 
@@ -95,7 +105,7 @@ export const contentRoutes: FastifyPluginAsyncZod = async (app) => {
       delegate: (a) => a.prisma.experience,
       input: experienceInput,
       toDb: (d) => {
-        const out: Record<string, unknown> = jsonNull(['description'])(d);
+        const out: Record<string, unknown> = jsonNull(['description', 'highlights'])(d);
         if (d.startDate !== undefined) out['startDate'] = fromDay(d.startDate);
         if (d.endDate !== undefined) out['endDate'] = d.endDate ? fromDay(d.endDate) : null;
         return out;
@@ -110,7 +120,14 @@ export const contentRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   await app.register(
-    crudRoutes({ entity: 'Education', label: 'formação', delegate: (a) => a.prisma.education, input: educationInput, toDb: nullEmpty }),
+    crudRoutes({
+      entity: 'Education',
+      label: 'formação',
+      delegate: (a) => a.prisma.education,
+      input: educationInput,
+      // período vazio é válido (formação acadêmica sem ano): não vira null
+      toDb: (d) => ({ ...nullEmpty(d), ...(d.period !== undefined ? { period: d.period } : {}) }),
+    }),
     { prefix: '/educations' },
   );
   await app.register(

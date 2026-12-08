@@ -1,3 +1,4 @@
+import {ResumeDownloadService} from '../../../shared/services/resume-download.service';
 import {Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import type {HLJSApi} from 'highlight.js';
 import {faFileDownload} from '@fortawesome/free-solid-svg-icons';
@@ -71,6 +72,16 @@ export class HeroSectionComponent implements OnInit, OnDestroy {
 
   get personalData() {
     return this.store.personal();
+  }
+
+  private readonly resumeDownload = inject(ResumeDownloadService);
+
+  /** PDF gerado: baixa com o modal de progresso; link externo segue normal (nova aba). */
+  downloadResume(event: MouseEvent): void {
+    const {resume, resumeDownload} = this.personalData;
+    if (!resumeDownload || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    void this.resumeDownload.download(resume);
   }
   faGithub = faGithub;
   faLinkedin = faLinkedin;

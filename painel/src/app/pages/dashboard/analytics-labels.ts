@@ -4,7 +4,8 @@ export const SECTION_LABELS: Record<string, string> = {
     about: 'Sobre',
     experience: 'Experiências',
     skills: 'Skills',
-    education: 'Formação',
+    academic: 'Formação acadêmica',
+    education: 'Cursos complementares',
     projects: 'Projetos',
     contact: 'Contato'
 };

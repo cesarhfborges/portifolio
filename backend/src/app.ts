@@ -23,6 +23,7 @@ import { usersRoutes } from './modules/admin/users.routes.js';
 import { contentRoutes } from './modules/admin/content.routes.js';
 import { siteRoutes } from './modules/admin/site.routes.js';
 import { mediaRoutes } from './modules/admin/media.routes.js';
+import { resumeAdminRoutes, resumePublicRoutes } from './modules/resume/resume.routes.js';
 
 /** Redes privadas: o backend só recebe tráfego do nginx dentro da rede Docker. */
 const PRIVATE_NETWORKS = ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
@@ -64,6 +65,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
           await pub.register(sitemapPublicRoutes);
           await pub.register(brandingPublicRoutes);
           await pub.register(analyticsPublicRoutes);
+          await pub.register(resumePublicRoutes);
         },
         { prefix: '/public' },
       );
@@ -82,6 +84,7 @@ export async function buildApp(opts: FastifyServerOptions = {}) {
           await admin.register(integrationsRoutes, { prefix: '/integrations' });
           await admin.register(brandingAdminRoutes);
           await admin.register(analyticsAdminRoutes);
+          await admin.register(resumeAdminRoutes);
         },
         { prefix: '/admin' },
       );

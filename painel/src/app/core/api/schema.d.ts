@@ -484,6 +484,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/resume/{locale}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Currículo em PDF (gerado na hora a partir do conteúdo)
+         * @description Com `mode = external` (painel → Currículo) responde 302 para o link cadastrado no perfil. `?inline=1` abre no navegador em vez de baixar. ETag forte: sem mudança no conteúdo responde 304.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    inline?: "0" | "1";
+                };
+                header?: never;
+                path: {
+                    locale: "pt-BR" | "en";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -1236,6 +1277,11 @@ export interface paths {
                             location: string | null;
                             logoUrl: string | null;
                             tags: string[];
+                            highlights: {
+                                "pt-BR": string[];
+                                en?: string[];
+                            } | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1276,6 +1322,11 @@ export interface paths {
                         location: string | null;
                         logoUrl: string | null;
                         tags: string[];
+                        highlights: {
+                            "pt-BR": string[];
+                            en?: string[];
+                        } | null;
+                        showInResume: boolean;
                         visible: boolean;
                     };
                 };
@@ -1303,6 +1354,11 @@ export interface paths {
                             location: string | null;
                             logoUrl: string | null;
                             tags: string[];
+                            highlights: {
+                                "pt-BR": string[];
+                                en?: string[];
+                            } | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1363,6 +1419,11 @@ export interface paths {
                             location: string | null;
                             logoUrl: string | null;
                             tags: string[];
+                            highlights: {
+                                "pt-BR": string[];
+                                en?: string[];
+                            } | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1404,6 +1465,11 @@ export interface paths {
                         location?: string | null;
                         logoUrl?: string | null;
                         tags?: string[];
+                        highlights?: {
+                            "pt-BR": string[];
+                            en?: string[];
+                        } | null;
+                        showInResume?: boolean;
                         visible?: boolean;
                     };
                 };
@@ -1431,6 +1497,11 @@ export interface paths {
                             location: string | null;
                             logoUrl: string | null;
                             tags: string[];
+                            highlights: {
+                                "pt-BR": string[];
+                                en?: string[];
+                            } | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1545,6 +1616,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @enum {string} */
+                            kind: "ACADEMIC" | "COURSE" | "CERTIFICATION" | "OTHER";
                             title: {
                                 "pt-BR": string;
                                 en?: string;
@@ -1556,6 +1629,7 @@ export interface paths {
                                 en?: string[];
                             };
                             certificateUrl: string | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1581,6 +1655,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** @enum {string} */
+                        kind: "ACADEMIC" | "COURSE" | "CERTIFICATION" | "OTHER";
                         title: {
                             "pt-BR": string;
                             en?: string;
@@ -1592,6 +1668,7 @@ export interface paths {
                             en?: string[];
                         };
                         certificateUrl: string | null;
+                        showInResume: boolean;
                         visible: boolean;
                     };
                 };
@@ -1604,6 +1681,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @enum {string} */
+                            kind: "ACADEMIC" | "COURSE" | "CERTIFICATION" | "OTHER";
                             title: {
                                 "pt-BR": string;
                                 en?: string;
@@ -1615,6 +1694,7 @@ export interface paths {
                                 en?: string[];
                             };
                             certificateUrl: string | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1660,6 +1740,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @enum {string} */
+                            kind: "ACADEMIC" | "COURSE" | "CERTIFICATION" | "OTHER";
                             title: {
                                 "pt-BR": string;
                                 en?: string;
@@ -1671,6 +1753,7 @@ export interface paths {
                                 en?: string[];
                             };
                             certificateUrl: string | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -1697,6 +1780,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** @enum {string} */
+                        kind?: "ACADEMIC" | "COURSE" | "CERTIFICATION" | "OTHER";
                         title?: {
                             "pt-BR": string;
                             en?: string;
@@ -1708,6 +1793,7 @@ export interface paths {
                             en?: string[];
                         };
                         certificateUrl?: string | null;
+                        showInResume?: boolean;
                         visible?: boolean;
                     };
                 };
@@ -1720,6 +1806,8 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            /** @enum {string} */
+                            kind: "ACADEMIC" | "COURSE" | "CERTIFICATION" | "OTHER";
                             title: {
                                 "pt-BR": string;
                                 en?: string;
@@ -1731,6 +1819,7 @@ export interface paths {
                                 en?: string[];
                             };
                             certificateUrl: string | null;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -2482,6 +2571,7 @@ export interface paths {
                             label: string | null;
                             showInHero: boolean;
                             showInContact: boolean;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -2514,6 +2604,7 @@ export interface paths {
                         label: string | null;
                         showInHero: boolean;
                         showInContact: boolean;
+                        showInResume: boolean;
                         visible: boolean;
                     };
                 };
@@ -2533,6 +2624,7 @@ export interface paths {
                             label: string | null;
                             showInHero: boolean;
                             showInContact: boolean;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -2585,6 +2677,7 @@ export interface paths {
                             label: string | null;
                             showInHero: boolean;
                             showInContact: boolean;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -2618,6 +2711,7 @@ export interface paths {
                         label?: string | null;
                         showInHero?: boolean;
                         showInContact?: boolean;
+                        showInResume?: boolean;
                         visible?: boolean;
                     };
                 };
@@ -2637,6 +2731,7 @@ export interface paths {
                             label: string | null;
                             showInHero: boolean;
                             showInContact: boolean;
+                            showInResume: boolean;
                             visible: boolean;
                             /** Format: uuid */
                             id: string;
@@ -2773,6 +2868,20 @@ export interface paths {
                                 }[];
                                 traits: string[];
                             };
+                            fullName: string | null;
+                            resumePhotoUrl: string | null;
+                            gender: {
+                                "pt-BR": string;
+                                en?: string;
+                            } | null;
+                            resumeSummary: {
+                                "pt-BR": string;
+                                en?: string;
+                            } | null;
+                            resumeExtra: {
+                                "pt-BR": string;
+                                en?: string;
+                            } | null;
                             /** Format: date-time */
                             updatedAt: string;
                         };
@@ -2813,6 +2922,20 @@ export interface paths {
                             }[];
                             traits: string[];
                         };
+                        fullName: string | null;
+                        resumePhotoUrl: string | null;
+                        gender: {
+                            "pt-BR": string;
+                            en?: string;
+                        } | null;
+                        resumeSummary: {
+                            "pt-BR": string;
+                            en?: string;
+                        } | null;
+                        resumeExtra: {
+                            "pt-BR": string;
+                            en?: string;
+                        } | null;
                     };
                 };
             };
@@ -2846,6 +2969,20 @@ export interface paths {
                                 }[];
                                 traits: string[];
                             };
+                            fullName: string | null;
+                            resumePhotoUrl: string | null;
+                            gender: {
+                                "pt-BR": string;
+                                en?: string;
+                            } | null;
+                            resumeSummary: {
+                                "pt-BR": string;
+                                en?: string;
+                            } | null;
+                            resumeExtra: {
+                                "pt-BR": string;
+                                en?: string;
+                            } | null;
                             /** Format: date-time */
                             updatedAt: string;
                         };
@@ -3199,6 +3336,10 @@ export interface paths {
                                             max: number;
                                             windowSeconds: number;
                                         };
+                                        resume: {
+                                            max: number;
+                                            windowSeconds: number;
+                                        };
                                     };
                                     allowList: string[];
                                 };
@@ -3240,6 +3381,30 @@ export interface paths {
                                     footerText: string;
                                 };
                             };
+                            resume: {
+                                /** @enum {string} */
+                                mode: "generated" | "external";
+                                show: {
+                                    photo: boolean;
+                                    gender: boolean;
+                                    birthDate: boolean;
+                                    phone: boolean;
+                                    email: boolean;
+                                    socials: boolean;
+                                };
+                                sections: ("summary" | "academic" | "courses" | "certifications" | "other" | "extra" | "experience")[];
+                                courseTopics: boolean;
+                                footerDate: boolean;
+                                footerLocation: {
+                                    "pt-BR": string;
+                                    en?: string;
+                                };
+                                downloadLink: boolean;
+                                fileName: {
+                                    "pt-BR": string;
+                                    en?: string;
+                                };
+                            };
                         };
                     };
                 };
@@ -3267,7 +3432,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "seo" | "theme" | "features" | "contact" | "analytics" | "security" | "sitemap";
+                    key: "seo" | "theme" | "features" | "contact" | "analytics" | "security" | "sitemap" | "resume";
                 };
                 cookie?: never;
             };
@@ -4442,6 +4607,71 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/resume/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pré-visualiza o currículo (PDF) com a configuração enviada, sem salvar */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        locale: "pt-BR" | "en";
+                        settings?: {
+                            /** @enum {string} */
+                            mode: "generated" | "external";
+                            show: {
+                                photo: boolean;
+                                gender: boolean;
+                                birthDate: boolean;
+                                phone: boolean;
+                                email: boolean;
+                                socials: boolean;
+                            };
+                            sections: ("summary" | "academic" | "courses" | "certifications" | "other" | "extra" | "experience")[];
+                            courseTopics: boolean;
+                            footerDate: boolean;
+                            footerLocation: {
+                                "pt-BR": string;
+                                en?: string;
+                            };
+                            downloadLink: boolean;
+                            fileName: {
+                                "pt-BR": string;
+                                en?: string;
+                            };
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;

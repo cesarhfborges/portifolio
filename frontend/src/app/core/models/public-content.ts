@@ -59,8 +59,12 @@ export interface PublicExperience {
   tags: string[];
 }
 
+/** ACADEMIC = formação acadêmica (seção própria); demais = cursos complementares */
+export type EducationKind = 'ACADEMIC' | 'COURSE' | 'CERTIFICATION' | 'OTHER';
+
 export interface PublicEducation {
   id: string;
+  kind: EducationKind;
   title: Localized;
   institution: string;
   period: string;
@@ -136,6 +140,7 @@ export interface PublicContent {
     features: SiteFeatures;
     theme: Record<string, unknown>;
     contact: { formEnabled: boolean };
+    resume?: { mode: 'generated' | 'external' };
     turnstile?: PublicTurnstile | null;
     branding?: PublicBranding;
   };

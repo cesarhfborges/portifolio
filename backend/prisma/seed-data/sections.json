@@ -30,13 +30,23 @@
     "visible": true
   },
   {
+    "key": "academic",
+    "fileKey": "app.files.academic",
+    "labelKey": "app.menu.academic",
+    "badge": "TOML",
+    "color": "#9c4221",
+    "language": "TOML",
+    "order": 3,
+    "visible": true
+  },
+  {
     "key": "education",
-    "fileKey": "app.files.education",
-    "labelKey": "app.menu.education",
+    "fileKey": "app.files.courses",
+    "labelKey": "app.menu.courses",
     "badge": "{}",
     "color": "#cbcb41",
     "language": "JSON",
-    "order": 3,
+    "order": 4,
     "visible": true
   },
   {
@@ -46,7 +56,7 @@
     "badge": "YML",
     "color": "#a074c4",
     "language": "YAML",
-    "order": 4,
+    "order": 5,
     "visible": true
   },
   {
@@ -56,7 +66,7 @@
     "badge": "TSX",
     "color": "#61dafb",
     "language": "TypeScript JSX",
-    "order": 5,
+    "order": 6,
     "visible": true
   },
   {
@@ -66,7 +76,7 @@
     "badge": "$_",
     "color": "#16f2b3",
     "language": "Shell Script",
-    "order": 6,
+    "order": 7,
     "visible": true
   }
 ]

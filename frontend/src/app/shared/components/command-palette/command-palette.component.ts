@@ -1,3 +1,4 @@
+import {ResumeDownloadService} from '../../services/resume-download.service';
 import {
   ChangeDetectionStrategy, Component, effect, ElementRef, HostListener, inject, signal, ViewChild
 } from '@angular/core';
@@ -58,6 +59,7 @@ export class CommandPaletteComponent {
   private readonly translation = inject(TranslationService);
   private readonly translate = inject(TranslateService);
   private readonly store = inject(PortfolioStore);
+  private readonly resumeDownload = inject(ResumeDownloadService);
   private readonly analytics = inject(AnalyticsService);
 
   @ViewChild('input') private inputRef?: ElementRef<HTMLInputElement>;
@@ -181,7 +183,15 @@ export class CommandPaletteComponent {
       }));
 
     const openUrl = (url: string) => () => window.open(url, '_blank', 'noopener');
-    const {email, resume, github, linkedIn} = this.store.personal();
+    const {email, resume, resumeDownload, github, linkedIn} = this.store.personal();
+    /** PDF gerado: baixa na mesma página (sem aba em branco); link externo: nova aba. */
+    const getResume = (): void => {
+      if (!resumeDownload) {
+        openUrl(resume)();
+        return;
+      }
+      void this.resumeDownload.download(resume);
+    };
 
     return [
       ...files,
@@ -195,7 +205,7 @@ export class CommandPaletteComponent {
         id: 'mail', title: this.t('app.palette.send_email'),
         category: contact, icon: faEnvelope, run: () => (window.location.href = `mailto:${email}`),
       },
-      {id: 'resume', title: this.t('app.palette.resume'), category: contact, icon: faFileLines, run: openUrl(resume)},
+      {id: 'resume', title: this.t('app.palette.resume'), category: contact, icon: faFileLines, run: getResume},
       {id: 'github', title: this.t('app.palette.github'), category: contact, icon: faGithub, run: openUrl(github)},
       {
         id: 'linkedin', title: this.t('app.palette.linkedin'),

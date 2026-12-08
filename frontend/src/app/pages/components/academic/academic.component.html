@@ -1,0 +1,54 @@
+<section id="academic" class="relative z-50 mt-24 lg:mt-24 border-t border-[#25213b]">
+  <img src="assets/section.svg" alt="" class="absolute top-0 -z-10 w-full">
+
+  <div class="flex -translate-y-[1px] justify-center">
+    <div class="w-3/4">
+      <div class="h-[1px] w-full bg-gradient-to-r from-transparent via-violet-500 to-transparent"></div>
+    </div>
+  </div>
+
+  <div class="my-5 flex justify-center lg:py-8">
+    <div class="flex items-center">
+      <span class="h-[2px] w-6 bg-[#1a1443] sm:w-24"></span>
+      <app-section-title section="academic" [label]="'app.degrees.title' | translate"></app-section-title>
+      <span class="h-[2px] w-6 bg-[#1a1443] sm:w-24"></span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-center gap-8 py-8 lg:grid-cols-[2fr_3fr] lg:gap-12">
+    <div class="hidden lg:block">
+      @if (lottie(); as data) {
+        <app-animation-lottie [animationPath]="data"></app-animation-lottie>
+      }
+    </div>
+
+    <div class="toml-window">
+      <div class="toml-tabs">
+        <span class="toml-tab">
+          <span class="toml-badge" aria-hidden="true">TOML</span>
+          {{ 'app.files.academic' | translate }}
+        </span>
+      </div>
+
+      <ol class="toml-lines" [attr.aria-label]="'app.degrees.title' | translate">
+        <li><span class="t-comment"># {{ 'app.degrees.title' | translate }}</span></li>
+        @for (table of tables(); track table.id; let last = $last) {
+          <li class="mt-line">
+            <span class="t-punct">[[</span><span class="t-table">{{ 'app.degrees.table' | translate }}</span><span class="t-punct">]]</span>
+          </li>
+          @for (entry of table.entries; track entry.key) {
+            <li class="t-entry">
+              <span class="t-key">{{ entry.key | translate }}</span>
+              <span class="t-punct"> = </span>
+              @if (isList(entry.value)) {
+                <span class="t-punct">[</span>@for (item of entry.value; track $index; let lastItem = $last) {<span class="t-str">"{{ item }}"</span>@if (!lastItem) {<span class="t-punct">, </span>}}<span class="t-punct">]</span>
+              } @else {
+                <span class="t-str">"{{ entry.value }}"</span>
+              }
+            </li>
+          }
+        }
+      </ol>
+    </div>
+  </div>
+</section>
