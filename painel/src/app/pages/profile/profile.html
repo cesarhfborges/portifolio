@@ -4,7 +4,7 @@
     <div class="card mb-0! flex flex-col sm:flex-row sm:items-center gap-6">
         <div class="checker relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-surface-0 dark:border-surface-900 shadow-md">
             @if (p.avatarUrl) {
-                <img [src]="preview(p.avatarUrl)" alt="Foto do perfil" class="h-full w-full object-cover" />
+                <img [src]="preview(p.avatarUrl)" alt="Foto do perfil" class="h-full w-full object-cover object-top" />
             } @else {
                 <span class="flex h-full w-full items-center justify-center bg-primary-100 text-3xl font-semibold text-primary-700 dark:bg-primary-900 dark:text-primary-100">{{ initials() }}</span>
             }
@@ -214,7 +214,7 @@
                                         <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" severity="secondary" [disabled]="last" (onClick)="moveGroup(i, 1)" ariaLabel="Descer grupo" />
                                         <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" (onClick)="removeGroup(i)" ariaLabel="Remover grupo" />
                                     </div>
-                                    <textarea pTextarea class="font-mono text-sm w-full border-0! shadow-none! rounded-none!" rows="2" [autoResize]="true" [id]="'gtext' + i" [name]="'gtext' + i" [ngModel]="g.text" (ngModelChange)="updateGroup(i, { text: $event })" aria-label="Linhas do grupo" placeholder="Item, Item, Item"></textarea>
+                                    <textarea pTextarea class="font-mono text-sm w-full border-0! shadow-none! rounded-t-none! resize-y" [rows]="rowsOf(g.text)" [id]="'gtext' + i" [name]="'gtext' + i" [ngModel]="g.text" (ngModelChange)="updateGroup(i, { text: $event })" aria-label="Linhas do grupo" placeholder="Item, Item, Item"></textarea>
                                 </div>
                             }
                             <div>
@@ -225,7 +225,7 @@
 
                         <div class="xl:sticky xl:top-24 self-start w-full">
                             <div class="text-sm font-medium mb-2 text-muted-color">Prévia</div>
-                            <pre class="code-preview m-0 overflow-auto rounded-border p-4 text-[13px] leading-6"><code>@for (line of codeLines(); track $index) {<span class="block min-h-6" [style.padding-left.ch]="line.indent">@for (tok of line.tokens; track $index) {<span [class]="tok.c">{{ tok.t }}</span>}</span>}</code></pre>
+                            <pre class="code-preview m-0 rounded-border p-4 text-[13px] leading-6 whitespace-pre-wrap break-words"><code>@for (line of codeLines(); track $index) {<span class="block min-h-6" [style.padding-left.ch]="line.indent">@for (tok of line.tokens; track $index) {<span [class]="tok.c">{{ tok.t }}</span>}</span>}</code></pre>
                         </div>
                     </div>
                 </p-tabpanel>

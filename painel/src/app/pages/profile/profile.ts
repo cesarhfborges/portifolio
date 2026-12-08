@@ -232,6 +232,11 @@ export class ProfilePage implements OnInit {
         this.groups.update((list) => list.map((g, i) => (i === index ? { ...g, ...changes } : g)));
     }
 
+    /** altura da caixa = linhas do texto (o autoResize mede errado dentro de aba oculta) */
+    rowsOf(text: string): number {
+        return Math.max(2, text.split('\n').length + 1);
+    }
+
     addGroup(): void {
         this.groups.update((list) => [...list, { key: 'novoGrupo', text: '' }]);
     }
