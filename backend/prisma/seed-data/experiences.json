@@ -12,7 +12,20 @@
     "logoUrl": null,
     "tags": [],
     "order": 0,
-    "visible": true
+    "visible": true,
+    "showInResume": true,
+    "highlights": {
+      "pt-BR": [
+        "Linguagens: Java 8 e 11 (Spring Boot, Quarkus), TypeScript (Angular, React), JavaScript.",
+        "API/WebService: REST, operações bancárias.",
+        "Frameworks visuais: Bootstrap, Material, PrimeNG, Nebular e interna."
+      ],
+      "en": [
+        "Languages: Java 8 and 11 (Spring Boot, Quarkus), TypeScript (Angular, React), JavaScript.",
+        "API/WebService: REST, banking operations.",
+        "UI frameworks: Bootstrap, Material, PrimeNG, Nebular and in-house."
+      ]
+    }
   },
   {
     "company": "Brasal",
@@ -27,7 +40,22 @@
     "logoUrl": null,
     "tags": [],
     "order": 1,
-    "visible": true
+    "visible": true,
+    "showInResume": true,
+    "highlights": {
+      "pt-BR": [
+        "Linguagens: PHP 5 a 7.4 (Laravel, Lumen), TypeScript (Angular, Vue, Ionic, React Native), JavaScript/jQuery, Node.",
+        "API/WebService: REST/RESTful, SOAP, JSON.",
+        "Frameworks visuais: Bootstrap, Material, PrimeNG, Nebular, Argon, Paper.",
+        "DB: SQL Server, MySQL, Oracle."
+      ],
+      "en": [
+        "Languages: PHP 5 to 7.4 (Laravel, Lumen), TypeScript (Angular, Vue, Ionic, React Native), JavaScript/jQuery, Node.",
+        "API/WebService: REST/RESTful, SOAP, JSON.",
+        "UI frameworks: Bootstrap, Material, PrimeNG, Nebular, Argon, Paper.",
+        "DB: SQL Server, MySQL, Oracle."
+      ]
+    }
   },
   {
     "company": "Campanha Nacional das Escolas da Comunidade - CNEC",
@@ -42,7 +70,22 @@
     "logoUrl": null,
     "tags": [],
     "order": 2,
-    "visible": true
+    "visible": true,
+    "showInResume": true,
+    "highlights": {
+      "pt-BR": [
+        "Linguagens: PHP 5 e 7.4 (Laravel, Yii2), TypeScript (Angular, Vue, Ionic), JavaScript/jQuery, Python.",
+        "API/WebService: REST, SOAP, integrações (TOTVS, Cielo, SPCOM, Google).",
+        "Frameworks visuais: Bootstrap, Material, PrimeFaces.",
+        "DB: SQL Server, MySQL."
+      ],
+      "en": [
+        "Languages: PHP 5 and 7.4 (Laravel, Yii2), TypeScript (Angular, Vue, Ionic), JavaScript/jQuery, Python.",
+        "API/WebService: REST, SOAP, integrations (TOTVS, Cielo, SPCOM, Google).",
+        "UI frameworks: Bootstrap, Material, PrimeFaces.",
+        "DB: SQL Server, MySQL."
+      ]
+    }
   },
   {
     "company": "Sebrae DF",
@@ -57,7 +100,20 @@
     "logoUrl": null,
     "tags": [],
     "order": 3,
-    "visible": true
+    "visible": true,
+    "showInResume": true,
+    "highlights": {
+      "pt-BR": [
+        "Linguagens: PHP 5 (Laravel, PHP-Slim), JavaScript/jQuery.",
+        "API/WebService: REST, SOAP, integrações (TOTVS, LDAP).",
+        "DB: SQL Server, MySQL."
+      ],
+      "en": [
+        "Languages: PHP 5 (Laravel, PHP-Slim), JavaScript/jQuery.",
+        "API/WebService: REST, SOAP, integrations (TOTVS, LDAP).",
+        "DB: SQL Server, MySQL."
+      ]
+    }
   },
   {
     "company": "SdRedes",
@@ -72,7 +128,20 @@
     "logoUrl": null,
     "tags": [],
     "order": 4,
-    "visible": true
+    "visible": true,
+    "showInResume": true,
+    "highlights": {
+      "pt-BR": [
+        "Tecnologias: PHP 7+ (Laravel, PHP-Slim), TypeScript (Angular, Vue, Ionic, React), JavaScript/jQuery, Python, Pascal.",
+        "API/WebService: REST, SOAP, integrações (TOTVS, SendGrid, Sophos Firewall, LDAP, Google, Facebook).",
+        "DB: SQL Server, MySQL, MongoDB, Firebase."
+      ],
+      "en": [
+        "Technologies: PHP 7+ (Laravel, PHP-Slim), TypeScript (Angular, Vue, Ionic, React), JavaScript/jQuery, Python, Pascal.",
+        "API/WebService: REST, SOAP, integrations (TOTVS, SendGrid, Sophos Firewall, LDAP, Google, Facebook).",
+        "DB: SQL Server, MySQL, MongoDB, Firebase."
+      ]
+    }
   },
   {
     "company": "PlatoFlex Embreagens",
@@ -87,6 +156,21 @@
     "logoUrl": null,
     "tags": [],
     "order": 5,
-    "visible": true
+    "visible": true,
+    "showInResume": true,
+    "highlights": {
+      "pt-BR": [
+        "Linguagens: PHP 5+ (PHP-Slim, Yii2), TypeScript (Angular), JavaScript/jQuery.",
+        "API/WebService: REST, SOAP, integração (Cigam ERP).",
+        "Frameworks visuais: Bootstrap, Material.",
+        "DB: SQL Server, MySQL, Oracle XE, SQLite (MS Access em algumas situações)."
+      ],
+      "en": [
+        "Languages: PHP 5+ (PHP-Slim, Yii2), TypeScript (Angular), JavaScript/jQuery.",
+        "API/WebService: REST, SOAP, integration (Cigam ERP).",
+        "UI frameworks: Bootstrap, Material.",
+        "DB: SQL Server, MySQL, Oracle XE, SQLite (MS Access in some cases)."
+      ]
+    }
   }
 ]

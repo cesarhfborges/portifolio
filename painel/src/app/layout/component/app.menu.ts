@@ -33,10 +33,12 @@ export class AppMenu {
                 { label: 'Perfil', icon: 'pi pi-fw pi-id-card', routerLink: ['/profile'] },
                 { label: 'Seções da home', icon: 'pi pi-fw pi-th-large', routerLink: ['/sections'] },
                 { label: 'Experiências', icon: 'pi pi-fw pi-briefcase', routerLink: ['/content/experiences'], routerLinkActiveOptions: SUBSET },
-                { label: 'Formação', icon: 'pi pi-fw pi-book', routerLink: ['/content/educations'], routerLinkActiveOptions: SUBSET },
+                { label: 'Formação acadêmica', icon: 'pi pi-fw pi-graduation-cap', routerLink: ['/content/academic'], routerLinkActiveOptions: SUBSET },
+                { label: 'Cursos complementares', icon: 'pi pi-fw pi-book', routerLink: ['/content/educations'], routerLinkActiveOptions: SUBSET },
                 { label: 'Skills', icon: 'pi pi-fw pi-star', routerLink: ['/content/skills'], routerLinkActiveOptions: SUBSET },
                 { label: 'Projetos', icon: 'pi pi-fw pi-folder', routerLink: ['/content/projects'], routerLinkActiveOptions: SUBSET },
                 { label: 'Links sociais', icon: 'pi pi-fw pi-share-alt', routerLink: ['/content/social-links'], routerLinkActiveOptions: SUBSET },
+                { label: 'Currículo (PDF)', icon: 'pi pi-fw pi-file-pdf', routerLink: ['/resume'] },
                 { label: 'Textos e traduções', icon: 'pi pi-fw pi-language', routerLink: ['/ui-strings'] },
                 { label: 'Mídia', icon: 'pi pi-fw pi-images', routerLink: ['/media'] }
             ]

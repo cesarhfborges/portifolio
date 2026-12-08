@@ -39,7 +39,8 @@ export class SecurityPage implements OnInit, OnDestroy {
         { key: 'login', label: 'Login', hint: 'Tentativas de login (certas ou erradas), por IP.' },
         { key: 'contact', label: 'Formulário de contato', hint: 'Envios de mensagem, por IP.' },
         { key: 'admin', label: 'Painel', hint: 'Chamadas do painel e da conta, por IP.' },
-        { key: 'upload', label: 'Uploads', hint: 'Envio de arquivos, por IP.' }
+        { key: 'upload', label: 'Uploads', hint: 'Envio de arquivos, por IP.' },
+        { key: 'resume', label: 'Currículo (PDF)', hint: 'Downloads do currículo gerado, por IP.' }
     ];
     private readonly presetWindows = [
         { value: 60, label: 'por minuto' },

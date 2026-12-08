@@ -28,7 +28,10 @@ export interface PersonalView {
   email: string;
   phone: string;
   address: string;
+  /** link do botão "currículo" */
   resume: string;
+  /** true = PDF gerado pelo sistema (baixa direto); false = link externo (nova aba) */
+  resumeDownload: boolean;
   github: string;
   linkedIn: string;
   stackOverflow: string;
@@ -142,7 +145,7 @@ export class PortfolioStore {
       email: p.email,
       phone: p.phone ?? '',
       address: this.loc(p.location) ?? '',
-      resume: this.loc(p.resumeUrl) ?? '',
+      ...this.resumeLink(),
       github: this.link('GITHUB')?.url ?? '',
       linkedIn: this.link('LINKEDIN')?.url ?? '',
       stackOverflow: this.link('STACKOVERFLOW')?.url ?? '',
@@ -151,6 +154,14 @@ export class PortfolioStore {
       whatsappUrl: this.link('WHATSAPP')?.url ?? '',
     };
   });
+
+  /** Currículo: PDF gerado no idioma atual, ou o link externo quando configurado no painel. */
+  private resumeLink(): {resume: string; resumeDownload: boolean} {
+    const external = this.data().settings.resume?.mode === 'external' ? this.loc(this.profile().resumeUrl) : undefined;
+    return external
+      ? {resume: external, resumeDownload: false}
+      : {resume: `/api/public/resume/${this.lang()}`, resumeDownload: true};
+  }
 
   readonly experiences = computed<Experience[]>(() =>
     this.data().experiences.map(e => ({
@@ -161,8 +172,20 @@ export class PortfolioStore {
     })),
   );
 
+  /** Cursos complementares (cursos, certificações e outras capacitações). */
   readonly educations = computed<Education[]>(() =>
-    this.data().educations.map(e => ({
+    this.data().educations.filter(e => e.kind !== 'ACADEMIC').map(e => ({
+      id: e.id,
+      title: this.loc(e.title) ?? '',
+      institution: e.institution,
+      duration: e.period,
+      topics: this.loc(e.topics) ?? [],
+    })),
+  );
+
+  /** Formação acadêmica (ensino médio, graduação, pós…), na ordem do painel. */
+  readonly degrees = computed<Education[]>(() =>
+    this.data().educations.filter(e => e.kind === 'ACADEMIC').map(e => ({
       id: e.id,
       title: this.loc(e.title) ?? '',
       institution: e.institution,

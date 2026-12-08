@@ -55,6 +55,11 @@ export async function seedContent(prisma: PrismaClient, opts: { force?: boolean;
           resumeUrl: p.resumeUrl ?? undefined,
           hireable: p.hireable,
           codeCard: p.codeCard,
+          fullName: p.fullName,
+          resumePhotoUrl: p.resumePhotoUrl,
+          gender: p.gender ?? undefined,
+          resumeSummary: p.resumeSummary ?? undefined,
+          resumeExtra: p.resumeExtra ?? undefined,
         },
         update: {},
       });
@@ -75,6 +80,7 @@ export async function seedContent(prisma: PrismaClient, opts: { force?: boolean;
             data: data.experiences.map((e) => ({
               ...e,
               description: e.description ?? undefined,
+              highlights: e.highlights ?? undefined,
               startDate: date(e.startDate)!,
               endDate: date(e.endDate),
             })),

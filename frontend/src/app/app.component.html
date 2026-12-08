@@ -15,6 +15,7 @@
   @if (tipEnabled()) {
     <app-tip-toast></app-tip-toast>
   }
+  <app-resume-progress></app-resume-progress>
 } @else if (store.status() === 'maintenance') {
   <!-- modo manutenção (ligado no painel): mesma linguagem visual da tela de erro -->
   <main class="flex min-h-screen items-center justify-center px-6 text-white" role="status">

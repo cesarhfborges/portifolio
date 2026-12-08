@@ -21,7 +21,7 @@ export async function getPublicContent(prisma: PrismaClient) {
     prisma.skill.findMany(visibleOrdered),
     prisma.project.findMany(visibleOrdered),
     prisma.locale.findMany({ where: { enabled: true }, orderBy: { order: 'asc' } }),
-    prisma.siteSetting.findMany({ where: { key: { in: ['features', 'theme', 'contact'] } } }),
+    prisma.siteSetting.findMany({ where: { key: { in: ['features', 'theme', 'contact', 'resume'] } } }),
   ]);
 
   const setting = (key: string) => (settings.find((s) => s.key === key)?.value ?? {}) as Record<string, unknown>;
@@ -69,6 +69,7 @@ export async function getPublicContent(prisma: PrismaClient) {
     })),
     educations: educations.map((e) => ({
       id: e.id,
+      kind: e.kind,
       title: e.title,
       institution: e.institution,
       period: e.period,
@@ -94,6 +95,8 @@ export async function getPublicContent(prisma: PrismaClient) {
       features: setting('features'),
       theme: setting('theme'),
       contact: { formEnabled: contact['formEnabled'] ?? false },
+      /** generated = botão aponta para /api/public/resume/:locale; external = Profile.resumeUrl */
+      resume: { mode: setting('resume')['mode'] === 'external' ? ('external' as const) : ('generated' as const) },
     },
   };
 }

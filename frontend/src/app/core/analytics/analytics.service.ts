@@ -6,7 +6,7 @@ type EventType = 'PAGEVIEW' | 'SECTION_VIEW' | 'CLICK';
 
 const ENDPOINT = '/api/public/events';
 /** seções da home acompanhadas (ids no HTML) */
-const SECTIONS = ['about', 'experience', 'skills', 'education', 'projects', 'contact'];
+const SECTIONS = ['about', 'experience', 'academic', 'skills', 'education', 'projects', 'contact'];
 const KNOWN_HOSTS: [RegExp, string][] = [
   [/(^|\.)github\.com$/, 'github'],
   [/(^|\.)linkedin\.com$/, 'linkedin'],

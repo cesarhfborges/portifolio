@@ -97,10 +97,14 @@ export class EducationComponent {
       {kind: 'h1', text: item.title},
       {kind: 'blank'},
       {kind: 'meta', label: 'app.academic.institution', text: item.institution},
-      {kind: 'meta', label: 'app.academic.year', text: item.duration},
-      {kind: 'blank'},
-      {kind: 'h2', label: 'app.academic.topics'},
-      ...(item.topics ?? []).map(t => ({kind: 'item' as const, text: t})),
+      ...(item.duration ? [{kind: 'meta' as const, label: 'app.academic.year', text: item.duration}] : []),
+      ...(item.topics?.length
+        ? [
+          {kind: 'blank' as const},
+          {kind: 'h2' as const, label: 'app.academic.topics'},
+          ...item.topics.map(t => ({kind: 'item' as const, text: t})),
+        ]
+        : []),
     ];
   }
 
@@ -111,8 +115,9 @@ export class EducationComponent {
       list.push({...item, fileName: toFileName(item.title), lines: this.buildLines(item)});
       byYear.set(item.duration, list);
     }
+    // mais recente primeiro; sem ano (certificações, capacitações) no fim
     return [...byYear.entries()]
-      .sort(([a], [b]) => b.localeCompare(a))
+      .sort(([a], [b]) => (!a ? 1 : !b ? -1 : b.localeCompare(a)))
       .map(([year, files]) => ({year, files}));
   }
 }

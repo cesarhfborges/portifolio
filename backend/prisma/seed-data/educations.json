@@ -26,7 +26,9 @@
     },
     "certificateUrl": null,
     "order": 0,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -49,7 +51,9 @@
     },
     "certificateUrl": null,
     "order": 1,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -72,7 +76,9 @@
     },
     "certificateUrl": null,
     "order": 2,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -97,7 +103,9 @@
     },
     "certificateUrl": null,
     "order": 3,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -120,7 +128,9 @@
     },
     "certificateUrl": null,
     "order": 4,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -143,7 +153,9 @@
     },
     "certificateUrl": null,
     "order": 5,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -166,7 +178,9 @@
     },
     "certificateUrl": null,
     "order": 6,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -189,7 +203,9 @@
     },
     "certificateUrl": null,
     "order": 7,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -214,7 +230,9 @@
     },
     "certificateUrl": null,
     "order": 8,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -239,7 +257,9 @@
     },
     "certificateUrl": null,
     "order": 9,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -266,7 +286,9 @@
     },
     "certificateUrl": null,
     "order": 10,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -295,7 +317,9 @@
     },
     "certificateUrl": null,
     "order": 11,
-    "visible": true
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
   },
   {
     "title": {
@@ -322,6 +346,144 @@
     },
     "certificateUrl": null,
     "order": 12,
+    "visible": true,
+    "kind": "COURSE",
+    "showInResume": true
+  },
+  {
+    "title": {
+      "pt-BR": "Ensino Médio",
+      "en": "High School"
+    },
+    "institution": "CEPED",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "ACADEMIC",
+    "showInResume": true,
+    "order": 13,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Sistemas de Informação (8º semestre)",
+      "en": "Information Systems (8th semester)"
+    },
+    "institution": "Estácio de Sá",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "ACADEMIC",
+    "showInResume": true,
+    "order": 14,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Certified Engineer 2017 - PHP",
+      "en": "Certified Engineer 2017 - PHP"
+    },
+    "institution": "Zend",
+    "period": "2017",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "CERTIFICATION",
+    "showInResume": true,
+    "order": 15,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Certificação Karoo",
+      "en": "Karoo Certification"
+    },
+    "institution": "AlterData",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "CERTIFICATION",
+    "showInResume": true,
+    "order": 16,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Certificação de Suporte",
+      "en": "Support Certification"
+    },
+    "institution": "AlterData",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "CERTIFICATION",
+    "showInResume": true,
+    "order": 17,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Técnico de Montagem e Manutenção de Microcomputadores",
+      "en": "Technical Course in Computer Assembly and Maintenance"
+    },
+    "institution": "SENAC DF",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "OTHER",
+    "showInResume": true,
+    "order": 18,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Curso Técnico de Manutenção de Notebooks e Placas em Geral",
+      "en": "Technical Course in Notebook and Board Maintenance"
+    },
+    "institution": "CAPACITA TI",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "OTHER",
+    "showInResume": true,
+    "order": 19,
+    "visible": true
+  },
+  {
+    "title": {
+      "pt-BR": "Dark Mira PHP",
+      "en": "Dark Mira PHP"
+    },
+    "institution": "Dark Mira",
+    "period": "",
+    "topics": {
+      "pt-BR": [],
+      "en": []
+    },
+    "certificateUrl": null,
+    "kind": "OTHER",
+    "showInResume": true,
+    "order": 20,
     "visible": true
   }
 ]

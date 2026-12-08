@@ -105,5 +105,19 @@
       "quickLearner",
       "problemSolver"
     ]
-  }
+  },
+  "fullName": "César Henrique Ferreira Borges",
+  "gender": {
+    "pt-BR": "Masculino",
+    "en": "Male"
+  },
+  "resumeSummary": {
+    "pt-BR": "Como profissional na área de TI adquiri experiência em desenvolvimento de software e sistemas em linguagens Java, PHP, Python, JavaScript/TypeScript, Dart, C++, VBScript, Pascal, bancos de dados Oracle, MySQL, MSSQL, SQLite, Firebase, Node, desenvolvimento de aplicativos Android, experiência em frameworks: Laravel 5.8+, Yii2, PHP-Slim, Zend 2, Angular 6+, Vue, Ionic, React, frameworks visuais Bootstrap 3-4, Materialize, PrimeNG, PrimeFaces, Nebular, além de conhecimento e experiência usando responsividade.",
+    "en": "As an IT professional I have gained experience in software and systems development with Java, PHP, Python, JavaScript/TypeScript, Dart, C++, VBScript, Pascal, databases such as Oracle, MySQL, MSSQL, SQLite and Firebase, Node, Android app development, frameworks such as Laravel 5.8+, Yii2, PHP-Slim, Zend 2, Angular 6+, Vue, Ionic and React, UI frameworks Bootstrap 3-4, Materialize, PrimeNG, PrimeFaces and Nebular, as well as knowledge and experience with responsive design."
+  },
+  "resumeExtra": {
+    "pt-BR": "GSuite, Social Login (Facebook, Google, Git), Telegram, TOTVS RM API SOAP e estrutura de banco, SpCom API, SendGrid API, Zabbix API, Pusher, sockets, upload, sistemas legados em Delphi e C#, DB2, Java.",
+    "en": "GSuite, Social Login (Facebook, Google, Git), Telegram, TOTVS RM SOAP API and database structure, SpCom API, SendGrid API, Zabbix API, Pusher, sockets, upload, legacy systems in Delphi and C#, DB2, Java."
+  },
+  "resumePhotoUrl": null
 }

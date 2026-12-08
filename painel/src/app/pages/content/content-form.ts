@@ -217,7 +217,7 @@ export class ContentForm {
             out[f.key] = v;
         }
 
-        return out;
+        return { ...out, ...(this.config()!.fixed ?? {}) };
     }
 
     async save(): Promise<void> {

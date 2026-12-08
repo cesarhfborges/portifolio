@@ -39,5 +39,36 @@
     "enabled": true,
     "retentionDays": 90,
     "respectDoNotTrack": true
+  },
+  "resume": {
+    "mode": "generated",
+    "show": {
+      "photo": true,
+      "gender": true,
+      "birthDate": true,
+      "phone": true,
+      "email": true,
+      "socials": true
+    },
+    "sections": [
+      "summary",
+      "academic",
+      "courses",
+      "certifications",
+      "other",
+      "extra",
+      "experience"
+    ],
+    "courseTopics": true,
+    "footerDate": true,
+    "footerLocation": {
+      "pt-BR": "Brasília, DF, Brasil",
+      "en": "Brasília, DF, Brazil"
+    },
+    "downloadLink": true,
+    "fileName": {
+      "pt-BR": "",
+      "en": ""
+    }
   }
 }

@@ -30,6 +30,11 @@ const schemas = {
     location: localizedText,
     resumeUrl: localizedText.nullable(),
     hireable: z.boolean(),
+    fullName: z.string().nullable().default(null),
+    resumePhotoUrl: z.string().nullable().default(null),
+    gender: localizedText.nullable().default(null),
+    resumeSummary: localizedText.nullable().default(null),
+    resumeExtra: localizedText.nullable().default(null),
     codeCard: z.object({
       groups: z.array(z.object({ key: z.string(), lines: z.array(z.array(z.string())).min(1) })),
       traits: z.array(z.string()),
@@ -37,7 +42,8 @@ const schemas = {
   }),
   'social-links': z.array(z.object({
     network, url: z.string(), handle: z.string().nullable(), label: z.string().nullable(),
-    showInHero: z.boolean(), showInContact: z.boolean(), order: z.number().int(), visible: z.boolean(),
+    showInHero: z.boolean(), showInContact: z.boolean(), showInResume: z.boolean().default(false),
+    order: z.number().int(), visible: z.boolean(),
   })),
   sections: z.array(z.object({
     key: z.string(), fileKey: z.string(), labelKey: z.string(), badge: z.string(),
@@ -46,11 +52,13 @@ const schemas = {
   experiences: z.array(z.object({
     company: z.string(), title: localizedText, description: localizedText.nullable(),
     startDate: isoDate, endDate: isoDate.nullable(), location: z.string().nullable(),
-    logoUrl: z.string().nullable(), tags: z.array(z.string()), order: z.number().int(), visible: z.boolean(),
+    logoUrl: z.string().nullable(), tags: z.array(z.string()), highlights: localizedList.nullable().default(null),
+    showInResume: z.boolean().default(true), order: z.number().int(), visible: z.boolean(),
   })),
   educations: z.array(z.object({
     title: localizedText, institution: z.string(), period: z.string(), topics: localizedList,
-    certificateUrl: z.string().nullable(), order: z.number().int(), visible: z.boolean(),
+    certificateUrl: z.string().nullable(), kind: z.enum(['ACADEMIC', 'COURSE', 'CERTIFICATION', 'OTHER']).default('COURSE'),
+    showInResume: z.boolean().default(true), order: z.number().int(), visible: z.boolean(),
   })),
   skills: z.array(z.object({
     name: z.string(), slug: z.string(), category: z.string().nullable(), iconUrl: z.string().nullable(),

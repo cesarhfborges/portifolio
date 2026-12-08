@@ -1,75 +1,258 @@
 @if (profile(); as p) {
-<form (ngSubmit)="save()" #f="ngForm" class="flex flex-col gap-8">
-    <div class="card flex flex-col gap-6 mb-0!">
-        <div class="font-semibold text-xl">Perfil</div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="flex flex-col gap-2">
-                <label for="p-name" class="font-medium">Nome <span class="text-red-500">*</span></label>
-                <input pInputText id="p-name" name="name" required [ngModel]="p.name" (ngModelChange)="patch({ name: $event })" />
+<form (ngSubmit)="save()" #f="ngForm" class="flex flex-col gap-6">
+    <!-- Cabeçalho: resumo do perfil -->
+    <div class="card mb-0! flex flex-col sm:flex-row sm:items-center gap-6">
+        <div class="checker relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-surface-0 dark:border-surface-900 shadow-md">
+            @if (p.avatarUrl) {
+                <img [src]="preview(p.avatarUrl)" alt="Foto do perfil" class="h-full w-full object-cover" />
+            } @else {
+                <span class="flex h-full w-full items-center justify-center bg-primary-100 text-3xl font-semibold text-primary-700 dark:bg-primary-900 dark:text-primary-100">{{ initials() }}</span>
+            }
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="m-0 text-2xl font-semibold truncate">{{ p.name || 'Sem nome' }}</h1>
+                <p-tag [value]="p.hireable ? 'Disponível para propostas' : 'Indisponível'" [severity]="p.hireable ? 'success' : 'secondary'" [rounded]="true" />
             </div>
-            <div class="flex flex-col gap-2">
-                <label for="p-email" class="font-medium">E-mail de contato <span class="text-red-500">*</span></label>
-                <input pInputText id="p-email" type="email" name="email" required email [ngModel]="p.email" (ngModelChange)="patch({ email: $event })" />
+            @if (p.fullName && p.fullName !== p.name) {
+                <div class="text-muted-color mt-1">{{ p.fullName }}</div>
+            }
+            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-color">
+                <span class="inline-flex items-center gap-2"><i class="pi pi-envelope"></i>{{ p.email }}</span>
+                @if (p.phone) {
+                    <span class="inline-flex items-center gap-2"><i class="pi pi-phone"></i>{{ p.phone }}</span>
+                }
+                <span class="inline-flex items-center gap-2"><i class="pi pi-map-marker"></i>{{ p.location['pt-BR'] }}</span>
+                @if (age() !== null) {
+                    <span class="inline-flex items-center gap-2"><i class="pi pi-calendar"></i>{{ age() }} anos</span>
+                }
             </div>
-            <div class="flex flex-col gap-2">
-                <label for="p-phone" class="font-medium">Telefone</label>
-                <input pInputText id="p-phone" name="phone" placeholder="+5561999999999" [ngModel]="p.phone ?? ''" (ngModelChange)="patch({ phone: $event || null })" />
-                <small class="text-muted-color">Com DDI; usado no link do WhatsApp.</small>
-            </div>
-            <div class="flex flex-col gap-2">
-                <label for="p-birth" class="font-medium">Data de nascimento</label>
-                <p-datepicker inputId="p-birth" name="birthDate" [ngModel]="birthDate()" (ngModelChange)="setBirth($event)" dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true" [fluid]="true" appendTo="body" />
-                <small class="text-muted-color">Calcula a idade no bloco de código.</small>
-            </div>
-            <div class="md:col-span-2">
-                <app-localized-input label="Localização" [required]="true" [value]="p.location" (valueChange)="patch({ location: $event! })" />
-            </div>
-            <div class="flex items-center gap-3">
-                <p-toggleswitch inputId="p-hire" name="hireable" [ngModel]="p.hireable" (ngModelChange)="patch({ hireable: $event })" />
-                <label for="p-hire">Disponível para propostas</label>
-            </div>
+        </div>
+        <div class="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+            <p-button label="Ver currículo" icon="pi pi-file-pdf" [outlined]="true" size="small" (onClick)="goToResume()" />
+            <p-button label="Abrir site" icon="pi pi-external-link" [text]="true" size="small" (onClick)="openSite()" />
         </div>
     </div>
 
-    <div class="card flex flex-col gap-6 mb-0!">
-        <div class="font-semibold text-xl">Foto e currículo</div>
-        <app-media-field label="Foto" preset="avatar" [value]="p.avatarUrl" (valueChange)="patch({ avatarUrl: $event })" hint="Recorte 1:1, até 800×800 px." />
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <app-media-field label="Currículo (português)" kind="any" [value]="resume()?.['pt-BR'] || null" (valueChange)="setResume('pt-BR', $event)" />
-            <app-media-field label="Currículo (inglês)" kind="any" [value]="resume()?.en || null" (valueChange)="setResume('en', $event)" />
-        </div>
+    <div class="card mb-0! p-0! overflow-hidden">
+        <p-tabs [(value)]="tab" scrollable>
+            <p-tablist>
+                <p-tab value="personal"><i class="pi pi-user mr-2"></i>Dados pessoais</p-tab>
+                <p-tab value="photos"><i class="pi pi-image mr-2"></i>Fotos</p-tab>
+                <p-tab value="resume"><i class="pi pi-file-pdf mr-2"></i>Currículo (PDF)</p-tab>
+                <p-tab value="code"><i class="pi pi-code mr-2"></i>Bloco do topo</p-tab>
+            </p-tablist>
+            <p-tabpanels>
+                <!-- ===== Dados pessoais ===== -->
+                <p-tabpanel value="personal">
+                    <div class="flex flex-col gap-8 p-2 sm:p-4">
+                        <section class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-4 lg:gap-10">
+                            <div>
+                                <div class="font-semibold">Identificação</div>
+                                <p class="text-sm text-muted-color mt-1 mb-0">Como você aparece no site e nos contatos.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="flex flex-col gap-2">
+                                    <label for="p-name" class="font-medium">Nome <span class="text-red-500">*</span></label>
+                                    <input pInputText id="p-name" name="name" required [ngModel]="p.name" (ngModelChange)="patch({ name: $event })" />
+                                    <small class="text-muted-color">Nome curto exibido no site.</small>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <label for="p-birth" class="font-medium">Data de nascimento</label>
+                                    <p-datepicker inputId="p-birth" name="birthDate" [ngModel]="birthDate()" (ngModelChange)="setBirth($event)" dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true" [fluid]="true" appendTo="body" />
+                                    <small class="text-muted-color">Calcula a idade no bloco de código.</small>
+                                </div>
+                            </div>
+                        </section>
+
+                        <p-divider />
+
+                        <section class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-4 lg:gap-10">
+                            <div>
+                                <div class="font-semibold">Contato</div>
+                                <p class="text-sm text-muted-color mt-1 mb-0">Usados no formulário, no WhatsApp e no currículo.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="flex flex-col gap-2">
+                                    <label for="p-email" class="font-medium">E-mail <span class="text-red-500">*</span></label>
+                                    <p-iconfield>
+                                        <p-inputicon class="pi pi-envelope" />
+                                        <input pInputText id="p-email" type="email" name="email" class="w-full" required email [ngModel]="p.email" (ngModelChange)="patch({ email: $event })" />
+                                    </p-iconfield>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <label for="p-phone" class="font-medium">Telefone</label>
+                                    <p-iconfield>
+                                        <p-inputicon class="pi pi-phone" />
+                                        <input pInputText id="p-phone" name="phone" class="w-full" placeholder="+5561999999999" [ngModel]="p.phone ?? ''" (ngModelChange)="patch({ phone: $event || null })" />
+                                    </p-iconfield>
+                                    <small class="text-muted-color">Com DDI (+55…).</small>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <app-localized-input label="Localização" [required]="true" [value]="p.location" (valueChange)="patch({ location: $event! })" />
+                                </div>
+                            </div>
+                        </section>
+
+                        <p-divider />
+
+                        <section class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-4 lg:gap-10">
+                            <div>
+                                <div class="font-semibold">Disponibilidade</div>
+                                <p class="text-sm text-muted-color mt-1 mb-0">Selo exibido no topo do site.</p>
+                            </div>
+                            <label for="p-hire" class="flex items-center justify-between gap-4 rounded-border border border-surface p-4 cursor-pointer">
+                                <span>
+                                    <span class="font-medium block">Disponível para propostas</span>
+                                    <small class="text-muted-color">Desligue quando não estiver aberto a novas oportunidades.</small>
+                                </span>
+                                <p-toggleswitch inputId="p-hire" name="hireable" [ngModel]="p.hireable" (ngModelChange)="patch({ hireable: $event })" />
+                            </label>
+                        </section>
+                    </div>
+                </p-tabpanel>
+
+                <!-- ===== Fotos ===== -->
+                <p-tabpanel value="photos">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-2 sm:p-4">
+                        @for (ph of photos; track ph.key) {
+                            <div class="rounded-border border border-surface p-5 flex flex-col sm:flex-row gap-5">
+                                <button type="button" class="checker group relative shrink-0 self-center overflow-hidden rounded-border border border-surface cursor-pointer" [class]="ph.frame" (click)="choosePhoto(ph.key)" [attr.aria-label]="'Trocar ' + ph.title">
+                                    @if (p[ph.key]; as url) {
+                                        <img [src]="preview(url)" [alt]="ph.title" class="h-full w-full object-cover" />
+                                    } @else if (ph.key === 'resumePhotoUrl' && p.avatarUrl) {
+                                        <img [src]="preview(p.avatarUrl)" alt="" class="h-full w-full object-cover opacity-40" />
+                                        <span class="absolute inset-x-0 bottom-0 bg-black/60 px-2 py-1 text-center text-xs text-white">usando a do site</span>
+                                    } @else {
+                                        <span class="flex h-full w-full items-center justify-center text-muted-color"><i class="pi pi-image text-3xl"></i></span>
+                                    }
+                                    <span class="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"><i class="pi pi-camera text-2xl"></i></span>
+                                </button>
+                                <div class="flex flex-1 flex-col gap-2 min-w-0">
+                                    <div class="font-semibold text-lg">{{ ph.title }}</div>
+                                    <p class="text-sm text-muted-color m-0">{{ ph.description }}</p>
+                                    <div class="flex flex-wrap gap-2 mt-auto pt-3">
+                                        <p-button size="small" icon="pi pi-upload" label="Enviar / escolher" (onClick)="choosePhoto(ph.key)" />
+                                        @if (p[ph.key]) {
+                                            <p-button size="small" icon="pi pi-trash" label="Remover" severity="secondary" [text]="true" (onClick)="removePhoto(ph.key)" />
+                                        }
+                                    </div>
+                                    @if (p[ph.key]; as url) {
+                                        <code class="block truncate text-xs text-muted-color" [title]="url">{{ url }}</code>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </p-tabpanel>
+
+                <!-- ===== Currículo ===== -->
+                <p-tabpanel value="resume">
+                    <div class="flex flex-col gap-8 p-2 sm:p-4">
+                        <p-message severity="secondary" icon="pi pi-info-circle" styleClass="w-full">
+                            Dados usados só no currículo gerado. Blocos, ordem e o que exibir ficam em <a routerLink="/resume" class="font-medium text-primary">Currículo (PDF)</a>.
+                        </p-message>
+
+                        <section class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-4 lg:gap-10">
+                            <div>
+                                <div class="font-semibold">Informações pessoais</div>
+                                <p class="text-sm text-muted-color mt-1 mb-0">Topo do currículo. A foto fica na aba <a class="text-primary cursor-pointer" (click)="tab = 'photos'" (keyup.enter)="tab = 'photos'" tabindex="0">Fotos</a>.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="flex flex-col gap-2 md:col-span-2">
+                                    <label for="p-fullname" class="font-medium">Nome completo</label>
+                                    <input pInputText id="p-fullname" name="fullName" maxlength="150" [placeholder]="p.name" [ngModel]="p.fullName ?? ''" (ngModelChange)="patch({ fullName: $event || null })" />
+                                    <small class="text-muted-color">Vazio = nome do perfil.</small>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <app-localized-input label="Sexo" hint="Opcional; some do currículo quando vazio." [value]="p.gender" (valueChange)="patch({ gender: $event })" />
+                                </div>
+                            </div>
+                        </section>
+
+                        <p-divider />
+
+                        <section class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-4 lg:gap-10">
+                            <div>
+                                <div class="font-semibold">Textos</div>
+                                <p class="text-sm text-muted-color mt-1 mb-0">Texto puro, sem formatação.</p>
+                            </div>
+                            <div class="flex flex-col gap-6">
+                                <app-localized-input label="Apresentação" hint="Parágrafo logo após as informações pessoais." [multiline]="true" [rows]="5" [value]="p.resumeSummary" (valueChange)="patch({ resumeSummary: $event })" />
+                                <app-localized-input label="Outros conhecimentos e informações" hint="Texto corrido do bloco de mesmo nome." [multiline]="true" [rows]="3" [value]="p.resumeExtra" (valueChange)="patch({ resumeExtra: $event })" />
+                            </div>
+                        </section>
+
+                        <p-divider />
+
+                        <section class="grid grid-cols-1 lg:grid-cols-[16rem_1fr] gap-4 lg:gap-10">
+                            <div>
+                                <div class="font-semibold">Arquivo externo</div>
+                                <p class="text-sm text-muted-color mt-1 mb-0">Só no modo "arquivo/link externo" (ex.: Google Drive).</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <app-media-field label="Português" kind="any" [value]="resume()?.['pt-BR'] || null" (valueChange)="setResume('pt-BR', $event)" />
+                                <app-media-field label="Inglês" kind="any" [value]="resume()?.en || null" (valueChange)="setResume('en', $event)" />
+                            </div>
+                        </section>
+                    </div>
+                </p-tabpanel>
+
+                <!-- ===== Bloco de código do topo ===== -->
+                <p-tabpanel value="code">
+                    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] gap-6 p-2 sm:p-4">
+                        <div class="flex flex-col gap-4">
+                            <p class="text-sm text-muted-color m-0">
+                                Cada grupo vira um array em <code class="text-primary">const person</code>. Cada linha do campo é uma linha do código; separe os itens por vírgula. Um grupo com uma linha só aparece inline.
+                            </p>
+                            @for (g of groups(); track $index; let i = $index; let last = $last) {
+                                <div class="rounded-border border border-surface">
+                                    <div class="flex items-center gap-2 border-b border-surface bg-surface-50 dark:bg-surface-800 px-3 py-2">
+                                        <i class="pi pi-hashtag text-muted-color text-sm"></i>
+                                        <input pInputText class="font-mono flex-1 min-w-0" size="small" [id]="'gkey' + i" [name]="'gkey' + i" required pattern="[A-Za-z_$][A-Za-z0-9_$]*" [ngModel]="g.key" (ngModelChange)="updateGroup(i, { key: $event })" aria-label="Chave do grupo" />
+                                        <p-button icon="pi pi-arrow-up" [text]="true" [rounded]="true" size="small" severity="secondary" [disabled]="i === 0" (onClick)="moveGroup(i, -1)" ariaLabel="Subir grupo" />
+                                        <p-button icon="pi pi-arrow-down" [text]="true" [rounded]="true" size="small" severity="secondary" [disabled]="last" (onClick)="moveGroup(i, 1)" ariaLabel="Descer grupo" />
+                                        <p-button icon="pi pi-trash" [text]="true" [rounded]="true" size="small" severity="danger" (onClick)="removeGroup(i)" ariaLabel="Remover grupo" />
+                                    </div>
+                                    <textarea pTextarea class="font-mono text-sm w-full border-0! shadow-none! rounded-none!" rows="2" [autoResize]="true" [id]="'gtext' + i" [name]="'gtext' + i" [ngModel]="g.text" (ngModelChange)="updateGroup(i, { text: $event })" aria-label="Linhas do grupo" placeholder="Item, Item, Item"></textarea>
+                                </div>
+                            }
+                            <div>
+                                <p-button label="Adicionar grupo" icon="pi pi-plus" [outlined]="true" size="small" (onClick)="addGroup()" />
+                            </div>
+                            <app-chips label="Traços (viram propriedades true)" [value]="p.codeCard.traits" (valueChange)="patch({ codeCard: { groups: p.codeCard.groups, traits: $event } })" />
+                        </div>
+
+                        <div class="xl:sticky xl:top-24 self-start w-full">
+                            <div class="text-sm font-medium mb-2 text-muted-color">Prévia</div>
+                            <pre class="code-preview m-0 overflow-auto rounded-border p-4 text-[13px] leading-6"><code>@for (line of codeLines(); track $index) {<span class="block min-h-6" [style.padding-left.ch]="line.indent">@for (tok of line.tokens; track $index) {<span [class]="tok.c">{{ tok.t }}</span>}</span>}</code></pre>
+                        </div>
+                    </div>
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
     </div>
 
-    <div class="card flex flex-col gap-4 mb-0!">
-        <div>
-            <div class="font-semibold text-xl">Bloco de código do topo</div>
-            <p class="text-muted-color mt-1 mb-0">Cada grupo vira um array em <code class="text-primary">const person</code>. Cada linha do campo é uma linha do código; separe os itens por vírgula. Um grupo com uma linha só aparece inline.</p>
+    <!-- Barra de salvar (fixa no rodapé da tela) -->
+    <div class="save-bar sticky bottom-4 z-10 card mb-0! py-3! flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm">
+            @if (f.invalid) {
+                <i class="pi pi-exclamation-circle text-red-500"></i>
+                <span class="text-red-500">Preencha os campos obrigatórios (nome, e-mail e localização em Dados pessoais).</span>
+            } @else if (dirty()) {
+                <i class="pi pi-circle-fill text-orange-500 text-[8px]"></i>
+                <span>Alterações não salvas</span>
+            } @else {
+                <i class="pi pi-check-circle text-green-500"></i>
+                <span class="text-muted-color">Tudo salvo</span>
+            }
         </div>
-        @for (g of groups(); track $index; let i = $index; let last = $last) {
-        <div class="grid grid-cols-1 md:grid-cols-[12rem_1fr_auto] gap-3 border border-surface rounded-border p-4">
-            <div class="flex flex-col gap-2">
-                <label [for]="'gkey' + i" class="font-medium">Chave</label>
-                <input pInputText class="font-mono" [id]="'gkey' + i" [name]="'gkey' + i" required pattern="[A-Za-z_$][A-Za-z0-9_$]*" [ngModel]="g.key" (ngModelChange)="updateGroup(i, { key: $event })" />
-            </div>
-            <div class="flex flex-col gap-2">
-                <label [for]="'gtext' + i" class="font-medium">Linhas</label>
-                <textarea pTextarea class="font-mono text-sm" rows="3" [autoResize]="true" [id]="'gtext' + i" [name]="'gtext' + i" [ngModel]="g.text" (ngModelChange)="updateGroup(i, { text: $event })"></textarea>
-            </div>
-            <div class="flex md:flex-col gap-1 md:pt-7">
-                <p-button icon="pi pi-arrow-up" [text]="true" severity="secondary" [disabled]="i === 0" (onClick)="moveGroup(i, -1)" ariaLabel="Subir grupo" />
-                <p-button icon="pi pi-arrow-down" [text]="true" severity="secondary" [disabled]="last" (onClick)="moveGroup(i, 1)" ariaLabel="Descer grupo" />
-                <p-button icon="pi pi-trash" [text]="true" severity="danger" (onClick)="removeGroup(i)" ariaLabel="Remover grupo" />
-            </div>
+        <div class="flex gap-2">
+            @if (dirty()) {
+                <p-button label="Descartar" icon="pi pi-undo" severity="secondary" [text]="true" (onClick)="ngOnInit()" />
+            }
+            <p-button type="submit" label="Salvar perfil" icon="pi pi-check" [loading]="saving()" [disabled]="!!f.invalid || !dirty()" />
         </div>
-        }
-        <div>
-            <p-button label="Grupo" icon="pi pi-plus" [outlined]="true" size="small" (onClick)="addGroup()" />
-        </div>
-        <app-chips label="Traços (viram propriedades true)" [value]="p.codeCard.traits" (valueChange)="patch({ codeCard: { groups: p.codeCard.groups, traits: $event } })" />
-    </div>
-
-    <div class="flex justify-end">
-        <p-button type="submit" label="Salvar perfil" icon="pi pi-check" [loading]="saving()" [disabled]="!!f.invalid" />
     </div>
 </form>
 } @else {

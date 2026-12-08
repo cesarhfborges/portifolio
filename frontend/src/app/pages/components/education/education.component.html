@@ -10,7 +10,7 @@
   <div class="my-5 flex justify-center lg:py-8">
     <div class="flex items-center">
       <span class="h-[2px] w-6 bg-[#1a1443] sm:w-24"></span>
-      <app-section-title section="education" [label]="'app.academic.title' | translate"></app-section-title>
+      <app-section-title section="education" [label]="'app.courses.title' | translate"></app-section-title>
       <span class="h-[2px] w-6 bg-[#1a1443] sm:w-24"></span>
     </div>
   </div>
@@ -20,11 +20,11 @@
     <aside class="explorer">
       <p class="pane-title">{{ 'app.academic.explorer' | translate }}</p>
 
-      <div class="tree" role="tree" [attr.aria-label]="'app.academic.title' | translate">
+      <div class="tree" role="tree" [attr.aria-label]="'app.courses.title' | translate">
         <!-- pasta raiz -->
         <div class="tree-row tree-row--root" role="treeitem" aria-expanded="true" aria-selected="false">
           <fa-icon [icon]="faChevronDown" class="chevron"></fa-icon>
-          <span>formacao</span>
+          <span>cursos</span>
           <span class="tree-count">{{ total }} {{ 'app.academic.courses' | translate }}</span>
         </div>
 
@@ -41,7 +41,7 @@
                 >
                 <fa-icon [icon]="isExpanded(folder.year) ? faChevronDown : faChevronRight" class="chevron"></fa-icon>
                 <fa-icon [icon]="isExpanded(folder.year) ? faFolderOpen : faFolder" class="folder-icon"></fa-icon>
-                <span>{{ folder.year }}</span>
+                <span>{{ folder.year || ('app.courses.no_year' | translate) }}</span>
                 <span class="tree-count">{{ folder.files.length }}</span>
               </button>
               @if (isExpanded(folder.year)) {
@@ -87,7 +87,7 @@
           </span>
         </div>
         <div class="editor-breadcrumb">
-          formacao <span class="crumb-sep">›</span> {{ file.duration }} <span class="crumb-sep">›</span>
+          cursos <span class="crumb-sep">›</span> {{ file.duration || ('app.courses.no_year' | translate) }} <span class="crumb-sep">›</span>
           <span class="text-white/80">{{ file.fileName }}</span>
         </div>
         <div class="editor-body">

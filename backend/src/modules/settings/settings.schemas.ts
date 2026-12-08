@@ -9,7 +9,7 @@ export const rateLimitRule = z.object({
 });
 export type RateLimitRule = z.infer<typeof rateLimitRule>;
 
-export const RATE_LIMIT_BUCKETS = ['global', 'login', 'contact', 'admin', 'upload'] as const;
+export const RATE_LIMIT_BUCKETS = ['global', 'login', 'contact', 'admin', 'upload', 'resume'] as const;
 export type RateLimitBucket = (typeof RATE_LIMIT_BUCKETS)[number];
 
 const ipOrCidr = z
@@ -31,6 +31,8 @@ export const securitySettings = z.object({
       admin: rateLimitRule,
       /** uploads de mídia */
       upload: rateLimitRule,
+      /** GET /api/public/resume (gerar o PDF custa CPU) */
+      resume: rateLimitRule,
     }),
     /** IPs/faixas que nunca são limitados (ex.: o seu IP fixo) */
     allowList: z.array(ipOrCidr).max(50),
@@ -106,6 +108,38 @@ export const analyticsSettings = z.object({
   respectDoNotTrack: z.boolean(),
 });
 
+/** Blocos do currículo em PDF (a ordem do array é a ordem no documento). */
+export const RESUME_SECTIONS = ['summary', 'academic', 'courses', 'certifications', 'other', 'extra', 'experience'] as const;
+export type ResumeSection = (typeof RESUME_SECTIONS)[number];
+
+/** Currículo em PDF gerado a partir do conteúdo (GET /api/public/resume/:locale). */
+export const resumeSettings = z.object({
+  /** generated = PDF gerado pelo sistema; external = redireciona para Profile.resumeUrl */
+  mode: z.enum(['generated', 'external']),
+  show: z.object({
+    photo: z.boolean(),
+    gender: z.boolean(),
+    birthDate: z.boolean(),
+    phone: z.boolean(),
+    email: z.boolean(),
+    /** links marcados "Exibir no currículo" */
+    socials: z.boolean(),
+  }),
+  /** blocos e ordem */
+  sections: z.array(z.enum(RESUME_SECTIONS)).max(RESUME_SECTIONS.length).refine((a) => new Set(a).size === a.length, 'Bloco repetido'),
+  /** tópicos dos cursos como sub-itens */
+  courseTopics: z.boolean(),
+  /** rodapé: data da última alteração + local */
+  footerDate: z.boolean(),
+  /** local do rodapé; vazio = localização do perfil */
+  footerLocation: localizedText,
+  /** link "Baixar versão atualizada" no rodapé */
+  downloadLink: z.boolean(),
+  /** nome do arquivo (sem .pdf); vazio = "<nome completo> - <cargo atual>" */
+  fileName: localizedText,
+});
+export type ResumeSettings = z.infer<typeof resumeSettings>;
+
 const changefreq = z.enum(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never']);
 const sitePath = z.string().trim().max(300).regex(/^\/[^\s<>"]*$/, 'Use um caminho começando com / (ex.: /projetos)');
 
@@ -137,6 +171,7 @@ export const SETTINGS_SCHEMAS = {
   security: securitySettings,
   sitemap: sitemapSettings,
   branding: brandingSettings,
+  resume: resumeSettings,
 } as const;
 
 export type SettingKey = keyof typeof SETTINGS_SCHEMAS;
@@ -175,6 +210,16 @@ export const SETTINGS_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
     iconsVersion: '',
     admin: { loginBackgroundUrl: '', loginTitle: '', loginSubtitle: '', footerText: '' },
   },
+  resume: {
+    mode: 'generated',
+    show: { photo: true, gender: true, birthDate: true, phone: true, email: true, socials: true },
+    sections: [...RESUME_SECTIONS],
+    courseTopics: true,
+    footerDate: true,
+    footerLocation: { 'pt-BR': '', en: '' },
+    downloadLink: true,
+    fileName: { 'pt-BR': '', en: '' },
+  },
   sitemap: {
     enabled: true,
     includeAlternates: true,
@@ -192,6 +237,7 @@ export const SETTINGS_DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
         contact: { max: env.CONTACT_RATE_LIMIT_PER_HOUR, windowSeconds: 3600 },
         admin: { max: 600, windowSeconds: 60 },
         upload: { max: 60, windowSeconds: 600 },
+        resume: { max: 30, windowSeconds: 600 },
       },
       allowList: [],
     },

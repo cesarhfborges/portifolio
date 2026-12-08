@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+/* Janela do editor com o arquivo formacao.toml */
+.toml-window {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid #1f223c;
+  background: #0f1328;
+  box-shadow: 0 30px 80px -40px rgb(139 92 246 / 0.45);
+}
+
+.toml-tabs {
+  display: flex;
+  border-bottom: 1px solid #1f223c;
+  background: #0b0f22;
+}
+
+.toml-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-top: 2px solid #9c4221;
+  background: #0f1328;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.toml-badge {
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: #e0844f;
+}
+
+.toml-lines {
+  counter-reset: line;
+  margin: 0;
+  padding: 1rem 1rem 1.25rem 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.toml-lines > li {
+  counter-increment: line;
+  position: relative;
+  padding-left: 3.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* número da linha, como no editor */
+.toml-lines > li::before {
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 2.25rem;
+  text-align: right;
+  color: rgb(255 255 255 / 0.25);
+  user-select: none;
+}
+
+.mt-line {
+  margin-top: 0.75rem;
+}
+
+/* linha quebrada alinha depois de "chave = " */
+.t-entry {
+  text-indent: -1.5rem;
+  padding-left: 4.75rem !important;
+}
+
+.t-comment { color: #6a9955; font-style: italic; }
+.t-punct { color: rgb(255 255 255 / 0.55); }
+.t-table { color: #e0844f; font-weight: 600; }
+.t-key { color: #9cdcfe; }
+.t-str { color: #ce9178; }
+
+@media (min-width: 640px) {
+  .toml-lines {
+    font-size: 0.875rem;
+  }
+}
